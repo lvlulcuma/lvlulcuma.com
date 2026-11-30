@@ -126,6 +126,7 @@ stories:
         text: "An AI model connected to real tools, such as a command line or a web browser, that works toward a goal step by step without a person approving each move. In ARTEX, a “planner” agent hands tasks to “worker” agents that run the scans and attacks."
     why: "AI agents don't need clever new bugs: they find forgotten default passwords and old flaws faster than many teams patch them. Switzerland now asks for critical updates within 24 hours."
     do: "Install critical updates on internet-facing systems within 24 hours, put MFA or passkeys on webmail, VPN and other remote logins, and take systems off the internet when they don't need to be there. Watch for bursts of machine-speed requests from one source."
+    incident: artex-ai-agent-attacks
     sources:
       - name: "BACS: Cyberangriffe mit KI-Agenten: Erste bestätigte Fälle in der Schweiz"
         url: "https://www.bacs.admin.ch/de/26-ki-agenten-1-de"

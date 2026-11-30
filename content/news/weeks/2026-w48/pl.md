@@ -126,6 +126,7 @@ stories:
         text: "Model AI podłączony do prawdziwych narzędzi, na przykład wiersza poleceń albo przeglądarki, który krok po kroku dąży do celu, bez zatwierdzania każdego ruchu przez człowieka. W ARTEX agent „planista” rozdziela zadania agentom „wykonawcom”, którzy uruchamiają skany i ataki."
     why: "Agenci AI nie potrzebują sprytnych nowych błędów: znajdują zapomniane domyślne hasła i stare luki szybciej, niż wiele zespołów instaluje poprawki. Szwajcaria prosi teraz o krytyczne aktualizacje w ciągu 24 godzin."
     do: "Instaluj krytyczne aktualizacje na systemach dostępnych z internetu w ciągu 24 godzin, chroń pocztę webową, VPN i inne zdalne logowania uwierzytelnianiem wieloskładnikowym albo kluczami dostępu i zabierz z internetu systemy, które nie muszą tam być. Obserwuj serie zapytań w maszynowym tempie z jednego źródła."
+    incident: artex-ai-agent-attacks
     sources:
       - name: "BACS: Cyberangriffe mit KI-Agenten: Erste bestätigte Fälle in der Schweiz"
         url: "https://www.bacs.admin.ch/de/26-ki-agenten-1-de"
