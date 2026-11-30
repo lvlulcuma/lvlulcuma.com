@@ -17,6 +17,7 @@ stories:
         text: "Ciągła integracja i dostarczanie: zautomatyzowany system, który buduje, testuje i wypuszcza oprogramowanie firmy. Napastnik dotarł i do niego. Trzyma on mocne sekrety, bo kto nim steruje, ten może zmienić to, co działa na serwerach."
     why: "Menedżer haseł strzeże kluczy do wszystkiego innego. Nawet gdy sejfy są bezpieczne, lista ludzi, którzy z niego korzystają, daje oszustom cel i wiarygodny pretekst, żeby do nich napisać."
     do: "Użytkownicy 1Password nie muszą niczego zmieniać, ale niech podchodzą podejrzliwie do niespodziewanych wiadomości o zaproszeniach, odzyskiwaniu konta czy „incydencie bezpieczeństwa”. Hasło i Secret Key wpisuj tylko w aplikacji 1Password albo na stronie samej firmy."
+    incident: 1password-github-breach
     sources:
       - name: "1Password: Update on a security incident involving 1Password's backend systems"
         url: "https://1password.com/blog/update-on-nov-2026-security-incident"

@@ -17,6 +17,7 @@ stories:
         text: "Continuous integration and delivery: the automated system that builds, tests and ships a company's software. The attacker reached 1Password's too. It holds powerful secrets, because whoever controls it can change what the servers run."
     why: "A password manager guards the keys to everything else. Even when vaults stay safe, a list of people who use one gives scammers a target and a believable reason to write to them."
     do: "1Password users don't need to change anything, but treat unexpected messages about invitations, account recovery or a “security incident” with suspicion. Type your password and Secret Key only into the 1Password app or on 1Password's own website."
+    incident: 1password-github-breach
     sources:
       - name: "1Password: Update on a security incident involving 1Password's backend systems"
         url: "https://1password.com/blog/update-on-nov-2026-security-incident"
