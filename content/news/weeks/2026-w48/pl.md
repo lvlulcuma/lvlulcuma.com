@@ -104,6 +104,7 @@ stories:
         text: "Internetowa biblioteka, z której programiści pobierają gotowy kod. Narzędzia ściągają z niej pakiety automatycznie, więc rejestr, który rozdaje podmieniony kod, może naraz rozesłać złośliwe oprogramowanie do tysięcy projektów."
     why: "Tysiące projektów ufają rejestrowi automatycznie. Tym razem żaden pakiet nie został zmieniony, ale napastnik mógł odczytać dane potrzebne do ataków na konta opiekunów pakietów."
     do: "Jeśli masz konto na hex.pm, zmień hasło i od nowa skonfiguruj uwierzytelnianie dwuskładnikowe, żeby dostać nowy sekret i nowe kody odzyskiwania. Dopóki nie wyjdą nowe klienty Hex, pobieraj pakiety tylko z repo.hex.pm, a potem uruchom mix local.hex --force. Błąd ma numer CVE-2026-129514."
+    incident: hex-pm-registry-hack
     sources:
       - name: "Hex: Security incident on hex.pm"
         url: "https://hex.pm/blog/security-incident-on-hexpm"

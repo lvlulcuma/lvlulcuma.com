@@ -104,6 +104,7 @@ stories:
         text: "The online library developers download ready-made code from. Tools fetch packages from it automatically, so a registry that hands out tampered code can spread malware to thousands of projects at once."
     why: "Thousands of projects trust the registry automatically. This time no package was changed, but the attacker may have read the data needed to go after maintainers' accounts."
     do: "If you have a hex.pm account, change your password and set up 2FA again to get a new secret and new recovery codes. Fetch packages only from repo.hex.pm until the new Hex clients ship, then run mix local.hex --force. The bug is CVE-2026-129514."
+    incident: hex-pm-registry-hack
     sources:
       - name: "Hex: Security incident on hex.pm"
         url: "https://hex.pm/blog/security-incident-on-hexpm"
