@@ -61,7 +61,8 @@ stories:
       - label: "Security Management Server"
         text: "Centralna konsola, która przechowuje reguły wszystkich firewalli i rozsyła je dalej. Kto nią steruje, ten widzi, jak chroniona jest sieć, i może po cichu zmienić reguły."
     why: "Konsola sterująca firewallami to jedna z najpotężniejszych maszyn w sieci, a poprawka na ten błąd była dostępna od miesięcy. Check Point podkreśla, że to nie jest nowy błąd, i prosi klientów o instalację aktualizacji."
-    do: "Klienci Check Point: zainstalujcie poprawkę na CVE-2026-16232 (sk185169), jeśli jeszcze tego nie zrobiliście, dopuszczajcie połączenia z serwerem zarządzania tylko z zaufanych sieci i szukajcie certyfikatów, administratorów i zmian polityk, których nikt u was nie wprowadzał."
+    do: "Klienci Check Point: zainstalujcie poprawkę na CVE-2026-16232 (sk185169), jeśli jeszcze jej brakuje, dopuszczajcie połączenia z serwerem zarządzania tylko z zaufanych sieci i szukajcie certyfikatów, administratorów i zmian polityk, których nikt u was nie wprowadzał."
+    incident: check-point-gt13-campaign
     sources:
       - name: "GreyNoise: An Active Intrusion Campaign Against Check Point Security Management Servers"
         url: "https://www.greynoise.io/blog/check-point-security-management-servers-intrusion-campaign"

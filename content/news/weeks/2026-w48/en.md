@@ -62,6 +62,7 @@ stories:
         text: "The central console that holds every firewall's rules and sends them out. Whoever controls it can see how a network is protected, or quietly change the rules."
     why: "The console that runs the firewalls is one of the most powerful machines in a network, and this bug had a fix for months. Check Point says it isn't a new flaw and asks customers to apply the updates."
     do: "Check Point customers: install the fix for CVE-2026-16232 (sk185169) if you haven't, allow the management server only from trusted networks, and look for certificates, admins and policy changes nobody made."
+    incident: check-point-gt13-campaign
     sources:
       - name: "GreyNoise: An Active Intrusion Campaign Against Check Point Security Management Servers"
         url: "https://www.greynoise.io/blog/check-point-security-management-servers-intrusion-campaign"
