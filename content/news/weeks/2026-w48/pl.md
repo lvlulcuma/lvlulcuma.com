@@ -82,8 +82,9 @@ stories:
         text: "DWP zapowiada, że nigdy nie prosi o dane osobowe ani finansowe w SMS-ie czy e-mailu i nie prosi o klikanie w linki. Brytyjska organizacja konsumencka Which? radzi przerywać każdą niespodziewaną rozmowę i samemu kontaktować się z instytucją."
       - label: "Narodowe Centrum Cyberbezpieczeństwa (NCSC)"
         text: "Brytyjska państwowa agencja cyberbezpieczeństwa, część służby wywiadowczej GCHQ. Pomaga urzędom i firmom reagować na poważne ataki."
-    why: "To przez te portale ludzie składają wnioski o świadczenia, zgłaszają zmiany i piszą do swojego doradcy zawodowego. A atak na urząd od świadczeń daje oszustom gotową historię."
+    why: "To przez te portale ludzie składają wnioski o świadczenia i załatwiają swoje sprawy. A atak na urząd od świadczeń daje oszustom gotową historię."
     do: "Jeśli korzystasz z usług DWP, nie odpowiadaj na wiadomości z prośbą o dane bankowe ani z linkami. Jeśli świadczenie nie dotarło, skontaktuj się z departamentem jak zwykle, w godzinach pracy."
+    incident: dwp-cyberattack
     sources:
       - name: "ITV News: DWP confirms it was targeted by cyber attack"
         url: "https://www.itv.com/news/2026-11-28/dwp-confirms-it-was-targeted-by-cyber-attack"

@@ -82,8 +82,9 @@ stories:
         text: "The DWP says it will never ask for personal or financial details by text message or email, or ask people to click on links. The consumer group Which? advises ending any unexpected call and contacting the organization directly."
       - label: "National Cyber Security Centre (NCSC)"
         text: "The UK's national cyber security agency, part of the intelligence agency GCHQ. It helps government departments and companies respond to serious attacks."
-    why: "These portals are how people apply for benefits, report changes and message their work coach. An attack on a welfare department also hands scammers a ready-made story."
+    why: "These portals are how people apply for benefits and manage their claims. An attack on a welfare department also hands scammers a ready-made story."
     do: "If you use DWP services, don't answer messages that ask for bank details or contain links. If a payment is missing, contact the department as normal during working hours."
+    incident: dwp-cyberattack
     sources:
       - name: "ITV News: DWP confirms it was targeted by cyber attack"
         url: "https://www.itv.com/news/2026-11-28/dwp-confirms-it-was-targeted-by-cyber-attack"
