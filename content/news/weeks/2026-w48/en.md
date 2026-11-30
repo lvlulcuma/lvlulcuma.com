@@ -31,7 +31,7 @@ stories:
     type: breach
     text:
       - "On Tuesday, 24 November, The New York Times reported that hackers had broken into an unclassified system the CIA and the Office of the Director of National Intelligence (ODNI) use to analyze public information. The National Geospatial-Intelligence Agency was reportedly affected too. Hours later, FinCEN, the Treasury bureau that collects banks' reports of suspicious financial activity, said someone had gained unauthorized access to a limited part of its systems, and took some systems offline."
-      - "On Friday, 27 November, Reuters reported, citing people familiar with the matter, that hackers had also breached Cloud One, the Air Force's main cloud platform. It runs apps for personnel data, pay and logistics, and one that collects air defense radar feeds from across North America. The intrusion was found within the past month during an upgrade. No agency has said who was behind any of these attacks or what was taken, and nobody knows whether they're connected."
+      - "On Friday, 27 November, Reuters reported, citing people familiar with the matter, that hackers had also breached Cloud One, the Air Force's main cloud platform. It runs apps for personnel data, pay and logistics, and one that collects air defense radar feeds from across North America. The intrusion was found within the past month during an upgrade. No agency has said who was behind any of these attacks or what was taken, and it isn't known whether they're connected."
     notes:
       - label: "The AI question"
         text: "The New York Times reported that the intruders in the spy agencies' system may have used ARTEX, an AI hacking tool the FBI warned about on 13 November. No agency has confirmed it."
@@ -57,7 +57,7 @@ stories:
       - "The attackers used a flaw Check Point had fixed in July to get administrator access. They copied firewall databases and the internal certificate authority, made themselves a certificate and unloaded security policies, which switches off a firewall's protection. GreyNoise watched much of it through its network of sensors and suspects the group does much of its work with AI agents. It hasn't said who is behind it."
     notes:
       - label: "The clever part"
-        text: "GreyNoise didn't wait for the victims to investigate. Its sensors captured the attackers' tools, more than 30 Python scripts, and files listing the victims' addresses, so it could warn them directly or through governments."
+        text: "GreyNoise didn't wait for the victims to investigate. It captured the attackers' tools, more than 30 Python scripts, and files listing the victims' addresses, so it could warn them directly or through governments."
       - label: "Security Management Server"
         text: "The central console that holds every firewall's rules and sends them out. Whoever controls it can see how a network is protected, or quietly change the rules."
     why: "The console that runs the firewalls is one of the most powerful machines in a network, and this bug had a fix for months. Check Point says it isn't a new flaw and asks customers to apply the updates."

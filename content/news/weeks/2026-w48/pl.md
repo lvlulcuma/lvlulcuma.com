@@ -57,7 +57,7 @@ stories:
       - "Napastnicy wykorzystali błąd, który Check Point załatał już w lipcu, i zdobyli uprawnienia administratora. Skopiowali bazy firewalli i wewnętrzny urząd certyfikacji, wystawili sobie certyfikat i zdjęli polityki bezpieczeństwa, co wyłącza ochronę firewalla. GreyNoise obserwowała dużą część ataku przez swoją sieć czujników i podejrzewa, że grupa wykonuje wiele pracy za pomocą agentów AI. Nie podaje, kto za nią stoi."
     notes:
       - label: "Najsprytniejsze"
-        text: "GreyNoise nie czekała, aż ofiary przeprowadzą dochodzenie. Jej czujniki przechwyciły narzędzia napastników, ponad 30 skryptów w Pythonie i pliki z listą adresów ofiar, więc mogła ostrzec je bezpośrednio albo przez rządy."
+        text: "GreyNoise nie czekała, aż ofiary przeprowadzą dochodzenie. Firma przechwyciła narzędzia napastników, ponad 30 skryptów w Pythonie i pliki z listą adresów ofiar, więc mogła ostrzec je bezpośrednio albo przez rządy."
       - label: "Security Management Server"
         text: "Centralna konsola, która przechowuje reguły wszystkich firewalli i rozsyła je dalej. Kto nią steruje, ten widzi, jak chroniona jest sieć, i może po cichu zmienić reguły."
     why: "Konsola sterująca firewallami to jedna z najpotężniejszych maszyn w sieci, a poprawka na ten błąd była dostępna od miesięcy. Check Point podkreśla, że to nie jest nowy błąd, i prosi klientów o instalację aktualizacji."
