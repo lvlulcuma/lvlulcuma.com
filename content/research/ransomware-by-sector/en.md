@@ -23,7 +23,6 @@ sources:
   - "Government breach notification records"
   - "National business registers, for example Statistics Canada and Statistics Poland (GUS)"
 status_note: "Course project, autumn 2026. Results will be published here once the paper is graded."
-related_article: "2026-10"   # folder name in content/articles/
 # revisions:   # add a line each time you change the project after publishing
 #   - date: 2026-11-15
 #     note: "Added first results"
