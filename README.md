@@ -7,6 +7,7 @@ The code and text behind [lvlulcuma.com](https://lvlulcuma.com), a website about
 - **Guides:** how to set tools up, step by step
 - **Roadmap:** the fields and jobs in cybersecurity, and what to learn for each job, from first steps to expert
 - **Research and Lab:** longer studies, and home lab ideas: step-by-step builds readers can set up on their own computer
+- **Forensics:** everything on the site about digital forensics in one place: a learning path, forensics lab ideas and worked write-ups
 
 The site is in English and Ukrainian. Polish is written too, but switched off for now.
 
@@ -74,8 +75,11 @@ content/                         ← all the text, one folder per page
     lab/                             →  /en/lab/            (intro, "What a home lab is", the group descriptions)
     lab-start/                       →  /en/lab/start/      ("Get started": what a home lab needs)
     lab-rules/                       →  /en/lab/rules/      (the numbered rules)
+    forensics/                       →  /en/forensics/      (the Forensics hub: intro, "What digital forensics is", its headings)
   lab/                           Home lab ideas, one folder per idea (a step-by-step guide each)
     web-app-hacking/                 →  /en/lab/web-app-hacking/   (its downloads: public/lab/web-app-hacking/)
+  forensics/writeups/            Forensics write-ups, one folder per worked case
+    <name>/                          →  /en/forensics/writeups/<name>/
   news/weeks/                    Weekly digests, one folder per week
     2026-w43/                        →  /en/news/2026-w43/
   news/incidents/                Incident breakdowns, one folder per incident
@@ -160,6 +164,8 @@ Everything below the second --- line is the page's body, written in Markdown.
 | A home lab idea | `content/lab/<idea>/` (how to write one: `docs/claude/lab-idea.md`) |
 | A lab idea's download (and the copy shown on its page) | `public/lab/<idea>/` (a page shows a file with `#include public/lab/<idea>/<file>`) |
 | Practice safely and legally | `content/pages/lab-rules/` (a numbered list below the second `---`) |
+| Forensics hub: intro, "What digital forensics is", which learning path and jobs it shows | `content/pages/forensics/` |
+| A forensics write-up | `content/forensics/writeups/<name>/` (how to write one: `docs/claude/forensics-writeup.md`) |
 | A research project (question, method, status) | `content/research/<project>/` |
 | Menu labels and other small words | `content/ui/` |
 | Colours, fonts, layout | `src/styles/global.css` (fonts for Ukrainian pages: `src/styles/fonts-ua.css`) |
@@ -204,7 +210,7 @@ A new article goes out on the **last Monday of each month**. The home page, the 
 **RSS feeds.** Each language has one feed with everything and one per section, all filled by themselves from the same dates as the "New this week" box (`src/lib/feed.ts`):
 
 - `/<lang>/rss.xml`: **everything** (news, articles, guides, CWE write-ups, Roadmap jobs, research). Each title starts with what it is ("Breakdown · …", "CWE-639 · …"). The RSS link in "New this week" points here.
-- `/<lang>/news/rss.xml` (weekly digests and breakdowns), `/<lang>/articles/rss.xml`, `/<lang>/guides/rss.xml`, `/<lang>/cwe/rss.xml`, `/<lang>/roadmap/rss.xml` (each job's "what to learn") and `/<lang>/research/rss.xml`. Each section's list links its own feed in the box beside it.
+- `/<lang>/news/rss.xml` (weekly digests and breakdowns), `/<lang>/articles/rss.xml`, `/<lang>/guides/rss.xml`, `/<lang>/cwe/rss.xml`, `/<lang>/roadmap/rss.xml` (each job's "what to learn"), `/<lang>/research/rss.xml`, `/<lang>/lab/rss.xml` and `/<lang>/forensics/rss.xml` (write-ups). Each section's list links its own feed in the box beside it.
 
 A change after publishing (a `revisions:` line) is a post of its own, "Updated · …", with the note as its text, so readers following an unfolding incident see each update. Every page tells feed readers about its section's feed and the one with everything, so pasting any page's address into a feed reader is enough. Made-up examples are left out.
 
@@ -251,7 +257,7 @@ When the English and Ukrainian files are ready, delete their `draft: true` lines
 - **No `style="…"`, `<script>` or `<iframe>`** in the text. The Content Security Policy would block them, so the build stops and names the page.
 - Only publish findings from your own lab, or ones the owner has agreed to share (see the "Practice safely and legally" page).
 - **Also on Medium:** publish here first. On Medium, use **Stories → Import a story** with the article's address, so Medium tells search engines this site has the original. Then add the Medium address as `medium:` in the article. The Medium profile link is `medium:` in `content/settings.yml` (leave it `""` to hide it).
-- **Changing an article after it's published:** add a `revisions:` list (every new article has a commented-out example). The box beside the article then lists what changed and when (A = published, then B, C, …).
+- **Changing an article after it's published:** add a `revisions:` list (every new article has a commented-out example). The box beside the article then shows "Updated" with the day of the latest change; what changed isn't listed on the page (so the box stays short), but each note goes to the RSS feed as an "Updated" post.
 
 ---
 
@@ -285,7 +291,7 @@ Make a folder in `content/news/incidents/` (its name becomes the address, and it
 
 ### A guide
 
-Make a folder in `content/guides/` (its name becomes the address) with an `en.md`, copying the top part from an existing guide. Translations are optional: add `ua.md` or `pl.md` when they're ready. Until then the Ukrainian and Polish guide lists show the English guide, marked EN.
+Make a folder in `content/guides/` (its name becomes the address) with an `en.md`, `ua.md` and `pl.md`, copying the top part from an existing guide. A guide that isn't translated yet shows in the Ukrainian and Polish guide lists in English, marked EN.
 
 - `category:` install, quick, configure, use, harden or fix. `order:` its place in that category. A category shows on the guides list (and in its filter) once it has a guide.
 - `time:` rough minutes to finish. `platforms:` any of `[windows, macos, linux]`.
@@ -293,6 +299,7 @@ Make a folder in `content/guides/` (its name becomes the address) with an `en.md
 - **Short, reusable how-tos** (the Quick steps, like "Verify a file's hash") aren't prerequisites: link to them from the step where they're needed, for example `see [Verify a file's hash](/en/guides/check-hash/)`. Their page and card then show "Used in" with every guide that links to them, found by themselves from the links.
 - "What's next" at the end of a guide lists what builds on it, the guides that use it, and the pages elsewhere on the site that link to it (lab ideas, the lab's "Get started" page, articles, CWE write-ups). Nothing unrelated is suggested.
 - When a guide says to check a download, also say where the publisher lists the hash (or, when there's none, how to check the installer's signature).
+- **"Step by step" mentions.** Overview pages stay short (the lab's Get started explains what to install and why, not every click) and point to a guide right where they talk about that task: `<!-- guide: install-utm -->` at the end of a paragraph or list item adds a "Step by step" line under it with the guide's title, a link and its time (several guides for one task on different systems: `<!-- guide: set-up-kali-virtualbox, set-up-kali-utm -->`). In Get started's cards, a `guide:` field does the same (several guides, one per hypervisor, separated by commas: each then shows its title). A guide that isn't written yet goes in `content/guides/planned.yml` (working title, category, systems, and notes on what it should cover); its mention says "Coming soon" until the guide is published. When you publish one, delete its entry there: the build stops if a published guide is still listed, or if a page names a guide that's neither written nor planned. Write one guide at a time, top of the list first (`docs/claude/guide.md`).
 
 Write each part as a `## Heading` (numbered 01, 02, … by itself) followed by a numbered list of steps. Inside a step, indent by three spaces:
 
@@ -308,7 +315,7 @@ The Roadmap (`/en/roadmap/`) is for people looking for a way into cybersecurity.
 2. **Jobs** (`content/roadmap/jobs/`): each names its `field:` and `level:` (`entry`, `mid`, `senior`, or `any` for work open at any stage, like bug bounty), with `order:`, `title:`, `summary:` and `also:` (other titles used in job ads).
 3. **What to learn:** a job gets its own learning-path page once its folder has a `learn.yml`. It lists topics for five levels (`beginner`, `knowledgeable`, `intermediate`, `advanced`, `expert`), `hire:` (the level employers usually expect, after which an "Enough to apply" line appears), `sources:` (shown at the bottom) and `updated:`. One `learn.yml` serves all three languages, because it only lists topic folder names.
 
-**Topics** (`content/roadmap/topics/`) are written once and shared by every job that lists them, so "Networking basics" is the same for a SOC analyst and a penetration tester. Each has a `title:` and a `summary:` (exactly what to know, in a sentence or two) in each language. Write text below a topic's second `---` and it gets its own page, like `/en/roadmap/topics/networking-basics/`, and becomes a link everywhere it's listed. A misspelled or repeated topic in a `learn.yml` stops the build and names the job.
+**Topics** (`content/roadmap/topics/`) are written once and shared by every job that lists them, so "Networking basics" is the same for a SOC analyst and a penetration tester. Each has a `title:` and a `summary:` (exactly what to know, in a sentence or two) in each language. Write text below a topic's second `---` and it gets its own page, like `/en/roadmap/topics/networking-basics/`, and becomes a link everywhere it's listed. That page teaches the whole topic for a beginner: the short version, the words to know, the topic itself with pictures, how it shows up on the job, commands to try on your own computer (one box per system), questions to check yourself (answers in folds), free resources to learn more, its sources, and "Needed for": every job that lists the topic, grouped by level. It needs `date:` and `sources:` and must be written in all three languages (the build says so otherwise); it shows in New this week and in the Roadmap feed, marked Topic. How they're written: `docs/claude/roadmap-topic.md`. A misspelled or repeated topic in a `learn.yml` stops the build and names the job.
 
 **Career moves** are worked out from the learning paths, so nobody keeps a list (`jobMoves()` in `src/lib/roadmap.ts`). After its path, each job page shows "Where you can go next": up to four jobs to move to, with how many topics each still needs and how much is already in common. Only real moves count: the same career level or one level up (never down, never skipping one), in the same field or sharing at least a fifth of the other job's specialist topics. Each move has its own page (`/<lang>/roadmap/<field>/<job>/to-<other job>/`) listing only the missing topics, by level. A field's job cards show the closest move, and the Roadmap page shows "Where people start, and where it leads" for the entry-level jobs. A job with no real move yet shows none; moves appear by themselves as more learning paths are written.
 
@@ -325,6 +332,17 @@ Related CWEs share a page: `content/cwe/plan.yml` groups all 249 into 67 write-u
 ### Research
 
 Copy a folder in `content/research/`, rename it (the name becomes the address), and change `order:`, `status:` and the text. `page: false` lists a project without giving it its own page yet. `current_step:` says which step of the method you're on (1 = the first): the box beside the project ticks off the earlier steps. Results go below the second `---` and appear at the end of the project's page. Add a `revisions:` entry when you publish results or change the method.
+
+### Forensics
+
+`/en/forensics/` gathers what the site has on digital forensics instead of holding lessons of its own, so it fills up as the rest of the site grows:
+
+- **The learning path** of the Roadmap job named in `path: job:` (`content/pages/forensics/`), level by level. A topic shows as plain grey text until its own page is written (`docs/claude/roadmap-topic.md`), then as a link.
+- **Lab ideas** whose `group:` is `forensics` (`content/lab/<idea>/`, `docs/claude/lab-idea.md`).
+- **Write-ups** (`content/forensics/writeups/<name>/`): worked cases, newest first. `source: lab` is a case from a home lab (`lab:` names the lab idea that builds its evidence); `source: challenge` is a public DFIR challenge, written up only where its platform's rules allow it (`challenge:` gives its name, platform, address and the page with those rules). Above the text, the page shows a "Try it yourself first" box for a challenge, or a "Make the evidence yourself" box for a lab case. `topics:` are Roadmap topic folders (a misspelled one stops the build) and show under the text as "Topics practiced". How to write one: `docs/claude/forensics-writeup.md`.
+- **The jobs** in `jobs: list:`, each linked to its learning path.
+
+An empty list shows its `empty:` line, so the hub works before the first lab idea or write-up. New write-ups appear in "New this week", the RSS feed with everything and `/<lang>/forensics/rss.xml`.
 
 ### A PGP key
 

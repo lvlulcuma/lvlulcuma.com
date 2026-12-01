@@ -3,7 +3,7 @@ title: "Three days or 80? How fast new bugs get attacked"
 date: 2026-11-30
 topic: research
 dek: "This year's reports put the time from a bug going public to the first attacks anywhere between minus seven days and 80 days. I counted every bug on CISA's list of attacked bugs to find the number worth planning around."
-# revisions:          # after publishing, add a line for each change (shown as REV B, C, …)
+# revisions:          # after publishing, add a line for each change (the page shows the latest date)
 #   - date: 2026-12-02
 #     note: "Fixed a typo in the table"
 ---

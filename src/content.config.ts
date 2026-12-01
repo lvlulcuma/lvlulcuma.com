@@ -20,7 +20,8 @@ const articles = defineCollection({
     // search engines back here). Shows "Also on Medium" in the box and at the end of the article.
     medium: z.string().url().optional(),
     draft: z.boolean().default(false),
-    // Changes after publishing; shown as REV B, C, … in the title block.
+    // Changes after publishing. The box beside the page shows only the day of the latest one ("Updated"); the notes
+    // go to the RSS feed.
     revisions: z.array(z.object({ date: z.coerce.date(), note: z.string() })).optional(),
   }),
 });
@@ -75,6 +76,55 @@ const settings = defineCollection({
   }),
 });
 
+// A guide's pictures: `visuals:` in its front matter, one entry per picture, each placed in the text by a line
+// <!-- pic: <name> --> (drawn by src/components/GuideVisual.astro). Their words may hold <strong>, <code>, <kbd>
+// and <a>. Rows and tabs are counted from 1 (`mark: 2` is the second row).
+const pair = z.tuple([z.string(), z.string()]);
+const caption = z.string().optional();
+const guideVisual = z.discriminatedUnion("kind", [
+  // A window of an app (Task Manager, a settings dialog): label and value rows, one of them marked. `head` names the
+  // two columns ("Device", "Summary"); `lead` is a big line for a window about one thing ("CPU", an address) with a
+  // short note under it. With `states`, the same window is drawn once per state, side by side, each giving the
+  // marked row its own value.
+  z.object({
+    kind: z.literal("window"), title: z.string(), lead: pair.optional(), head: pair.optional(), rows: z.array(pair).min(1),
+    mark: z.number().int().positive().optional(),
+    states: z.array(z.object({ label: z.string(), value: z.string(), tone: z.enum(["go", "stop"]).optional() })).optional(),
+    caption,
+  }),
+  // Where to click, in order: one row of buttons per stage ("In Windows", "After the restart").
+  z.object({ kind: z.literal("route"), stages: z.array(z.object({ where: z.string(), steps: z.array(z.string()).min(1) })).min(1), caption }),
+  // Cards side by side, each with a title, a line of text and labels shown the way they look on screen. With
+  // `layout: rows` they stack instead, title on the left and labels on the right, for labels too long for a column.
+  z.object({
+    kind: z.literal("cards"), layout: z.enum(["side", "rows"]).default("side"),
+    cards: z.array(z.object({ title: z.string(), text: z.string().optional(), tags: z.array(z.string()).default([]) })).min(1),
+    caption,
+  }),
+  // A list of folds, one per maker or system: the key in its summary, then where to go, a note and their own page.
+  z.object({
+    kind: z.literal("finder"), title: z.string().optional(),
+    labels: z.object({ key: z.string(), where: z.string(), note: z.string(), link: z.string() }),
+    items: z.array(z.object({
+      name: z.string(), key: z.string().optional(), tag: z.string().optional(), press: z.string().optional(),
+      where: z.string(), note: z.string().optional(), link: z.string().url().optional(),
+    })).min(1),
+    caption,
+  }),
+  // A text-mode screen (firmware setup, an installer): tabs, setting rows with one marked, the keys along the bottom.
+  z.object({
+    kind: z.literal("screen"), title: z.string(), badge: z.string().optional(), tabs: z.array(z.string()).default([]),
+    tab: z.number().int().positive().optional(), rows: z.array(pair).min(1), mark: z.number().int().positive().optional(),
+    keys: z.array(pair).default([]), caption,
+  }),
+  // Questions to check yourself: one fold per question (`q`), its answer (`a`) inside. Several can be open at once.
+  z.object({
+    kind: z.literal("questions"), title: z.string().optional(),
+    items: z.array(z.object({ q: z.string().min(1), a: z.string().min(1) })).min(1), caption,
+  }),
+]);
+export type GuideVisualData = z.infer<typeof guideVisual>;
+
 // content/guides/<slug>/en.md  →  /en/guides/<slug>/
 const guides = defineCollection({
   loader: glob({ pattern: `*/${lang}.md`, base: "./content/guides" }),
@@ -87,8 +137,24 @@ const guides = defineCollection({
     time: z.number().int().positive(),       // rough minutes to complete
     platforms: z.array(z.enum(["windows", "macos", "linux"])).min(1),
     requires: z.array(z.string()).default([]), // guide folders to do first
+    visuals: z.record(z.string().regex(/^[a-z0-9-]+$/), guideVisual).optional(), // pictures, see guideVisual above
     draft: z.boolean().default(false),
     revisions: z.array(z.object({ date: z.coerce.date(), note: z.string() })).optional(),
+  }),
+});
+
+// content/guides/planned.yml  →  guides that pages already point to but that aren't written yet. Their "Step by step"
+// mentions show the working title and "Coming soon", without a link, until the guide is published (src/lib/content.ts).
+const guidePlan = defineCollection({
+  loader: glob({ pattern: "planned.yml", base: "./content/guides" }),
+  schema: z.object({
+    guides: z.array(z.object({
+      slug: z.string().regex(/^[a-z0-9-]+$/),                    // the folder it will get in content/guides/
+      title: z.string().min(1),                                  // working title; the guide's own replaces it
+      category: z.enum(["install", "quick", "configure", "use", "harden", "fix"]),
+      platforms: z.array(z.enum(["windows", "macos", "linux"])).min(1),
+      scope: z.string().optional(),                              // notes for whoever writes it; never shown
+    })).default([]),
   }),
 });
 
@@ -100,7 +166,7 @@ const lab = defineCollection({
   schema: z.object({
     title: z.string().min(1),
     date: z.coerce.date(),                                       // when it was published
-    group: z.enum(["attack", "defend", "network", "analysis"]),  // which group it's listed under
+    group: z.enum(["attack", "defend", "network", "analysis", "forensics"]),  // which group it's listed under
     order: z.number().int().default(99),                         // position within its group
     level: z.enum(["beginner", "intermediate", "advanced"]),
     dek: z.string().min(1),                                       // one sentence: what you build and what it's for
@@ -146,11 +212,17 @@ const jobs = defineCollection({
   }),
 });
 
+// A topic with text under the dashes gets its own page, which teaches the whole topic (docs/claude/roadmap-topic.md).
+// Only those pages need the fields after `summary:` (the page stops the build when `date:` or `sources:` is missing).
 const topics = defineCollection({
   loader: glob({ pattern: `*/${lang}.md`, base: "./content/roadmap/topics" }),
   schema: z.object({
     title: z.string().min(1),
     summary: z.string().min(1),                                  // what exactly to know, in one or two sentences
+    date: z.coerce.date().optional(),                            // the day its own page is published
+    sources: z.array(z.object({ name: z.string().min(1), url: z.string().url() })).default([]),
+    visuals: z.record(z.string().regex(/^[a-z0-9-]+$/), guideVisual).optional(), // pictures, as in guides (guideVisual above)
+    revisions: z.array(z.object({ date: z.coerce.date(), note: z.string() })).optional(),
   }),
 });
 
@@ -296,4 +368,35 @@ const cwe = defineCollection({
   }),
 });
 
-export const collections = { articles, research, pages, ui, settings, guides, lab, fields, jobs, topics, learn, weeks, incidents, cweMap, cwePlan, cwe };
+// Forensics: write-ups of investigations, listed on the /forensics/ hub (src/lib/forensics.ts).
+// content/forensics/writeups/<slug>/en.md  →  /en/forensics/writeups/<slug>/
+// A case from the author's own home lab (`source: lab`, the evidence made on purpose and described so readers can make
+// it too), or a public DFIR challenge (`source: challenge`, only where the platform allows publishing solutions:
+// `challenge:` names it, links it and says where its rules allow write-ups). Playbook: docs/claude/forensics-writeup.md.
+const writeups = defineCollection({
+  loader: glob({ pattern: `*/${lang}.md`, base: "./content/forensics/writeups" }),
+  schema: z.object({
+    title: z.string().min(1),
+    dek: z.string().min(1),                                       // one sentence: the question the case answers
+    date: z.coerce.date(),                                        // when it was published
+    source: z.enum(["lab", "challenge"]),                         // keep in step with WRITEUP_SOURCES in src/i18n/ui.ts
+    level: z.enum(["beginner", "intermediate", "advanced"]),
+    time: z.number().positive().optional(),                       // rough hours to work the case yourself
+    challenge: z.object({
+      name: z.string().min(1),                                    // the challenge's own name
+      platform: z.string().min(1),                                // who runs it (CyberDefenders, Blue Team Labs Online…)
+      url: z.string().url(),                                      // the challenge's page
+      rules: z.string().url(),                                    // where the platform says write-ups are allowed
+    }).optional(),
+    lab: z.string().optional(),                                   // a lab idea folder in content/lab/ that builds the evidence
+    topics: z.array(z.string()).default([]),                      // Roadmap topic folders it practices (checked at build)
+    tools: z.array(z.string()).default([]),                       // the tools used, as named by their makers
+    sources: z.array(source).default([]),                         // documentation the write-up relies on
+    draft: z.boolean().default(false),
+    revisions,
+  }).refine((d) => d.source !== "challenge" || d.challenge, {
+    message: "source: challenge needs challenge: (name, platform, url and rules)", path: ["challenge"],
+  }),
+});
+
+export const collections = { articles, research, pages, ui, settings, guides, guidePlan, lab, fields, jobs, topics, learn, weeks, incidents, cweMap, cwePlan, cwe, writeups };

@@ -1,7 +1,8 @@
 # lvlulcuma.com: instructions for Claude
 
 A static cybersecurity site: weekly news digests and incident breakdowns, monthly articles, step-by-step guides,
-a career Roadmap (fields → jobs → what to learn), research, and home lab ideas built step by step. Astro, fully static, **no JavaScript**,
+a career Roadmap (fields → jobs → what to learn), research, home lab ideas built step by step, and a Forensics hub that
+gathers the digital forensics material with worked write-ups. Astro, fully static, **no JavaScript**,
 hosted on Cloudflare (every merge into `main` deploys). README.md explains the site for people; this file and
 `docs/claude/` are the working rules for Claude, including scheduled runs that nobody is watching.
 
@@ -39,8 +40,8 @@ Don't commit `dist/`, `node_modules/`, temporary files or screenshots. `content/
 
 - **Plain, friendly English**: short sentences, everyday words, explain a term in a few words the first time.
   US spelling (organization, behavior). Concrete beats general: name the tool, the number, the date.
-- **Three languages**: every page is written in English (`en.md`), Ukrainian (`ua.md`) and Polish (`pl.md`);
-  guides are English-only for now. Ukrainian is labelled **`ua`** (not `uk`) in folders, URLs and labels.
+- **Three languages**: every page is written in English (`en.md`), Ukrainian (`ua.md`) and Polish (`pl.md`),
+  guides included. Ukrainian is labelled **`ua`** (not `uk`) in folders, URLs and labels.
   **Translate by meaning, not word for word**; check the context. Terms and style: `docs/claude/translation.md`.
 - **russia is always lowercase** in every language (russia, russian, росія, rosja), except proper names like the
   marketplace "Russian Market". Avoid starting a sentence with it.
@@ -56,6 +57,32 @@ Don't commit `dist/`, `node_modules/`, temporary files or screenshots. `content/
 - Keep the design as it is: use the existing CSS variables and components, don't add JavaScript or inline styles
   (the CSP check fails on them).
 
+## Overview pages and step-by-step guides
+
+The owner's rule for every section of the site:
+
+- **Overview pages stay high level**, like the lab's Get started: what something is, why it matters, which choice to
+  make and the few commands that count, with pictures where they help. No click-by-click instructions there.
+- **Detailed how-tos are guides** in `content/guides/`, one per task ("Install VMware Workstation Pro on Windows").
+  The overview page offers each one as an optional extra **right where it talks about that task**: a "Step by step"
+  line under that sentence. In the text, `<!-- guide: install-utm -->` at the end of the paragraph or list item
+  (several guides for one task on different systems: `<!-- guide: set-up-kali-vmware, set-up-kali-utm -->`); in a
+  picture's card, a `guide:` field (several, one per hypervisor: separated by commas). Works on Get started and
+  inside guides (`fillGuideRefs` and `guideRefHtml` in `src/lib/content.ts` can serve other pages too).
+- **Guides are for beginners too**, so they show what the reader will see: pictures drawn in HTML and CSS (an app's
+  window, where to click, a firmware screen, a fold per computer maker), never screenshots. Their words go under
+  `visuals:` in the guide's front matter and a line `<!-- pic: <name> -->` places each one (`docs/claude/guide.md`).
+  A guide for several systems puts each system's steps in its own labelled box (`<!-- for: windows -->`).
+- **Every guide stands on its own:** someone may arrive just for that one task. "Before you start" (`requires:`) lists
+  only guides whose result its steps can't do without, never one that merely comes earlier on the lab's path
+  (`docs/claude/guide.md`, section 3).
+- **A guide the page needs but that isn't written yet** goes in `content/guides/planned.yml`. Its mention says
+  "Coming soon", without a link, until the guide is published; the build stops on a name that's neither written nor
+  planned.
+- **Order of work:** finish the overview page first. Then write each guide it announces **separately, one guide per
+  request and per pull request** (`docs/claude/guide.md`), so each gets its own research and full precision. Never
+  write the guides in the same run as the page that announces them.
+
 ## Playbooks
 
 | Task | Playbook |
@@ -64,8 +91,11 @@ Don't commit `dist/`, `node_modules/`, temporary files or screenshots. `content/
 | An incident breakdown (one big incident, its own page) | `docs/claude/incident-breakdown.md` |
 | Topic ideas for the next monthly article | `docs/claude/article-topics.md` |
 | One Roadmap job's "what to learn" | `docs/claude/roadmap-job.md` |
+| One Roadmap topic's own page (teaches the whole topic) | `docs/claude/roadmap-topic.md` |
 | One CWE weakness explained (attack + defense) | `docs/claude/cwe-entry.md` |
 | One home lab idea (a step-by-step build) | `docs/claude/lab-idea.md` |
+| One forensics write-up (a worked case for the Forensics hub) | `docs/claude/forensics-writeup.md` |
+| One step-by-step guide (the next one is first in `content/guides/planned.yml`) | `docs/claude/guide.md` |
 | Monthly site check | `docs/claude/site-check.md` |
 | Words and style in Ukrainian and Polish | `docs/claude/translation.md` |
 
@@ -73,8 +103,9 @@ Don't commit `dist/`, `node_modules/`, temporary files or screenshots. `content/
 
 - `content/`: all text. Pages in `content/pages/<page>/<lang>.md`, interface words in `content/ui/<lang>.yml`,
   news in `content/news/weeks/` and `content/news/incidents/`, articles in `content/articles/`, guides in
-  `content/guides/`, home lab ideas in `content/lab/` (their downloads in `public/lab/<idea>/`), the Roadmap in `content/roadmap/{fields,jobs,topics}/`, the CWE write-ups in `content/cwe/<id>/`
+  `content/guides/` (the ones still to write: `content/guides/planned.yml`), home lab ideas in `content/lab/` (their downloads in `public/lab/<idea>/`), the Forensics hub's text in
+  `content/pages/forensics/` and its write-ups in `content/forensics/writeups/`, the Roadmap in `content/roadmap/{fields,jobs,topics}/`, the CWE write-ups in `content/cwe/<id>/`
   (the categories and CWE names are in `content/cwe/owasp-2025.yml`). `content/README.md` maps pages to files.
 - `src/`: Astro pages, components, `src/lib/*.ts` helpers, `src/styles/global.css`. Content schemas: `src/content.config.ts`.
 - `scripts/`: build steps (`check-csp.mjs`, …), `check-links.mjs`, `build-all-langs.mjs`, and `scripts/roadmap/`
-  (`next_job.py`, `topic_inventory.py`, `write_job.py`).
+  (`next_job.py`, `next_topic.py`, `topic_inventory.py`, `write_job.py`).

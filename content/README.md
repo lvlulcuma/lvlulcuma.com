@@ -15,15 +15,17 @@ Polish is switched off for now (see `languages:` in `settings.yml`): keep its fi
 | Roadmap `/en/roadmap/` | `pages/roadmap/` (intro, group and level headings, sources line); each field is in `roadmap/fields/<name>/` |
 | A field's page `/en/roadmap/<field>/` | `roadmap/fields/<field>/` (title, summary); its jobs are in `roadmap/jobs/<name>/`; level headings are `levels:` in `pages/roadmap/` |
 | A job's "what to learn" page `/en/roadmap/<field>/<job>/` | `roadmap/jobs/<job>/learn.yml` (topic folder names for each level, `hire:`, `sources:`); each topic's title and summary are in `roadmap/topics/<topic>/`; level headings are `learnLevels:` in `pages/roadmap/` |
-| A topic's own page `/en/roadmap/topics/<topic>/` | `roadmap/topics/<topic>/` (built once there is text under the dashes) |
+| A topic's own page `/en/roadmap/topics/<topic>/` | `roadmap/topics/<topic>/` (built once there is text under the dashes, in all three languages, with `date:`, `sources:` and its pictures under `visuals:`) |
 | Guides list `/en/guides/` | `pages/guides/` (intro and the line under each category; the guides are in `guides/`) |
-| A guide `/en/guides/<name>/` | `guides/<name>/` |
+| A guide `/en/guides/<name>/` | `guides/<name>/` (its pictures: `visuals:` in its front matter; guides that pages already point to but that aren't written yet: `guides/planned.yml`) |
 | Research list `/en/research/` | `pages/research/` (intro only) |
 | A research project `/en/research/<name>/` | `research/<name>/` |
 | Lab `/en/lab/` | `pages/lab/` (and every idea in `lab/`) |
-| Get started `/en/lab/start/` | `pages/lab-start/` |
+| Get started `/en/lab/start/` | `pages/lab-start/` (the text below the dashes, and the words in its pictures under `visuals:`) |
 | A lab idea `/en/lab/<idea>/` | `lab/<idea>/` (its downloads: `public/lab/<idea>/`) |
 | Practice safely and legally `/en/lab/rules/` | `pages/lab-rules/` |
+| Forensics hub `/en/forensics/` | `pages/forensics/` (intro, "What digital forensics is" below the dashes, the headings, `path: job:` and `jobs: list:`) |
+| A forensics write-up `/en/forensics/writeups/<name>/` | `forensics/writeups/<name>/` |
 | About `/en/about/` | `pages/about/` |
 | Contact `/en/contact/` | `pages/contact/` |
 | How this site is secured `/en/colophon/` | `pages/colophon/` |
