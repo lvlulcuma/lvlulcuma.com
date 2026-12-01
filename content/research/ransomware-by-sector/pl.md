@@ -23,7 +23,6 @@ sources:
   - "Rządowe rejestry zgłoszeń naruszeń ochrony danych"
   - "Krajowe rejestry firm, np. Statistics Canada i GUS"
 status_note: "Projekt w ramach kursu, jesień 2026. Wyniki opublikuję tutaj po ocenie pracy."
-related_article: "2026-10"   # folder name in content/articles/
 # revisions:   # add a line each time you change the project after publishing
 #   - date: 2026-11-15
 #     note: "Added first results"

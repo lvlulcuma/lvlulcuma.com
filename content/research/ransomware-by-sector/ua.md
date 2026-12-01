@@ -23,7 +23,6 @@ sources:
   - "Державні реєстри повідомлень про витоки даних"
   - "Національні реєстри підприємств, наприклад Statistics Canada та Головне управління статистики Польщі (GUS)"
 status_note: "Курсовий проєкт, осінь 2026. Результати опублікую тут після оцінювання роботи."
-related_article: "2026-10"   # folder name in content/articles/
 # revisions:   # add a line each time you change the project after publishing
 #   - date: 2026-11-15
 #     note: "Added first results"
