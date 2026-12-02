@@ -2,7 +2,7 @@
 title: "Pół sekundy za wolno: śladami backdoora w xz na własnym Linuksie"
 date: 2026-09-28
 topic: lab
-dek: "W marcu 2024 roku inżynier sprawdzał, czemu logowanie przez SSH zwolniło, i trafił na backdoor, którego podłożenie trwało dwa lata. Przechodzę przez historię projektu, liczę commity i zamieniam tropy w testy, które każdy może przeprowadzić samodzielnie."
+dek: "W marcu 2024 roku powolne logowanie przez SSH zdradziło backdoor, którego podłożenie trwało dwa lata. Jak się ukrywał, co pokazuje historia samego projektu i sześć testów dla twojego Linuksa."
 # revisions:          # after publishing, add a line for each change (the page shows the latest date)
 #   - date: 2026-12-02
 #     note: "Fixed a typo in the table"
@@ -25,7 +25,7 @@ program, przez który administratorzy logują się do maszyn z Linuksem przez si
 dziwniejszego: <mark>przełącznika, który uruchamiał backdoor, nigdy nie było w kodzie, który czytają ludzie. Istniał
 tylko w pobieranym pliku.</mark>
 
-W tym laboratorium odtwarzam całą historię: dwa lata cierpliwości, miejsca, w których ukryto części backdoora, to, co
+To laboratorium odtwarza całą historię: dwa lata cierpliwości, miejsca, w których ukryto części backdoora, to, co
 miał robić, i testy, które możesz uruchomić na własnej maszynie. Każde polecenie poniżej sprawdzono na Ubuntu 24.04.
 
 ## Dwa lata cierpliwości
@@ -63,8 +63,8 @@ GitHubie założono 26 stycznia 2021 roku
 
 ## Co pokazuje historia
 
-Klonuję historię projektu z gita i liczę commity aż do wydania 5.6.1 — według autora i roku. Jia Tan używa czterech
-nieco różnych nazw i adresów; liczę je jako jednego autora.
+Historia projektu w gicie pokazuje tę cierpliwość w liczbach. Oto commity aż do wydania 5.6.1 — według autora i roku.
+Jia Tan używa czterech nieco różnych nazw i adresów; tutaj liczą się jako jeden autor.
 
 <div class="tablewrap">
 
@@ -81,8 +81,8 @@ historii, która zaczyna się w 2007 roku. W 2023 roku na Jia przypada 305 z 499
 tytułach, największe grupy to kod biblioteki (101), tłumaczenia (81), narzędzie xz (49), testy (46) i automatyczne
 budowanie (44). Dwa lata pożytecznej, codziennej pracy kupiły zaufanie.
 
-> [!ASIDE] Jak liczę
-> `git log v5.6.1`, pogrupowane według roku, w którym commit napisano. Każdy adres, którego używa Jia Tan, zawiera
+> [!ASIDE] Jak to policzono
+> `git log v5.6.1`, pogrupowane według roku, w którym napisano każdy commit. Każdy adres, którego używa Jia Tan, zawiera
 > „jiat”.
 
 Tagi mówią to samo. Od marca 2023 do marca 2024 roku każde wydanie ma tag od Jia Tan — 11 wydań, w tym dwa testowe.
@@ -175,8 +175,8 @@ odkryto dwa, trzy miesiące później, trafiłby także do tych wersji
 ## Laboratorium: sprawdź swojego Linuksa
 
 Potrzebujesz komputera albo maszyny wirtualnej z Linuksem, z git, curl i gpg, oraz około 20 minut. Uruchamiaj to tylko
-na maszynach, które należą do ciebie albo którymi się opiekujesz. Każdy krok tylko odczytuje dane: niczego tu nie
-budujemy i nie uruchamiamy wersji z backdoorem.
+na maszynach, które należą do ciebie albo którymi się opiekujesz. Każdy krok tylko odczytuje dane: żaden nie buduje
+ani nie uruchamia wersji z backdoorem.
 
 **1. Jaką masz wersję xz?**
 
@@ -214,8 +214,9 @@ laboratoryjnej maszynie wirtualnej:
 time ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new nonexistent@localhost
 ```
 
-`BatchMode` sprawia, że ssh nie pyta o hasło, a `accept-new` akceptuje klucz serwera przy pierwszym połączeniu. U mnie
-wychodzi `Permission denied (publickey,password).` i czas `real` od 0,15 do 0,17 sekundy w kilku próbach. Twój wynik
+`BatchMode` sprawia, że ssh nie pyta o hasło, a `accept-new` akceptuje klucz serwera przy pierwszym połączeniu. Na testowej
+maszynie z Ubuntu 24.04 odpowiedź to `Permission denied (publickey,password).`, a czas `real` wynosi od 0,15 do 0,17
+sekundy w kilku próbach. Twój wynik
 zależy od maszyny. Liczy się nagła zmiana względem twojej normy — właśnie to zauważył Freund.
 
 **4. Porównaj archiwum wydania z gitem.** Weź aktualne wydanie 5.8.4 z 9 września 2026 roku:

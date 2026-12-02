@@ -2,7 +2,7 @@
 title: "Half a second too slow: retracing the xz backdoor on your own Linux"
 date: 2026-09-28
 topic: lab
-dek: "In March 2024, an engineer chased a slow SSH login and found a backdoor that had taken two years to plant. I went through the project's history, counted the commits and turned the clues into checks you can run yourself."
+dek: "In March 2024, a slow SSH login exposed a backdoor that had taken two years to plant. How it hid, what the project's own history shows, and six checks to run on your own Linux."
 # revisions:          # after publishing, add a line for each change (the page shows the latest date)
 #   - date: 2026-12-02
 #     note: "Fixed a typo in the table"
@@ -23,8 +23,8 @@ The extra half second came from liblzma. Its versions 5.6.0 and 5.6.1 carried a 
 program administrators use to log in to Linux machines over the network. And Freund's report showed something stranger:
 <mark>the switch that turned the backdoor on was never in the code people review. It existed only in the download.</mark>
 
-In this lab I retrace it: two years of patience, where the pieces hid, what they would have done, and the checks you
-can run on your own machine. Every command below was run on Ubuntu 24.04.
+This lab retraces it: two years of patience, where the pieces hid, what they would have done, and the checks you
+can run on your own machine. Every command below was tested on Ubuntu 24.04.
 
 ## Two years of patience
 
@@ -60,8 +60,8 @@ GitHub account was created on 26 January 2021
 
 ## What the history shows
 
-I cloned the project's git history and counted the commits up to the 5.6.1 release, by author and year. Jia Tan used
-four slightly different names and addresses; I counted them as one.
+The project's git history puts numbers on that patience. Here are the commits up to the 5.6.1 release, by author and
+year. Jia Tan used four slightly different names and addresses; they count as one author here.
 
 <div class="tablewrap">
 
@@ -78,8 +78,8 @@ history began in 2007. In 2023, Jia wrote 305 of the year's 499 commits, 61%. Go
 groups are the library code (101), translations (81), the xz tool (49), tests (46) and automated builds (44). Two years
 of useful, everyday work bought trust.
 
-> [!ASIDE] How I counted
-> `git log v5.6.1`, grouped by the year the commit was written. Every address Jia Tan used contains "jiat".
+> [!ASIDE] How it's counted
+> `git log v5.6.1`, grouped by the year each commit was written. Every address Jia Tan used contains "jiat".
 
 The tags tell the same story. From March 2023 to March 2024, Jia tagged every release, 11 in all, two of them test
 versions. They include 5.4.5 and 5.4.6, the versions Debian and CISA pointed people back to after the discovery
@@ -202,8 +202,9 @@ there, so keep xz updated. libsystemd itself still depends on liblzma on Ubuntu 
 time ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new nonexistent@localhost
 ```
 
-`BatchMode` stops ssh from asking for a password, and `accept-new` accepts the server's key the first time. I got
-`Permission denied (publickey,password).` and a `real` time between 0.15 and 0.17 seconds over several runs. Your
+`BatchMode` stops ssh from asking for a password, and `accept-new` accepts the server's key the first time. On an
+Ubuntu 24.04 test machine, the answer is `Permission denied (publickey,password).` with a `real` time between 0.15
+and 0.17 seconds over several runs. Your
 number depends on your machine. What matters is a sudden change against your own normal, which is exactly what Freund
 noticed.
 
