@@ -46,6 +46,11 @@ Don't commit `dist/`, `node_modules/`, temporary files or screenshots. `content/
 - **russia is always lowercase** in every language (russia, russian, росія, rosja), except proper names like the
   marketplace "Russian Market". Avoid starting a sentence with it.
 - **No page may say which languages it's in.** The language switch is enough.
+- **Write to the reader, never as a report to the owner.** Every page speaks from the site to its readers: what
+  happened, what it shows, what to do. Summaries (`dek:`, `summary:` and the like) say what the reader gets, not what
+  the writer did ("I went through the history, counted the commits and turned the clues into checks" is wrong). A
+  method note says how a number is made ("Counted from the git history up to 5.6.1"), and a result names the setup
+  ("On an Ubuntu 24.04 test machine, …"), never "I cloned…", "I got…". The same holds in Ukrainian and Polish.
 - **Nothing personal about the author** on the site or in this repository: not where he lives, not which devices
   he owns, not his schooling or employers, and no "main focus" of his work. First-person wording ("I test…") is fine.
   The only contact address is lvlulcuma@outlook.com (also for security reports).
