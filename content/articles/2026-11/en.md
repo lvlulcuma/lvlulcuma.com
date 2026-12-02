@@ -2,7 +2,7 @@
 title: "Three days or 80? How fast new bugs get attacked"
 date: 2026-11-30
 topic: research
-dek: "This year's reports put the time from a bug going public to the first attacks anywhere between minus seven days and 80 days. I counted every bug on CISA's list of attacked bugs to find the number worth planning around."
+dek: "This year's reports put the time from a bug going public to the first attacks anywhere between minus seven days and 80 days. A count of every bug on CISA's list of attacked bugs shows the number worth planning around."
 # revisions:          # after publishing, add a line for each change (the page shows the latest date)
 #   - date: 2026-12-02
 #     note: "Fixed a typo in the table"
@@ -41,15 +41,15 @@ there is a fix that its average for 2025, published in March, fell below zero.
 > [!ASIDE] Median
 > The middle value: half the bugs were faster, half slower. Unlike an average, a few very slow bugs can't drag it far.
 
-## My count: 1,779 bugs on CISA's list
+## The count: 1,779 bugs on CISA's list
 
 CISA keeps a public list of bugs it has proof of real attacks for: the
 [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), or KEV. A bug
 only gets on it with a CVE, reliable evidence that someone used it to run code on a system without permission, and a fix
 to apply. [Scans and proof-of-concept code don't count](https://www.cisa.gov/known-exploited-vulnerabilities).
 
-I took all 1,779 bugs on the list on 10 November. For each one, I counted the days from the day its CVE was published
-in [NVD](https://nvd.nist.gov/), the US National Vulnerability Database, to the day CISA added it. Both data sets are
+The count covers all 1,779 bugs on the list on 10 November. For each one, it measures the days from the day its CVE was
+published in [NVD](https://nvd.nist.gov/), the US National Vulnerability Database, to the day CISA added it. Both data sets are
 free, so anyone can repeat this.
 
 > [!ASIDE] Why CISA's list
@@ -111,7 +111,7 @@ that "just works".
 
 ## What to do with these numbers
 
-My rule of thumb, based on the count:
+A rule of thumb, based on the count:
 
 1. **Open to the internet and already attacked** (on the KEV list, or the vendor says "exploited"): fix it or take it
    offline within three days.
