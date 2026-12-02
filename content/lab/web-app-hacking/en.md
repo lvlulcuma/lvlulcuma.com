@@ -11,7 +11,6 @@ ram: 4             # GB of free memory it needs while it runs
 jobs: [penetration-tester, bug-bounty-hunter, appsec-engineer, secure-developer]   # Roadmap jobs it helps with
 requires: []       # other lab ideas to build first (folder names)
 files: [compose.yaml]   # downloads in public/lab/web-app-hacking/, linked in the box beside the page
-related_article: "2026-09"   # a monthly article linked at the bottom (folder name in content/articles/)
 # revisions:       # after publishing, add a line for each change
 #   - date: 2026-12-02
 #     note: "Added a fifth app"
