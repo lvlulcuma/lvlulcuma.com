@@ -11,7 +11,6 @@ ram: 4
 jobs: [penetration-tester, bug-bounty-hunter, appsec-engineer, secure-developer]
 requires: []
 files: [compose.yaml]
-related_article: "2026-09"
 ---
 
 ## Czego potrzebujesz
