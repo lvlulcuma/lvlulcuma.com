@@ -18,7 +18,6 @@ method:   # the numbered boxes
   - step: "Publish"
     text: "Results, configs and scoring sheet, so anyone can rerun it."
 status_note: "Planned. Starts after the ransomware study is finished."
-related_article: "2026-08"   # folder name in content/articles/
 # revisions:   # add a line each time you change the project after publishing
 #   - date: 2026-11-15
 #     note: "Added first results"

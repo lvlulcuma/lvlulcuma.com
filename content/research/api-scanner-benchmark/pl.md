@@ -18,7 +18,6 @@ method:   # the numbered boxes
   - step: "Publikacja"
     text: "Wyniki, konfiguracje i arkusz ocen, żeby każdy mógł powtórzyć test."
 status_note: "Planowane. Start po zakończeniu badania o ransomware."
-related_article: "2026-08"   # folder name in content/articles/
 # revisions:   # add a line each time you change the project after publishing
 #   - date: 2026-11-15
 #     note: "Added first results"
