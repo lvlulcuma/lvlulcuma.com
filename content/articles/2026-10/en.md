@@ -2,7 +2,7 @@
 title: "Mirai at ten: the Minecraft botnet that keeps breaking records"
 date: 2026-10-26
 topic: research
-dek: "On 21 October 2016, hacked cameras and video recorders made Twitter, Netflix and Reddit hard to reach for hours. I read the code behind them, compared 2016 with 2026 and listed what to check at home."
+dek: "On 21 October 2016, hacked cameras and video recorders made Twitter, Netflix and Reddit hard to reach for hours. What the code behind them shows, how 2026 compares, and what to check at home."
 # revisions:          # after publishing, add a line for each change (the page shows the latest date)
 #   - date: 2026-12-02
 #     note: "Fixed a typo in the table"
@@ -22,7 +22,7 @@ The strangest part came later. Researchers who went through the attack commands 
 PlayStation's servers at the same time. Their conclusion: the real target was probably gaming, and Dyn's customers were
 collateral damage ([USENIX Security 2017](https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/antonakakis)).
 
-Ten years on, I wanted to know two things: how Mirai actually got in, and what has changed since. The short answer:
+Ten years on, two questions matter: how Mirai actually got in, and what has changed since. The short answer:
 <mark>the old doors are still open, and the biggest floods are more than 30 times bigger.</mark>
 
 ## A botnet built for Minecraft
@@ -52,10 +52,10 @@ three weren't behind the Dyn attack three weeks later, and their charges don't m
 years of probation, 2,500 hours of community service and $127,000 in restitution, but no prison, after helping the FBI with
 other cases ([US Attorney's Office, Alaska](https://www.justice.gov/usao-ak/pr/hackers-cooperation-fbi-leads-substantial-assistance-other-complex-cybercrime)).
 
-## What I found in the code
+## What the code shows
 
-The code posted in 2016 is still mirrored on GitHub. I read its scanner, the part that finds new victims. Here is how it
-worked, at the level of ideas:
+The code posted in 2016 is still mirrored on GitHub. Here is how its scanner, the part that finds new victims, worked,
+at the level of ideas:
 
 - **It knocked on random doors.** Each infected device picked random internet addresses and tried Telnet, an old login
   service that sends everything, passwords included, as plain text: 9 times out of 10 on port 23, once on port 2323.
@@ -164,7 +164,7 @@ data collected by [Censys](https://censys.com/blog/mirai-and-its-heirs-a-decade-
 login attempt, ranked the Telnet passwords tried from the most addresses. The top eight: admin, an empty password, 1234,
 Pon521, 12345, 123456, password and Samsung
 ([APNIC](https://blog.apnic.net/2026/10/26/one-week-on-the-apnic-honeynet-99000-ip-addresses-and-173-million-events/)).
-I checked them against Mirai's 2016 list: six of the eight are on it, and so are seven of the eight top usernames.
+Six of the eight are on Mirai's 2016 list, and so are seven of the eight top usernames.
 
 ## The rules finally changed
 

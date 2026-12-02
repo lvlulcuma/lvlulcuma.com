@@ -2,7 +2,7 @@
 title: "Dziesięć lat Mirai: botnet z Minecrafta, który wciąż bije rekordy"
 date: 2026-10-26
 topic: research
-dek: "21 października 2016 r. zhakowane kamery i rejestratory wideo na kilka godzin utrudniły dostęp do Twittera, Netflixa i Reddita. Rozbieram kod, który za nimi stał, porównuję rok 2016 z 2026 i spisuję, co warto sprawdzić w domu."
+dek: "21 października 2016 r. zhakowane kamery i rejestratory wideo na kilka godzin utrudniły dostęp do Twittera, Netflixa i Reddita. Co pokazuje kod, który za nimi stał, jak rok 2026 wypada na tle 2016 i co warto sprawdzić w domu."
 # revisions:          # after publishing, add a line for each change (the page shows the latest date)
 #   - date: 2026-12-02
 #     note: "Fixed a typo in the table"
@@ -23,7 +23,7 @@ Najdziwniejsze wyszło na jaw później. Badacze, którzy przeanalizowali polece
 jednocześnie uderzał w serwery PlayStation. Ich wniosek: prawdziwym celem były najpewniej gry, a klienci Dyn ucierpieli
 przy okazji ([USENIX Security 2017](https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/antonakakis)).
 
-Dziesięć lat później interesują mnie dwie rzeczy: jak dokładnie Mirai dostawał się do urządzeń i co od tego czasu się
+Dziesięć lat później liczą się dwa pytania: jak dokładnie Mirai dostawał się do urządzeń i co od tego czasu się
 zmieniło. Krótka odpowiedź: <mark>stare drzwi wciąż są otwarte, a największe ataki są ponad 30 razy silniejsze.</mark>
 
 ## Botnet zbudowany dla Minecrafta
@@ -171,7 +171,7 @@ społeczności zebranych przez [Censys](https://censys.com/blog/mirai-and-its-he
 zapisujące każdą próbę logowania, uszeregowały hasła do Telnetu według liczby adresów, z których je próbowano. Pierwsza
 ósemka: admin, puste hasło, 1234, Pon521, 12345, 123456, password i Samsung
 ([APNIC](https://blog.apnic.net/2026/10/26/one-week-on-the-apnic-honeynet-99000-ip-addresses-and-173-million-events/)).
-Porównuję je z listą Mirai z 2016 r.: sześć z ośmiu na niej jest, podobnie jak siedem z ośmiu najczęstszych loginów.
+Sześć z ośmiu jest na liście Mirai z 2016 r., podobnie jak siedem z ośmiu najczęstszych loginów.
 
 ## Przepisy wreszcie się zmieniły
 
