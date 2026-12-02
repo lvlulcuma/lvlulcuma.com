@@ -18,7 +18,6 @@ method:   # the numbered boxes
   - step: "Публікація"
     text: "Результати, конфігурації та таблиця оцінок, щоб будь-хто міг повторити тест."
 status_note: "Заплановано. Почнеться після завершення дослідження про ransomware."
-related_article: "2026-08"   # folder name in content/articles/
 # revisions:   # add a line each time you change the project after publishing
 #   - date: 2026-11-15
 #     note: "Added first results"
