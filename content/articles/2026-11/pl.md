@@ -2,7 +2,7 @@
 title: "Trzy dni czy 80? Jak szybko atakowane są nowe podatności"
 date: 2026-11-30
 topic: research
-dek: "Tegoroczne raporty podają, że od ujawnienia podatności do pierwszych ataków mija od minus siedmiu do 80 dni. Żeby znaleźć liczbę, na której warto się oprzeć, liczę każdą podatność z listy atakowanych podatności CISA."
+dek: "Tegoroczne raporty podają, że od ujawnienia podatności do pierwszych ataków mija od minus siedmiu do 80 dni. Policzenie wszystkich podatności z listy atakowanych podatności CISA pokazuje liczbę, na której warto się oprzeć."
 # revisions:          # after publishing, add a line for each change (the page shows the latest date)
 #   - date: 2026-12-02
 #     note: "Fixed a typo in the table"
@@ -44,7 +44,7 @@ stoper w chwili wydania poprawki. Ataków zaczynających się, zanim poprawka w 
 > Wartość środkowa: połowa podatności była szybsza, połowa wolniejsza. W przeciwieństwie do średniej kilka bardzo
 > wolnych podatności nie przesunie jej daleko.
 
-## Moje liczenie: 1779 podatności na liście CISA
+## Liczenie: 1779 podatności na liście CISA
 
 CISA prowadzi publiczną listę podatności, dla których ma dowody prawdziwych ataków:
 [katalog znanych wykorzystywanych podatności](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) (Known
@@ -52,8 +52,8 @@ Exploited Vulnerabilities, KEV). Podatność trafia na nią tylko wtedy, gdy ma 
 jej do uruchomienia kodu w cudzym systemie bez zgody właściciela, i gdy istnieje poprawka do wgrania.
 [Skanowanie i exploity typu proof of concept się nie liczą](https://www.cisa.gov/known-exploited-vulnerabilities).
 
-Do liczenia biorę wszystkie 1779 podatności z listy na dzień 10 listopada. Dla każdej liczę dni od publikacji jej CVE
-w [NVD](https://nvd.nist.gov/), amerykańskiej krajowej bazie podatności, do dnia, w którym CISA dodała ją do listy. Oba
+Liczenie obejmuje wszystkie 1779 podatności z listy na dzień 10 listopada. Dla każdej policzono dni od publikacji jej
+CVE w [NVD](https://nvd.nist.gov/), amerykańskiej krajowej bazie podatności, do dnia, w którym CISA dodała ją do listy. Oba
 zbiory danych są bezpłatne, więc każdy może to powtórzyć.
 
 > [!ASIDE] Dlaczego lista CISA
@@ -121,7 +121,7 @@ router, serwer Windows w kącie, który „po prostu działa”.
 
 ## Co zrobić z tymi liczbami
 
-Moja praktyczna zasada na podstawie tego liczenia:
+Praktyczna zasada na podstawie tego liczenia:
 
 1. **Dostępne z internetu i już atakowane** (na liście KEV albo producent pisze, że podatność jest wykorzystywana):
    załataj albo odłącz od sieci w ciągu trzech dni.
