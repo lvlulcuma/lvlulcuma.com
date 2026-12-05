@@ -1,7 +1,8 @@
 # Playbook: topic ideas for the next monthly article
 
-A scheduled run proposes ideas early each month. The article itself goes out on the **last Monday of the month**
-(`npm run new-article` sets that date). This run only proposes ideas: it doesn't create files or open a pull request.
+A scheduled run proposes ideas **three days before the end of each month**, for **next month's** article. The article
+itself goes out on the **last Monday of the month** (`npm run new-article` sets that date). This run only proposes
+ideas: it doesn't create files or open a pull request.
 The owner picks one by replying in the run's chat; only then write the article (section 3).
 
 ## 1. Look at what exists
@@ -11,6 +12,9 @@ The owner picks one by replying in the run's chat; only then write the article (
 - Related material on the site that an article can build on or link to: `content/research/`, `content/guides/`,
   the lab pages (`content/pages/lab*`), recent weeks in `content/news/weeks/` and incident breakdowns.
 - The site covers cybersecurity broadly. Don't frame anything as "the author's main focus".
+- **Every article topic must be interesting to any cybersecurity professional** (defenders, pentesters, analysts,
+  engineers, managers), not only to one niche such as web developers or website owners. A topic aimed at one group
+  is fine only when its lesson clearly matters to the whole field.
 
 ## 2. Propose three ideas
 
@@ -25,7 +29,7 @@ Research the past month's news and trends first, so at least one idea has a clea
 - **What it needs**: hands-on lab work, a data set, or reading only; and roughly how long.
 
 Make the three different from each other (for example one hands-on lab, one research piece with numbers, one
-explainer). Finish by recommending one and saying why, in a sentence or two.
+explainer), and check each against the rule in section 1: would any cybersecurity professional want to read it? Finish by recommending one and saying why, in a sentence or two.
 
 ## 3. After the owner picks
 
