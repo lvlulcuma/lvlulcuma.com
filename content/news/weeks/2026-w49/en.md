@@ -17,6 +17,7 @@ stories:
         text: "Encryption built on math problems that quantum computers aren't expected to solve, unlike today's RSA and elliptic curves. The US standardized its first algorithms in 2024, among them ML-KEM for setting up keys and ML-DSA for signatures."
     why: "The NSA's warning points to discoveries that haven't been made public, and Anthropic says its own results “lower our long-term confidence in structured lattices”. Experts agree on the answer: keep moving to post-quantum encryption, and build systems that can swap algorithms quickly."
     do: "Find where your systems use public-key encryption and signatures (TLS, VPNs, code and firmware signing), turn on TLS 1.3 with post-quantum key exchange where your software offers it, and ask vendors for their post-quantum plans. Don't wait: the review group warns that delaying keeps you on systems a quantum computer could break far more easily."
+    incident: nsa-post-quantum-warning
     sources:
       - name: "NSA: NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems"
         url: "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"

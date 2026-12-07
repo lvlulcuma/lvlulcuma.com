@@ -17,6 +17,7 @@ stories:
         text: "Szyfrowanie oparte na problemach matematycznych, których komputery kwantowe, jak się zakłada, nie rozwiążą, w przeciwieństwie do dzisiejszego RSA i krzywych eliptycznych. USA zatwierdziły pierwsze takie algorytmy w 2024 roku, wśród nich ML-KEM do uzgadniania kluczy i ML-DSA do podpisów."
     why: "Ostrzeżenie NSA dotyczy odkryć, których nie upubliczniono, a Anthropic przyznaje, że jego własne wyniki „obniżają nasze długoterminowe zaufanie do strukturalnych krat”. Eksperci są zgodni co do odpowiedzi: dalej przechodzić na szyfrowanie postkwantowe i budować systemy, w których algorytmy da się szybko wymienić."
     do: "Sprawdź, gdzie twoje systemy używają szyfrowania z kluczem publicznym i podpisów (TLS, VPN, podpisywanie kodu i firmware), włącz TLS 1.3 z postkwantową wymianą kluczy tam, gdzie oprogramowanie na to pozwala, i zapytaj dostawców o ich plany postkwantowe. Nie zwlekaj: grupa kryptografów ostrzega, że zwłoka trzyma cię przy systemach, które komputer kwantowy złamie dużo łatwiej."
+    incident: nsa-post-quantum-warning
     sources:
       - name: "NSA: NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems"
         url: "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
