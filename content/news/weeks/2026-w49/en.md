@@ -111,6 +111,7 @@ stories:
         text: "A machine that runs the jobs a CI/CD server hands it: it fetches the code, compiles it, runs the tests and publishes the result. It gets whatever secrets the job needs, such as cloud tokens or registry passwords."
     why: "Whoever controls a build system can quietly change the software a company gives its customers. This is the second critical TeamCity flaw that needs no login fixed in just over four months."
     do: "Update TeamCity On-Premises to 2026.1.7, 2026.2.3 or 2026.3, or install JetBrains' security patch plugin. Then search teamcity-server.log for an existing agent with a different authorization token, and rotate the secrets of any build that may be affected. The bug is CVE-2026-136858."
+    incident: teamcity-agent-auth-bypass
     sources:
       - name: "watchTowr: CVE-2026-136858: Exploited Auth Bypass in JetBrains TeamCity"
         url: "https://watchtowr.com/intelligence/jetbrains-teamcity-authentication-bypass-cve-2026-136858/"

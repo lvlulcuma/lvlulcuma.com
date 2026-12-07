@@ -111,6 +111,7 @@ stories:
         text: "Maszyna, która wykonuje zadania zlecone przez serwer CI/CD: pobiera kod, kompiluje go, uruchamia testy i publikuje wynik. Dostaje wszystkie sekrety potrzebne do zadania, takie jak tokeny chmurowe czy hasła do rejestrów."
     why: "Kto kontroluje system kompilacji, może po cichu zmienić oprogramowanie, które firma przekazuje klientom. To już druga krytyczna luka w TeamCity niewymagająca logowania, załatana w nieco ponad cztery miesiące."
     do: "Zaktualizuj TeamCity On-Premises do 2026.1.7, 2026.2.3 lub 2026.3 albo zainstaluj wtyczkę z poprawką bezpieczeństwa od JetBrains. Potem przeszukaj teamcity-server.log pod kątem istniejącego agenta z innym tokenem autoryzacji i wymień sekrety wszystkich kompilacji, których to mogło dotyczyć. Luka ma numer CVE-2026-136858."
+    incident: teamcity-agent-auth-bypass
     sources:
       - name: "watchTowr: CVE-2026-136858: Exploited Auth Bypass in JetBrains TeamCity"
         url: "https://watchtowr.com/intelligence/jetbrains-teamcity-authentication-bypass-cve-2026-136858/"
