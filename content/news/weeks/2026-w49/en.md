@@ -89,6 +89,7 @@ stories:
         text: "A Microsoft sign-in method for devices that can't easily show a password prompt, such as smart TVs and printers. You type a short code on Microsoft's website on another device, and whoever asked for that code gets signed in."
     why: "Changing the password, the usual first step after a phish, doesn't end this kind of access. The rogue device has to be deleted first."
     do: "Only enter a sign-in code when you started the sign-in yourself. Admins: block device code sign-ins with Conditional Access where nobody needs them, limit who can register devices, and look in Entra ID for unknown devices; delete them, revoke the user's sessions, then reset the password."
+    incident: entra-device-code-phishing
     sources:
       - name: "Huntress: M365 Device Code Phishing Campaign Leads to Hundreds of Rogue Entra ID Registrations"
         url: "https://www.huntress.com/blog/device-code-phishing-m365-registrations"

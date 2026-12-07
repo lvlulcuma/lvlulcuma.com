@@ -89,6 +89,7 @@ stories:
         text: "Sposób logowania Microsoft dla urządzeń, na których trudno wpisać hasło, takich jak telewizory smart i drukarki. Wpisujesz krótki kod na stronie Microsoft na innym urządzeniu, a zalogowany zostaje ten, kto o ten kod poprosił."
     why: "Zmiana hasła, zwykle pierwszy krok po phishingu, nie odcina takiego dostępu. Najpierw trzeba usunąć obce urządzenie."
     do: "Wpisuj kod logowania tylko wtedy, gdy logowanie zaczyna się z twojej inicjatywy. Administratorzy: zablokujcie logowanie kodem urządzenia przez Conditional Access tam, gdzie nikt go nie potrzebuje, ograniczcie, kto może rejestrować urządzenia, i sprawdźcie Entra ID pod kątem nieznanych urządzeń; usuńcie je, unieważnijcie sesje użytkownika, a dopiero potem zmieńcie hasło."
+    incident: entra-device-code-phishing
     sources:
       - name: "Huntress: M365 Device Code Phishing Campaign Leads to Hundreds of Rogue Entra ID Registrations"
         url: "https://www.huntress.com/blog/device-code-phishing-m365-registrations"
