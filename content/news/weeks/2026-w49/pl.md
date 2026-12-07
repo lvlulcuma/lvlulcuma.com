@@ -43,6 +43,7 @@ stories:
         text: "Kanadyjska agencja wywiadu elektronicznego i cyberbezpieczeństwa. To ona zauważyła podejrzaną aktywność na portalu rekrutacyjnym i razem z partnerami w Kanadzie i za granicą prowadzi dochodzenie oraz wdraża poprawki."
     why: "Przez NEXCOL przechodzą pozwolenia na towary wojskowe i strategiczne. Rząd Kanady tłumaczy, że techniki i podatności, z których korzystają napastnicy, są w większości od dawna znane, ale AI pomaga szybciej je znajdować i wykorzystywać, a podobną aktywność widziały też inne organizacje w Kanadzie i na świecie."
     do: "Firmy korzystające z NEXCOL: Global Affairs Canada mówi, że skontaktowało się bezpośrednio ze wszystkimi poszkodowanymi, więc inne telefony i maile w sprawie włamania traktuj podejrzliwie. Pozostali: szybko łataj znane podatności w systemach dostępnych z internetu, bo narzędzia AI znajdują je szybciej."
+    incident: canada-nexcol-breach
     sources:
       - name: "Canadian Centre for Cyber Security: Update on Canada's Cyber Security Environment"
         url: "https://cyber.gc.ca/en/news-events/update-canadas-cyber-security-environment"

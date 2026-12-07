@@ -43,6 +43,7 @@ stories:
         text: "Canada's signals intelligence and cyber security agency. It spotted the suspicious activity on the recruitment portal and is working with partners in Canada and abroad to investigate and patch."
     why: "NEXCOL handles permits for military and strategic goods. Canada's government says that while the techniques and weaknesses attackers use are mostly well known, AI helps them find and use them faster, and that other organizations in Canada and around the world have seen similar activity."
     do: "Companies that use NEXCOL: Global Affairs Canada says it has contacted everyone affected directly, so treat other calls or emails about the breach with suspicion. Everyone else: fix known flaws on internet-facing systems quickly, because AI tools find them faster."
+    incident: canada-nexcol-breach
     sources:
       - name: "Canadian Centre for Cyber Security: Update on Canada's Cyber Security Environment"
         url: "https://cyber.gc.ca/en/news-events/update-canadas-cyber-security-environment"
