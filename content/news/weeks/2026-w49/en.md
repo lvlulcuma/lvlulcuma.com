@@ -67,6 +67,7 @@ stories:
         text: "Scam messages written for one person, using real details such as their name, address or loyalty card number to look genuine. Woolworths names them as the main risk for its customers now."
     why: "Names, birthdays, addresses and phone numbers can't be changed like a password. Scammers can use them for years to make their calls and messages sound convincing."
     do: "Woolworths customers: treat calls, texts and emails about your Everyday Rewards account or points as suspicious, even if they use your real name or card number. Woolworths says it will never ask for your password or bank details; report scams to Scamwatch."
+    incident: woolworths-customer-data-breach
     sources:
       - name: "Woolworths Group: Woolworths Group cyber incident"
         url: "https://woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/woolworths-group-cyber-incident.html"

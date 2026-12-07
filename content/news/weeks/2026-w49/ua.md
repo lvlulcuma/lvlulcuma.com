@@ -67,6 +67,7 @@ stories:
         text: "Шахрайські повідомлення, написані для конкретної людини з реальними даними — ім'ям, адресою чи номером картки лояльності, — щоб виглядати справжніми. Woolworths називає їх головним ризиком для своїх клієнтів зараз."
     why: "Ім'я, дату народження, адресу й номер телефону не змінити, як пароль. Шахраї можуть роками використовувати їх, щоб їхні дзвінки й повідомлення звучали переконливо."
     do: "Клієнтам Woolworths: з підозрою ставтеся до дзвінків, SMS і листів про ваш акаунт Everyday Rewards чи бали, навіть якщо в них ваше справжнє ім'я або номер картки. Woolworths каже, що ніколи не просить пароль чи банківські дані; про шахраїв повідомляйте на Scamwatch."
+    incident: woolworths-customer-data-breach
     sources:
       - name: "Woolworths Group: Woolworths Group cyber incident"
         url: "https://woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/woolworths-group-cyber-incident.html"

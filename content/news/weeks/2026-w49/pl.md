@@ -67,6 +67,7 @@ stories:
         text: "Fałszywe wiadomości pisane pod konkretną osobę, z prawdziwymi danymi, takimi jak imię, adres czy numer karty lojalnościowej, żeby wyglądały wiarygodnie. Woolworths wskazuje je jako główne ryzyko dla swoich klientów."
     why: "Imienia, daty urodzenia, adresu i numeru telefonu nie da się zmienić jak hasła. Oszuści mogą latami używać ich, by ich telefony i wiadomości brzmiały przekonująco."
     do: "Jeśli robisz zakupy w Woolworths, traktuj podejrzliwie telefony, SMS-y i maile dotyczące konta Everyday Rewards lub punktów, nawet jeśli zawierają twoje prawdziwe imię czy numer karty. Woolworths zapewnia, że nigdy nie prosi o hasło ani dane bankowe; oszustwa zgłaszaj do Scamwatch."
+    incident: woolworths-customer-data-breach
     sources:
       - name: "Woolworths Group: Woolworths Group cyber incident"
         url: "https://woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/woolworths-group-cyber-incident.html"
