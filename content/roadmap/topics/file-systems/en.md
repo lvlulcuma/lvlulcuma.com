@@ -4,7 +4,7 @@
 # How these pages are written: docs/claude/roadmap-topic.md
 title: "File systems for forensics"
 summary: "How disks store files and what that leaves behind: NTFS (the $MFT, the $UsnJrnl change journal, alternate data streams, the four MACB timestamps), FAT32 and exFAT on USB sticks, ext4 and APFS, plus slack and unallocated space, and what really happens when a file is deleted."
-date: 2026-12-08
+date: 2026-12-07
 sources:
   - name: "Microsoft Learn: Master File Table (Local File Systems)"
     url: "https://learn.microsoft.com/windows/win32/fileio/master-file-table"

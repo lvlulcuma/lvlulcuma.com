@@ -4,7 +4,7 @@
 # How these pages are written: docs/claude/roadmap-topic.md
 title: "Файлові системи для криміналістики"
 summary: "Як диски зберігають файли і які сліди це залишає: NTFS ($MFT, журнал змін $UsnJrnl, альтернативні потоки даних, чотири позначки часу MACB), FAT32 і exFAT на флешках, ext4 і APFS, а також залишковий (slack) і нерозподілений простір і що насправді відбувається, коли файл видаляють."
-date: 2026-12-08
+date: 2026-12-07
 sources:
   - name: "Microsoft Learn: Master File Table (Local File Systems)"
     url: "https://learn.microsoft.com/windows/win32/fileio/master-file-table"

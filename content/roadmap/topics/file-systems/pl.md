@@ -4,7 +4,7 @@
 # How these pages are written: docs/claude/roadmap-topic.md
 title: "Systemy plików w informatyce śledczej"
 summary: "Jak dyski przechowują pliki i jakie ślady to zostawia: NTFS ($MFT, dziennik zmian $UsnJrnl, alternatywne strumienie danych, cztery znaczniki czasu MACB), FAT32 i exFAT na pendrive'ach, ext4 i APFS, a także przestrzeń slack i przestrzeń nieprzydzielona oraz co naprawdę się dzieje, gdy plik zostaje usunięty."
-date: 2026-12-08
+date: 2026-12-07
 sources:
   - name: "Microsoft Learn: Master File Table (Local File Systems)"
     url: "https://learn.microsoft.com/windows/win32/fileio/master-file-table"
