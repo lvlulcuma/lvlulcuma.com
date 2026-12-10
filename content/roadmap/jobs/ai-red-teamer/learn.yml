@@ -1,0 +1,64 @@
+# What to learn for this job, from first steps to expert: its page is lvlulcuma.com/en/roadmap/ai-security/ai-red-teamer/
+# Each line is a topic folder in content/roadmap/topics/ (shared between jobs; titles and summaries live there).
+# A topic folder that doesn't exist, or one listed twice, stops the build with a message.
+updated: 2026-12-09
+hire: intermediate   # the level employers usually expect when hiring: everything up to and including this one
+
+beginner:
+  - networking-basics
+  - web-basics
+  - windows-basics
+  - linux-basics
+  - security-fundamentals
+  - common-attacks
+  - cryptography-basics
+knowledgeable:
+  - ml-fundamentals
+  - llm-app-architecture
+  - working-with-models
+  - ai-red-teaming-basics
+  - ai-attack-frameworks
+  - pentest-basics
+  - rules-of-engagement
+  - web-app-testing
+  - scripting-for-security
+intermediate:
+  - llm-app-testing
+  - jailbreak-testing
+  - agent-red-teaming
+  - rag-attacks
+  - automated-red-teaming
+  - harm-evaluation
+  - ml-attacks
+  - api-testing
+  - threat-modeling
+  - ml-supply-chain
+  - ai-finding-reports
+advanced:
+  - ml-model-testing
+  - multimodal-attacks
+  - ai-infrastructure-attacks
+  - frontier-model-evaluations
+  - ai-testing-rules
+  - prompt-injection-defense
+  - ai-guardrails-monitoring
+  - eu-ai-act-security
+expert:
+  - ai-red-team-leadership
+  - ai-security-program
+  - executive-reporting
+
+# Shown under the list as "This list is based on …"
+sources:
+  - name: "NIST NICE Framework, Vulnerability Analysis work role (PD-WRL-007) and AI Security competency area (NF-COM-002)"
+    url: "https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center"
+  - name: "ENISA ECSF, Penetration Tester profile"
+    url: "https://www.enisa.europa.eu/publications/european-cybersecurity-skills-framework-role-profiles"
+  - name: "OffSec AI-300: Advanced AI Red Teaming and the OSAI+ exam"
+    url: "https://www.offsec.com/courses/ai-300/"
+  - name: "OWASP GenAI Red Teaming Guide (2025)"
+    url: "https://genai.owasp.org/resource/genai-red-teaming-guide/"
+  - name: "Microsoft AI Red Team, Lessons From Red Teaming 100 Generative AI Products (2025)"
+    url: "https://arxiv.org/abs/2501.07238"
+  - name: "EU AI Act, Article 55: obligations for general-purpose AI models with systemic risk (AI Act Service Desk)"
+    url: "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-55"
