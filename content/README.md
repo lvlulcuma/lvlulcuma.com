@@ -26,6 +26,9 @@ Polish is switched off for now (see `languages:` in `settings.yml`): keep its fi
 | Practice safely and legally `/en/lab/rules/` | `pages/lab-rules/` |
 | Forensics hub `/en/forensics/` | `pages/forensics/` (intro, "What digital forensics is" below the dashes, the headings, `path: job:` and `jobs: list:`) |
 | A forensics write-up `/en/forensics/writeups/<name>/` | `forensics/writeups/<name>/` |
+| Bug bounty hub `/en/bug-bounty/` | `pages/bug-bounty/` (intro, "What bug bounty is" below the dashes, the headings, `path:` words for each phase and planned step, `theory: job:` and `jobs: list:`); the path itself is `bug-bounty/path.yml` |
+| A bug bounty step `/en/bug-bounty/<name>/` | `bug-bounty/steps/<name>/` |
+| A bug bounty finding `/en/bug-bounty/findings/<name>/` | `bug-bounty/findings/<name>/` |
 | About `/en/about/` | `pages/about/` |
 | Contact `/en/contact/` | `pages/contact/` |
 | How this site is secured `/en/colophon/` | `pages/colophon/` |

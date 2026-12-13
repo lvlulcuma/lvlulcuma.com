@@ -1,0 +1,169 @@
+---
+// One step of the Bug bounty path: /<lang>/bug-bounty/<slug>/. Text: content/bug-bounty/steps/<slug>/<lang>.md
+// (playbook: docs/claude/bug-bounty-step.md). A lesson to the reader (what to learn now, how to practice it, how to know
+// it's done) together with the author's own run through it. Its number, phase and type come from
+// content/bug-bounty/path.yml (src/lib/bug-bounty.ts).
+// Below the text: the theory behind the step (the Roadmap topics and CWE write-ups it practices, each linked once it's
+// written), the Medium story that tells it (once it's out), its sources, and the next and previous steps, so a reader
+// can walk the path from one page to the next.
+import { getCollection, render } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import Related from "../../../components/Related.astro";
+import Sources from "../../../components/Sources.astro";
+import { HTML_LANG, LANGS, ui, type Lang } from "../../../i18n/ui";
+import { iso, readingMinutes } from "../../../lib/articles";
+import { dayMonth, lastChange, toc } from "../../../lib/block";
+import { cweItems, getPath, getSteps, stepHref, type PathStep } from "../../../lib/bug-bounty";
+import { today } from "../../../lib/changes";
+import { getPage } from "../../../lib/content";
+import { getIdeas } from "../../../lib/lab";
+import { getJobs, getLearn, getTopics } from "../../../lib/roadmap";
+
+export async function getStaticPaths() {
+  const paths = [];
+  // A step gets a page only in the languages it's written in; the hub links untranslated ones to English.
+  for (const lang of LANGS) for (const s of await getSteps(lang)) if (s.lang === lang) paths.push({ params: { lang, slug: s.slug } });
+  return paths;
+}
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const steps = await getSteps(lang);
+const step = steps.find((x) => x.slug === Astro.params.slug)!;
+const d = step.entry.data;
+const { Content, headings } = await render(step.entry);
+const mins = readingMinutes(step.entry.body ?? "");
+const words = (await getPage("bug-bounty", lang)).data;
+const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+const day = (x: Date) => `${dayMonth(x, lang)} ${x.getUTCFullYear()}`;
+const other = (l: Lang) => (l !== lang ? HTML_LANG[l] : undefined);
+for (const k of ["bbStepN", "bbPhaseN", "bbWorked", "bbWeek", "bbTime", "bbTheory", "bbTopics", "bbCwes", "bbPrev", "bbNext", "bbPath", "bbPathCount", "bbLab"])
+  if (!t[k]) throw new Error(`content/ui/${lang}.yml: ${k} is missing.`);
+
+// The language switch sends languages this step isn't written in yet to the hub instead.
+const written = new Set((await getCollection("bbSteps")).filter((e) => e.id.startsWith(`${step.slug}/`)).map((e) => e.id.split("/")[1]));
+const missingIn = LANGS.filter((l) => !written.has(l));
+
+// Where it sits on the path, and the steps around it (published or planned).
+const phases = await getPath(lang);
+const all = phases.flatMap((p) => p.steps);
+const phase = phases.find((p) => p.n === step.phase)!;
+const prev = all.find((s) => s.n === step.n - 1);
+const next = all.find((s) => s.n === step.n + 1);
+const now = today();
+const when = (s: PathStep) => (s.page ? fill(words.path.published, { date: day(s.page.date) }) : iso(s.due) < now ? words.path.soon : fill(words.path.coming, { date: day(s.due) }));
+
+// The theory behind it.
+const topicMap = await getTopics(lang);
+const topics = d.topics.map((s) => topicMap.get(s)!);
+const learn = await getLearn();
+const jobs = await getJobs(lang);
+// A topic without its own page yet links to its place on a learning path: the hub's own (`theory: job:`) when it lists
+// the topic, otherwise the first one that does.
+const own = learn.get(words.theory.job);
+const topicHref = (slug: string, hasPage: boolean) => {
+  if (hasPage) return `/${lang}/roadmap/topics/${slug}/`;
+  const has = (x: (typeof own)) => !!x && x.levels.some((lv) => lv.topics.includes(slug));
+  const l = has(own) ? own : [...learn.values()].find(has);
+  const j = l && jobs.find((x) => x.slug === l.job);
+  return j ? `/${lang}/roadmap/${j.field}/${j.slug}/#t-${slug}` : undefined;
+};
+const cwes = await cweItems(lang, d.cwe);
+const idea = d.lab ? (await getIdeas(lang)).find((i) => i.slug === d.lab) : undefined;
+const hasTheory = topics.length > 0 || cwes.length > 0 || !!idea;
+const label = fill(t.bbStepN, { n: step.n });
+const hub = `/${lang}/bug-bounty/`;
+const near = [
+  ...(next ? [{ kicker: t.bbNext, s: next }] : []),
+  ...(prev ? [{ kicker: t.bbPrev, s: prev }] : []),
+];
+---
+<Base lang={lang} nav="bug-bounty" title={d.title} description={d.dek} ogType="article" missingIn={missingIn} missingHome="bug-bounty" block={{
+    key: { label: `${fill(t.bbPhaseN, { n: phase.n })} · ${t.bbTypes[step.type]}`, value: label },
+    rows: [
+      [t.bbWeek, String(d.week)],
+      [t.bbWorked, iso(d.from) === iso(d.to) ? dayMonth(d.from, lang) : `${dayMonth(d.from, lang)} – ${dayMonth(d.to, lang)}`],
+      [t.bbTime, `${d.hours} ${t.hoursShort}`],
+      [t.published, iso(step.date)],
+      [t.reading, `${mins} ${t.min}`],
+    ],
+    contents: [
+      ...toc(headings),
+      ...(hasTheory ? [{ slug: "theory", text: t.bbTheory }] : []),
+      ...(d.sources.length ? [{ slug: "sources", text: t.srcs }] : []),
+    ],
+    go: { items: [
+      ...near.filter((x) => x.s.page).map((x) => ({ kicker: x.kicker, text: x.s.title, href: stepHref(x.s.page!), lang: other(x.s.lang), hreflang: other(x.s.lang) })),
+      ...(d.medium ? [{ kicker: t.alsoOnMedium, text: t.mediumRead, href: d.medium }] : []),
+      { kicker: t.nav["bug-bounty"], text: t.bbPath, href: `${hub}#path` },
+    ] },
+    changed: lastChange(d.revisions),
+    strip: [`${d.hours} ${t.hoursShort}`, `${mins} ${t.min}`],
+  }}>
+  <p class="kicker"><a class="tag" href={`${hub}#path`}>{t.nav["bug-bounty"]}</a><span class="mono">{label} · <a href={`${hub}#phase-${phase.n}`}>{fill(t.bbPhaseN, { n: phase.n })}</a> · {t.bbTypes[step.type]}</span></p>
+  <h1>{d.title}</h1>
+  <p class="dek">{d.dek}</p>
+
+  <div class="prose guide"><Content /></div>
+
+  {hasTheory && (
+    <section class="gsec tp-need" aria-labelledby="theory">
+      <div class="block-head"><h2 id="theory">{t.bbTheory}</h2></div>
+      {topics.length > 0 && (
+        <div class="tp-lvl">
+          <h3>{t.bbTopics}</h3>
+          <ul class="tp-jobs">
+            {topics.map((x) => {
+              const href = topicHref(x.slug, x.hasPage);
+              return <li lang={other(x.lang)}>{href ? <a href={href}>{x.entry.data.title}</a> : x.entry.data.title}</li>;
+            })}
+          </ul>
+        </div>
+      )}
+      {cwes.length > 0 && (
+        <div class="tp-lvl">
+          <h3>{t.bbCwes}</h3>
+          <ul class="tp-jobs bb-cwes">
+            {cwes.map((c) => <li lang="en">{c.href ? <a href={c.href}><span class="mono">CWE-{c.n}</span> {c.name}</a> : <span class="bb-off"><span class="mono">CWE-{c.n}</span> {c.name}</span>}</li>)}
+          </ul>
+        </div>
+      )}
+      {idea && (
+        <div class="tp-lvl">
+          <h3>{t.bbLab}</h3>
+          <ul class="tp-jobs">
+            <li lang={other(idea.lang)}><a href={`/${idea.lang}/lab/${idea.slug}/`} hreflang={other(idea.lang)}>{idea.entry.data.title}</a></li>
+          </ul>
+        </div>
+      )}
+    </section>
+  )}
+
+  {d.medium && <Related label={t.alsoOnMedium} href={d.medium} tag="medium.com" title={t.mediumRead} external />}
+
+  {d.sources.length > 0 && (
+    <div class="prose">
+      <h2 id="sources">{t.srcs}</h2>
+      <Sources sources={d.sources} lang={lang} fold="list" />
+    </div>
+  )}
+
+  <section class="gsec gnext" aria-labelledby="next">
+    <div class="block-head"><h2 id="next">{t.whatsNext}</h2></div>
+    <ul class="rows next-rows">
+      {near.map((x) => (
+        <li class={x.s.page ? "linked" : undefined}>
+          <span class="k">{x.kicker} · {fill(t.bbStepN, { n: x.s.n })}</span>
+          <span class="t" lang={other(x.s.lang)}>{x.s.page ? <a href={stepHref(x.s.page)} hreflang={other(x.s.page.lang)}>{x.s.title}</a> : x.s.title}</span>
+          <span class="d">{when(x.s)}</span>
+          {x.s.page && <span class="go arr" aria-hidden="true"></span>}
+        </li>
+      ))}
+      <li class="linked">
+        <span class="k">{t.nav["bug-bounty"]}</span>
+        <span class="t"><a href={`${hub}#path`}>{t.bbPath}</a></span>
+        <span class="d">{fill(t.bbPathCount, { n: steps.length, total: all.length })}</span>
+        <span class="go arr" aria-hidden="true"></span>
+      </li>
+    </ul>
+  </section>
+</Base>

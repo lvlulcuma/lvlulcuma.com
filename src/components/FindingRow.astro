@@ -1,0 +1,25 @@
+---
+// One bug bounty finding in a list (the /bug-bounty/ hub). Same look as a forensics write-up's row: the date, the title
+// and one line, then the platform, how serious it was and the step of the path it came from.
+import { HTML_LANG, LANG_LABEL, ui, type Lang } from "../i18n/ui";
+import { iso } from "../lib/articles";
+import { findingHref, type Finding } from "../lib/bug-bounty";
+interface Props { finding: Finding; lang: Lang }
+const { finding: f, lang } = Astro.props;
+const t = ui[lang];
+const other = f.lang !== lang ? HTML_LANG[f.lang] : undefined;
+const d = f.entry.data;
+---
+<li>
+  <a href={findingHref(f)} hreflang={other}>
+    <span class="date">{iso(f.date)}</span>
+    <span class="t" lang={other}>{d.title}</span>
+    <span class="d" lang={other}>{d.dek}</span>
+    <span class="meta">
+      <span class="tag">{d.platform}</span>
+      <span class="pill">{t.bbSeverity[d.severity]}</span>
+      <span>{t.bbStepN.replace("{n}", String(d.step))}</span>
+      {f.lang !== lang && <span class="gc-lang">{LANG_LABEL[f.lang]}</span>}
+    </span>
+  </a>
+</li>

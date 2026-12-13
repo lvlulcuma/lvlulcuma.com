@@ -12,6 +12,7 @@ nav:
   research: "Research"
   lab: "Lab"
   forensics: "Forensics"
+  bug-bounty: "Bug bounty"
   about: "About"
   contact: "Contact"
   colophon: "Colophon"
@@ -105,6 +106,43 @@ writeupFirstText: "This page gives the answers away. Work the challenge on its o
 writeupRules: "Where the platform allows write-ups"
 writeupBuild: "Make the evidence yourself"   # above a write-up whose evidence comes from a lab idea
 writeupBuildText: "This case uses evidence from a lab idea. Build it and work the case before you read on."
+# Bug bounty (/bug-bounty/: the path in content/bug-bounty/path.yml, its steps and the findings)
+bbStepN: "Step {n}"                 # a step of the path
+bbPhaseN: "Phase {n}"               # a phase of the path
+bbStepsKey: "Steps published"       # the big fact in the box beside /bug-bounty/: "3 of 16"
+bbGatesKey: "Gates passed"          # a row in that box: "1 of 4"
+bbFindingsKey: "Findings"           # a row in that box: how many findings are published
+finding_one: "finding"
+finding_other: "findings"
+bbTypes:   # what a step is about
+  bug-class: "Bug class"            # one kind of weakness
+  method: "Method"                  # a way of working
+bbSeverity:   # how serious a finding is
+  low: "Low"
+  medium: "Medium"
+  high: "High"
+  critical: "Critical"
+bbApproval:   # how a finding's disclosure was approved (the box above a finding)
+  platform: "The program disclosed the report on its platform."
+  written: "The program agreed in writing to its publication."
+rssBugBounty: "Get new steps by RSS"
+bbWeek: "Plan week"                 # in the box beside a step: the week of the plan it was worked through
+bbWorked: "Worked through"          # the days it was worked through
+bbTime: "Time spent"
+bbTheory: "The theory behind this step"   # under a step: the Roadmap topics and CWE pages it practices
+bbTopics: "Roadmap topics"
+bbCwes: "Weaknesses (CWE)"
+bbLab: "Lab idea"
+bbPrev: "Previous step"
+bbNext: "Next step"
+bbPath: "The whole path"
+bbPathCount: "{n} of {total} steps published"
+bbStart: "Start at step 1"
+bbFoundIn: "Found in"               # a finding's step: "Found in: Step 16"
+bbProgram: "Program"
+bbDisclosed: "Published with the program's approval"
+bbReport: "The disclosed report"
+bbAllFindings: "All findings"
 articlesCount: "Articles"
 of: "of"
 article_one: "article"

@@ -44,7 +44,7 @@ header.site .wrap { display: flex; align-items: center; justify-content: space-b
   .brand .cursor, .foot-brand .cursor, .mailcmd .cur, .ls-body .cur { animation: blink 1.2s steps(1, end) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 }
-nav.main { display: flex; gap: 4px 22px; flex-wrap: wrap; }
+nav.main { display: flex; gap: 4px 18px; flex-wrap: wrap; }
 nav.main a { color: var(--ink); text-decoration: none; font-weight: 500; font-size: 15px; padding: 4px 0; border-bottom: 2px solid transparent; }
 nav.main a:hover { border-bottom-color: var(--line); }
 nav.main a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); }
@@ -400,9 +400,9 @@ kbd { display: inline-block; min-width: 1.9em; padding: 0 6px; font-family: var(
 .topics li:first-child { padding-top: 2px; }
 .topics li::before { content: counter(tp, decimal-leading-zero); grid-row: 1 / span 2; padding-top: 3px; font-family: var(--mono); font-size: 12px; color: var(--accent); }
 .topics li:target { background: color-mix(in srgb, var(--accent) 6%, transparent); }
-.topics h3 { margin: 0 0 3px; font-family: var(--display); font-weight: 500; font-size: 16px; line-height: 1.35; letter-spacing: -.005em; }
-.topics h3 a { color: var(--ink); text-decoration-color: var(--accent); }
-.topics h3 a:hover { color: var(--accent); }
+.topics :is(h3, h4) { margin: 0 0 3px; font-family: var(--display); font-weight: 500; font-size: 16px; line-height: 1.35; letter-spacing: -.005em; }
+.topics :is(h3, h4) a { color: var(--ink); text-decoration-color: var(--accent); }
+.topics :is(h3, h4) a:hover { color: var(--accent); }
 .topics p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
 .hire { margin: 28px 0 0; padding: 0 18px 12px 16px; }
 .hire p { margin: 0; font-size: 15px; color: var(--muted); }
@@ -1301,16 +1301,27 @@ footer.site .wrap { display: grid; grid-template-columns: auto 1fr auto; align-i
 .plain li a { display: flex; justify-content: space-between; gap: 16px; border: 1px solid var(--line); background: var(--panel); padding: 14px 18px; text-decoration: none; color: var(--ink); font-weight: 500; }
 .plain li a span { font-family: var(--mono); color: var(--accent); }
 
-/* Header: brand and language switch share the first row, the menu gets its own row. This starts wider
-   than the phone layout below, because the menu in Ukrainian or Polish no longer fits beside the brand
-   and the language switch under about 1080px. */
-@media (max-width: 1080px) {
+/* Header: brand and language switch share the first row, the menu gets its own row. It starts as soon as the menu
+   no longer fits on one row beside the brand and the language switch. Measured with the menu's 18px gaps, all three
+   languages in the switch and the web fonts loaded, the one-row header needs about 1055px inside the page's 24px
+   margins in English, 1245px in Ukrainian and 1310px in Polish. The page is at most 1120px wide below 1340px (1386px
+   from there), so English fits from 1120px, Ukrainian and Polish only from about 1360px. Measure again when the menu
+   gets a new item. :where() keeps the second block at the plain rules' weight, so the phone rules below still apply. */
+@media (max-width: 1119px) {
   header.site .wrap { padding-top: 14px; padding-bottom: 0; gap: 12px 16px; }
   nav.main { order: 3; flex: 0 0 calc(100% + 48px); margin: 0 -24px; padding: 0 24px; border-top: 1px solid var(--line); flex-wrap: nowrap; overflow-x: auto; gap: 22px; scrollbar-width: none; }
   nav.main::-webkit-scrollbar { display: none; }
-  /* Fade the right edge so it's clear the menu scrolls sideways when it doesn't fit (e.g. Ukrainian). */
+  /* Fade the right edge so it's clear the menu scrolls sideways when it doesn't fit. */
   nav.main { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
   nav.main a { padding: 12px 0 10px; white-space: nowrap; flex: 0 0 auto; }
+}
+@media (max-width: 1359px) {
+  :where(:root:is(:lang(uk), :lang(pl))) header.site .wrap { padding-top: 14px; padding-bottom: 0; gap: 12px 16px; }
+  :where(:root:is(:lang(uk), :lang(pl))) nav.main { order: 3; flex: 0 0 calc(100% + 48px); margin: 0 -24px; padding: 0 24px; border-top: 1px solid var(--line); flex-wrap: nowrap; overflow-x: auto; gap: 22px; scrollbar-width: none; }
+  :where(:root:is(:lang(uk), :lang(pl))) nav.main::-webkit-scrollbar { display: none; }
+  /* Fade the right edge so it's clear the menu scrolls sideways when it doesn't fit. */
+  :where(:root:is(:lang(uk), :lang(pl))) nav.main { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+  :where(:root:is(:lang(uk), :lang(pl))) nav.main a { padding: 12px 0 10px; white-space: nowrap; flex: 0 0 auto; }
 }
 @media (max-width: 860px) {
   footer.site .wrap { grid-template-columns: 1fr; gap: 14px; }
@@ -2003,3 +2014,38 @@ footer.site .wrap { display: grid; grid-template-columns: auto 1fr auto; align-i
 .tp-jobs a { color: var(--ink); text-decoration-color: var(--line); }
 .tp-jobs a:is(:hover, :focus-visible) { color: var(--accent); text-decoration-color: var(--accent); }
 .tp-jobs .todo { color: var(--muted); }   /* Forensics hub: a topic on the path whose own page isn't written yet */
+
+/* Bug bounty hub (src/pages/[lang]/bug-bounty/index.astro): the path, phase by phase. Each phase has its name with its
+   weeks on the right, its goal, its steps as the Roadmap's numbered list, and its gate in the green box a Roadmap job
+   uses for "Apply after". Each phase is a list of its own, so the numbers come from data-n and run on across phases.
+   A planned step is grey, without a link; its meta line says what kind of step it is and when it's due. */
+.bb-phase { scroll-margin-top: 16px; }
+.bb-phase + .bb-phase { margin-top: 44px; }
+.bb-phase > h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 6px; font-size: 18px; line-height: 1.35; }
+.bb-phase > h3 .bb-pn { font-family: var(--mono); font-size: 12.5px; font-weight: 500; letter-spacing: .02em; color: var(--accent); }
+.bb-phase > h3 .n { margin-left: auto; font-family: var(--mono); font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.bb-goal { margin: 0 0 14px; max-width: 64ch; color: var(--muted); font-size: 15.5px; line-height: 1.55; }
+.bb-steps { border-top: 1px solid var(--line); }
+.bb-steps li:first-child { padding-top: 12px; }
+.bb-steps li::before { content: attr(data-n); }
+.bb-steps .bb-meta { grid-column: 2; display: flex; flex-wrap: wrap; overflow: hidden; column-gap: 25px; row-gap: 2px; margin-top: 6px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.bb-meta > * + * { position: relative; }
+.bb-meta > * + *::after { content: ""; position: absolute; left: -13px; top: 50%; height: 1.1em; transform: translateY(-50%); border-left: 1px solid var(--line); }
+.bb-steps li.bb-todo::before, .bb-steps li.bb-todo h4 { color: var(--muted); }
+.bb-later { margin: 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.bb-gate { margin-top: 22px; }
+.bb-gate p + p { margin-top: 4px; }
+.bb-gate .bb-passed { font-family: var(--mono); font-size: 12.5px; color: var(--tip); }
+/* A step's page: the CWEs it practices, by number and name. A finding's page: the program and the step it came from in
+   the box above the text, as rows like the box's links when there's nothing to link to. */
+.bb-cwes .mono { font-size: 12.5px; color: var(--muted); }
+.bb-cwes .bb-off { color: var(--muted); }   /* a CWE whose write-up isn't published yet */
+.bb-cwes a .mono { color: inherit; }
+.prereq .bb-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 18px 9px 16px; }
+.prereq .bb-row .t { font-weight: 600; }
+.prereq .bb-row .m { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+/* "What's next" under a step: a planned step has no page yet, so its row is grey and has no arrow. */
+.rows.next-rows li:not(.linked) .t { color: var(--muted); }
+@media (max-width: 560px) {
+  .bb-phase > h3 .n { margin-left: 0; flex-basis: 100%; }
+}

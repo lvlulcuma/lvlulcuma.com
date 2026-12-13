@@ -2,7 +2,7 @@
 # About → lvlulcuma.com/en/about/
 # The first paragraph under the dashes (at the bottom of this file) is the big intro line.
 # Links to this site's pages leave out the language: "/roadmap/" opens /en/roadmap/ here.
-updated: 2026-10-31
+updated: 2026-12-12
 
 # The big fact at the top of the box beside the page is the next article's date.
 # To show something else there instead, add:
@@ -68,6 +68,9 @@ updates:
       text: "Step-by-step guides, added as they're written. Each one shows when it was last updated."
     - section: roadmap
       text: "What to learn is added one job at a time. Each field's page shows which of its jobs have it so far."
+    - section: bug-bounty
+      text: "A new step of the path most Sundays from January 2027, and findings once a program agrees to their disclosure."
+      feed: "/bug-bounty/rss.xml"
 
 # 03 · How I work: short promises about how the site is written and how I test.
 how:

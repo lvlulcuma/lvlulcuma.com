@@ -399,4 +399,76 @@ const writeups = defineCollection({
   }),
 });
 
-export const collections = { articles, research, pages, ui, settings, guides, guidePlan, lab, fields, jobs, topics, learn, weeks, incidents, cweMap, cwePlan, cwe, writeups };
+// Bug bounty: the /bug-bounty/ hub (src/lib/bug-bounty.ts). The section is an ordered path, one learner's way into bug
+// bounty written up as it happens, so readers can follow it step by step: numbered steps, grouped into phases, each
+// phase closed by a gate (what has to be true before moving on).
+//
+// content/bug-bounty/path.yml holds what is the same in every language: the phases (the plan's weeks each covers and
+// the day its gate was passed) and every step, planned or published, in order. The words (phase names and goals, gate
+// texts, planned steps' titles) are `path:` in content/pages/bug-bounty/<lang>.md.
+const bbPath = defineCollection({
+  loader: glob({ pattern: "path.yml", base: "./content/bug-bounty" }),
+  schema: z.object({
+    phases: z.array(z.object({
+      phase: z.number().int().positive(),                                        // 1, 2, 3… in order
+      weeks: z.tuple([z.number().int().positive(), z.number().int().positive()]),  // first and last week of the plan
+      passed: z.coerce.date().optional(),                                        // the day its gate was passed
+    })).min(1),
+    steps: z.array(z.object({
+      step: z.number().int().positive(),                                         // 1, 2, 3… in order, across phases
+      phase: z.number().int().positive(),
+      type: z.enum(["bug-class", "method"]),                                     // keep in step with BB_STEP_TYPES
+      due: z.coerce.date(),                                                      // the Sunday it's planned to go up
+    })).default([]),
+  }),
+});
+
+// One step of the path: content/bug-bounty/steps/<slug>/en.md  →  /en/bug-bounty/<slug>/
+// A lesson to the reader (what to do and why it comes now) with the author's own run of it (how it went, the numbers).
+// Its number, phase and type come from path.yml. Playbook: docs/claude/bug-bounty-step.md.
+const bbSteps = defineCollection({
+  loader: glob({ pattern: `*/${lang}.md`, base: "./content/bug-bounty/steps" }),
+  schema: z.object({
+    title: z.string().min(1),
+    dek: z.string().min(1),                              // one sentence: what the reader gets from this step
+    step: z.number().int().positive(),                   // its number in path.yml
+    date: z.coerce.date(),                               // when it was published
+    week: z.number().int().positive(),                   // the week of the plan it was worked through
+    from: z.coerce.date(),                               // the days it was worked through
+    to: z.coerce.date(),
+    hours: z.number().positive(),                        // how long it took
+    cwe: z.array(z.number().int().positive()).default([]),   // CWEs it practices (pages on /cwe/, checked at build)
+    topics: z.array(z.string()).default([]),             // Roadmap topic folders it practices (checked at build)
+    lab: z.string().optional(),                          // a lab idea folder in content/lab/ it uses
+    medium: z.string().url().optional(),                 // the Medium story that tells this step, once it's out
+    sources: z.array(source).default([]),
+    draft: z.boolean().default(false),
+    revisions,
+  }).refine((d) => d.from.valueOf() <= d.to.valueOf(), { message: "from: must be on or before to:", path: ["from"] }),
+});
+
+// One finding: content/bug-bounty/findings/<slug>/en.md  →  /en/bug-bounty/findings/<slug>/
+// A real report of the author's, published only after the program approved disclosure: through the platform's own
+// disclosure (`approval: platform`, `report:` links the disclosed report) or in writing (`approval: written`).
+const bbFindings = defineCollection({
+  loader: glob({ pattern: `*/${lang}.md`, base: "./content/bug-bounty/findings" }),
+  schema: z.object({
+    title: z.string().min(1),
+    dek: z.string().min(1),
+    date: z.coerce.date(),                               // when it was published here
+    step: z.number().int().positive(),                   // the step of the path it came from
+    platform: z.string().min(1),                         // HackerOne, Bugcrowd, Intigriti, YesWeHack, or the program's own
+    program: z.string().min(1),                          // the program's name, as it's public
+    severity: z.enum(["low", "medium", "high", "critical"]),   // keep in step with BB_SEVERITIES
+    approval: z.enum(["platform", "written"]),
+    report: z.string().url().optional(),                 // the disclosed report on the platform
+    cwe: z.array(z.number().int().positive()).default([]),
+    sources: z.array(source).default([]),
+    draft: z.boolean().default(false),
+    revisions,
+  }).refine((d) => d.approval !== "platform" || d.report, {
+    message: "approval: platform needs report: (the address of the disclosed report)", path: ["report"],
+  }),
+});
+
+export const collections = { articles, research, pages, ui, settings, guides, guidePlan, lab, fields, jobs, topics, learn, weeks, incidents, cweMap, cwePlan, cwe, writeups, bbPath, bbSteps, bbFindings };

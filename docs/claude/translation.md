@@ -83,3 +83,21 @@ A guide tells the reader exactly what to click, so every button, menu and window
   BLUF = najważniejszy wniosek na początku (BLUF), doxxing = doxxing, digital risk protection = ochrona przed ryzykiem cyfrowym,
   hacktivist = haktywista, two-factor authentication = uwierzytelnianie dwuskładnikowe.
   SIEM and SOC are declined with a hyphen (SIEM-a, SIEM-em, SOC-a, SOC-iem, SOC-ów).
+
+## Bug bounty
+
+The section and the practice keep the name **bug bounty** in Latin letters in both languages (menu, headings, text).
+The job's name on the Roadmap stays as it is there (Баг-баунті хантер, Łowca błędów (bug bounty)).
+
+- Ukrainian: program = програма, policy = політика (програми), scope = межі програми (scope, the first time),
+  finding = знахідка, report = звіт, triage = тріаж, duplicate = дублікат (duplicate), disclosure = розкриття,
+  VDP = програма розкриття вразливостей (VDP), safe harbor = «безпечна гавань» (safe harbor), bounty (the money) =
+  винагорода, severity = рівень серйозності, step = крок, phase = етап, gate = контрольна точка, recon = розвідка,
+  bug class = клас вразливостей, race condition = стан гонитви, mass assignment = масове присвоєння,
+  path traversal = обхід шляху, endpoint = ендпоінт.
+- Polish: program = program, policy = polityka (programu), scope = zakres (scope, the first time), finding = znalezisko,
+  report = raport, triage = triaż, duplicate = duplikat (duplicate), disclosure = ujawnienie,
+  VDP = program ujawniania podatności (VDP), safe harbor = bezpieczna przystań (safe harbor), bounty (the money) =
+  nagroda, severity = poziom ważności, step = krok, phase = etap, gate = punkt kontrolny, recon = rekonesans,
+  bug class = klasa podatności, race condition = sytuacja wyścigu, mass assignment = masowe przypisanie,
+  path traversal stays English, endpoint = endpoint.
