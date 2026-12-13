@@ -13,6 +13,7 @@ ls:   # the terminal menu under the headline: one short line per section, shown 
   research: "longer studies with real data"
   lab: "home lab ideas, built step by step"
   forensics: "digital forensics: a learning path, labs and write-ups"
+  bug-bounty: "an ordered path into bug bounty, step by step"
   about: "what this site is and who writes it"
   contact: "email, with ready-made templates"
 tree_summary: "{dirs} directories, {files} files"   # last line of the menu on phones (it turns into `tree` output there)
@@ -35,8 +36,9 @@ spotlight:   # "Job spotlight": one job from the Roadmap, a different one each w
   path: "{count}, from first steps to expert. Apply after: {level} (topics 1–{n})."   # under the bar of topics, for jobs with a "what to learn" list: {count} = all topics, {level} = the level employers usually expect, {n} = topics up to it
 # "New this week": the box beside the headline (under it on phones). It fills itself with everything published
 # or changed on the site in the last 7 days: weekly digests, incident breakdowns, articles, guides, CWE write-ups,
-# Roadmap jobs, research and lab ideas, and their `revisions:`. A row drops off 7 days after its date (the site is rebuilt
-# every night). Under the list the box adds when the next digest and the next article are due, and the RSS link.
+# Roadmap jobs, research, lab ideas, forensics write-ups, bug bounty steps and findings, and their `revisions:`. A row
+# drops off 7 days after its date (the site is rebuilt every night). Under the list the box adds when the next digest
+# and the next article are due, and the RSS link.
 changes:
   heading: "New this week"
   labels:   # the small word above each title, saying what it is (CWE write-ups show their number instead, like CWE-639)
@@ -49,6 +51,8 @@ changes:
     research: "Research"
     lab: "Lab idea"
     writeup: "Write-up"
+    step: "Bug bounty"   # a step of the Bug bounty path (shown with its number: "Step 2")
+    finding: "Bug bounty finding"
     site: "Site"   # the announcements below
   roadmap: "What to learn: {job}"   # title of a Roadmap row; {job} is the job's name
   roadmap_n: "What to learn for {jobs}"   # one line for several Roadmap jobs at once; {jobs} is "9 jobs"
@@ -63,6 +67,10 @@ changes:
 #   text:   optional: one short sentence, shown under the title
 #   link:   optional: a page on this site without the language, like "/guides/", or a full https:// address
 announcements:
+  - date: 2026-12-12
+    title: "New section: Bug bounty"
+    text: "An ordered path into bug bounty, written up step by step from January."
+    link: "/bug-bounty/"
   - date: 2026-11-01
     title: "New section: Weaknesses (CWE)"
     text: "Software weaknesses explained for attackers and defenders."

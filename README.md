@@ -8,6 +8,7 @@ The code and text behind [lvlulcuma.com](https://lvlulcuma.com), a website about
 - **Roadmap:** the fields and jobs in cybersecurity, and what to learn for each job, from first steps to expert
 - **Research and Lab:** longer studies, and home lab ideas: step-by-step builds readers can set up on their own computer
 - **Forensics:** everything on the site about digital forensics in one place: a learning path, forensics lab ideas and worked write-ups
+- **Bug bounty:** one way into bug bounty as an ordered path, step by step, with the findings that programs agreed to make public
 
 The site is in English and Ukrainian. Polish is written too, but switched off for now.
 
@@ -76,10 +77,16 @@ content/                         ← all the text, one folder per page
     lab-start/                       →  /en/lab/start/      ("Get started": what a home lab needs)
     lab-rules/                       →  /en/lab/rules/      (the numbered rules)
     forensics/                       →  /en/forensics/      (the Forensics hub: intro, "What digital forensics is", its headings)
+    bug-bounty/                      →  /en/bug-bounty/     (the Bug bounty hub: intro, "What bug bounty is", the words of the path)
   lab/                           Home lab ideas, one folder per idea (a step-by-step guide each)
     web-app-hacking/                 →  /en/lab/web-app-hacking/   (its downloads: public/lab/web-app-hacking/)
   forensics/writeups/            Forensics write-ups, one folder per worked case
     <name>/                          →  /en/forensics/writeups/<name>/
+  bug-bounty/path.yml            The Bug bounty path: its phases and every step, planned or published, in order
+  bug-bounty/steps/              Bug bounty steps, one folder per published step
+    <name>/                          →  /en/bug-bounty/<name>/
+  bug-bounty/findings/           Bug bounty findings, one folder per disclosed report
+    <name>/                          →  /en/bug-bounty/findings/<name>/
   news/weeks/                    Weekly digests, one folder per week
     2026-w43/                        →  /en/news/2026-w43/
   news/incidents/                Incident breakdowns, one folder per incident
@@ -166,13 +173,16 @@ Everything below the second --- line is the page's body, written in Markdown.
 | Practice safely and legally | `content/pages/lab-rules/` (a numbered list below the second `---`) |
 | Forensics hub: intro, "What digital forensics is", which learning path and jobs it shows | `content/pages/forensics/` |
 | A forensics write-up | `content/forensics/writeups/<name>/` (how to write one: `docs/claude/forensics-writeup.md`) |
+| Bug bounty hub: intro, "What bug bounty is", phase names and goals, gates, planned steps' titles | `content/pages/bug-bounty/` |
+| The Bug bounty path: phases, steps, due dates, gates passed | `content/bug-bounty/path.yml` |
+| A Bug bounty step or finding | `content/bug-bounty/steps/<name>/`, `content/bug-bounty/findings/<name>/` (how to write one: `docs/claude/bug-bounty-step.md`) |
 | A research project (question, method, status) | `content/research/<project>/` |
 | Menu labels and other small words | `content/ui/` |
 | Colours, fonts, layout | `src/styles/global.css` (fonts for Ukrainian pages: `src/styles/fonts-ua.css`) |
 
 ### "New this week" on the home page
 
-The glowing box beside the home page headline (right under it on phones) shows everything published or changed on the site in the last 7 days, one row per section (News, Roadmap, Lab…), the section with the newest change first: its name, how many things are new in it, and one short line saying what (the title when it's one thing; "Week 45 · 6 breakdowns" or "What to learn for 9 jobs" when it's several). A busy week stays a few rows, so the box always fits on the screen and reads at a glance. It fills itself from the dates already in the content: a weekly digest's `date:`, a breakdown's `published:`, an article's, guide's or CWE write-up's `date:`, `updated:` in a Roadmap job's `learn.yml`, a research project's `published:`, and any `revisions:` (shown as "updated"). Made-up examples (`example: true`) and drafts never show. Five sections fit (three on phones); more fold under "N more". Under them: when the next weekly digest is due, and RSS.
+The glowing box beside the home page headline (right under it on phones) shows everything published or changed on the site in the last 7 days, one row per section (News, Roadmap, Lab…), the section with the newest change first: its name, how many things are new in it, and one short line saying what (the title when it's one thing; "Week 45 · 6 breakdowns" or "What to learn for 9 jobs" when it's several). A busy week stays a few rows, so the box always fits on the screen and reads at a glance. It fills itself from the dates already in the content: a weekly digest's `date:`, a breakdown's `published:`, an article's, guide's or CWE write-up's `date:`, `updated:` in a Roadmap job's `learn.yml`, a research project's `published:`, a lab idea's, forensics write-up's, bug bounty step's or finding's `date:`, and any `revisions:` (shown as "updated"). Made-up examples (`example: true`) and drafts never show. Five sections fit (three on phones); more fold under "N more". Under them: when the next weekly digest is due, and RSS.
 
 "The last 7 days" means today and the six days before, by the calendar in Eastern Time. A row drops off on the seventh day after its date, and the box says "Nothing new in the last 7 days" when it's empty. Because the site is static, this happens when it's rebuilt: every push does that, and so does a nightly rebuild (see "Nightly rebuild" in section 7). To see the box as it would look on another day: `SITE_TODAY=2026-11-04 npm run build`.
 
@@ -209,8 +219,8 @@ A new article goes out on the **last Monday of each month**. The home page, the 
 
 **RSS feeds.** Each language has one feed with everything and one per section, all filled by themselves from the same dates as the "New this week" box (`src/lib/feed.ts`):
 
-- `/<lang>/rss.xml`: **everything** (news, articles, guides, CWE write-ups, Roadmap jobs, research). Each title starts with what it is ("Breakdown · …", "CWE-639 · …"). The RSS link in "New this week" points here.
-- `/<lang>/news/rss.xml` (weekly digests and breakdowns), `/<lang>/articles/rss.xml`, `/<lang>/guides/rss.xml`, `/<lang>/cwe/rss.xml`, `/<lang>/roadmap/rss.xml` (each job's "what to learn"), `/<lang>/research/rss.xml`, `/<lang>/lab/rss.xml` and `/<lang>/forensics/rss.xml` (write-ups). Each section's list links its own feed in the box beside it.
+- `/<lang>/rss.xml`: **everything** (news, articles, guides, CWE write-ups, Roadmap jobs, research, lab ideas, forensics write-ups, bug bounty steps and findings). Each title starts with what it is ("Breakdown · …", "CWE-639 · …"). The RSS link in "New this week" points here.
+- `/<lang>/news/rss.xml` (weekly digests and breakdowns), `/<lang>/articles/rss.xml`, `/<lang>/guides/rss.xml`, `/<lang>/cwe/rss.xml`, `/<lang>/roadmap/rss.xml` (each job's "what to learn"), `/<lang>/research/rss.xml`, `/<lang>/lab/rss.xml`, `/<lang>/forensics/rss.xml` (write-ups) and `/<lang>/bug-bounty/rss.xml` (steps and findings). Each section's list links its own feed in the box beside it.
 
 A change after publishing (a `revisions:` line) is a post of its own, "Updated · …", with the note as its text, so readers following an unfolding incident see each update. Every page tells feed readers about its section's feed and the one with everything, so pasting any page's address into a feed reader is enough. Made-up examples are left out.
 
@@ -343,6 +353,18 @@ Copy a folder in `content/research/`, rename it (the name becomes the address), 
 - **The jobs** in `jobs: list:`, each linked to its learning path.
 
 An empty list shows its `empty:` line, so the hub works before the first lab idea or write-up. New write-ups appear in "New this week", the RSS feed with everything and `/<lang>/forensics/rss.xml`.
+
+### Bug bounty
+
+`/en/bug-bounty/` records one way into bug bounty as an **ordered path**, so readers can take the same steps in the same order:
+
+- **What bug bounty is**, below the dashes in `content/pages/bug-bounty/<lang>.md`: programs, permission and safe harbor, the rules nearly every program has, what happens to a report, and how the section works.
+- **The path**: phases in order (`content/bug-bounty/path.yml`), each with its goal, its numbered steps and the gate that closes it (what has to be true before the next phase starts). Each step has a number, a phase, a type (`bug-class` or `method`) and the Sunday it's due. Their words (phase names and goals, gates, planned steps' titles and one line each) are under `path:` in the page files. A planned step shows in grey with "Coming <date>" ("Coming soon" once that day has passed); once its page is published in `content/bug-bounty/steps/<name>/` (with the same `step:` number), it becomes a link. When a gate is met, `passed: <date>` on its phase shows "Passed on …". Steps for the later phases are added to `path.yml` when the path gets there.
+- **Findings** (`content/bug-bounty/findings/<name>/`): real reports, published only once the program agreed to their disclosure (`approval: platform` with `report:` linking the disclosed report, or `approval: written`).
+- **The theory behind it**: the learning path of the Roadmap job in `theory: job:`, and **lab ideas** whose `jobs:` include that job.
+- **The jobs** in `jobs: list:`.
+
+A step's page shows its place on the path, the days it was worked through and the time it took, its text, the Roadmap topics and CWE pages it practices (links once written, grey until then), the Medium story that tells it (`medium:`), its sources, and the next and previous steps. The build stops on a step number that isn't in `path.yml` or is used twice, a missing word for a phase or a planned step, and a topic, lab idea or CWE that doesn't exist. Steps and findings appear in "New this week", the RSS feed with everything and `/<lang>/bug-bounty/rss.xml`. How to write a step or a finding: `docs/claude/bug-bounty-step.md`.
 
 ### A PGP key
 

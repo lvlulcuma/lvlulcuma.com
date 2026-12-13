@@ -13,6 +13,7 @@ ls:   # the terminal menu under the headline: one short line per section, shown 
   research: "ґрунтовні дослідження на реальних даних"
   lab: "ідеї для домашньої лабораторії, крок за кроком"
   forensics: "цифрова криміналістика: шлях навчання, лабораторії й розбори"
+  bug-bounty: "шлях у bug bounty, крок за кроком"
   about: "що це за сайт і хто його пише"
   contact: "пошта з готовими шаблонами листів"
 tree_summary: "{dirs} каталогів, {files} файли"   # last line of the menu on phones (it turns into `tree` output there)
@@ -51,6 +52,8 @@ changes:
     research: "Дослідження"
     lab: "Ідея для лабораторії"
     writeup: "Розбір кейсу"
+    step: "Bug bounty"
+    finding: "Знахідка bug bounty"
     site: "Сайт"   # the announcements below
   roadmap: "Що вивчати: {job}"   # title of a Roadmap row; {job} is the job's name
   roadmap_n: "Що вивчати: {jobs}"   # one line for several Roadmap jobs at once; {jobs} is "9 професій"
@@ -65,6 +68,10 @@ changes:
 #   text:   optional: one short sentence, shown under the title
 #   link:   optional: a page on this site without the language, like "/guides/", or a full https:// address
 announcements:
+  - date: 2026-12-12
+    title: "Новий розділ: «Bug bounty»"
+    text: "Шлях у bug bounty, описаний крок за кроком, починаючи із січня."
+    link: "/bug-bounty/"
   - date: 2026-11-01
     title: "Новий розділ: «Слабкі місця (CWE)»"
     text: "Слабкі місця програм очима атакувальника і захисника."

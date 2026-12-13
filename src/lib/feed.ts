@@ -2,13 +2,13 @@
 // src/lib/changes.ts), so anything published on the site shows up in them by itself.
 //
 //   /<lang>/rss.xml             Everything: news, articles, guides, CWE write-ups, Roadmap jobs, research, lab ideas,
-//                               forensics write-ups.
+//                               forensics write-ups, bug bounty steps and findings.
 //                               Each title starts with what it is ("Breakdown · …", "CWE-639 · …").
 //   /<lang>/news/rss.xml        Weekly digests and incident breakdowns.
 //   /<lang>/articles/rss.xml    Monthly articles.          /<lang>/guides/rss.xml     Guides.
 //   /<lang>/cwe/rss.xml         CWE write-ups.             /<lang>/roadmap/rss.xml    Roadmap jobs' "what to learn".
 //   /<lang>/research/rss.xml    Research projects.         /<lang>/lab/rss.xml        Home lab ideas.
-//   /<lang>/forensics/rss.xml   Forensics write-ups.
+//   /<lang>/forensics/rss.xml   Forensics write-ups.       /<lang>/bug-bounty/rss.xml Bug bounty steps and findings.
 //
 // A change made after publishing (a `revisions:` line) is a post of its own, "Updated · <title>", with the note as
 // its text, so readers following an unfolding incident see each update. Its link is the page with #updated-<date>
@@ -32,12 +32,12 @@ import { getEntries, type Entry } from "./changes";
 import { iso } from "./articles";
 import { getPage, type PageName } from "./content";
 
-export const FEEDS = ["all", "news", "articles", "guides", "cwe", "roadmap", "research", "lab", "forensics"] as const;
+export const FEEDS = ["all", "news", "articles", "guides", "cwe", "roadmap", "research", "lab", "forensics", "bug-bounty"] as const;
 export type Feed = (typeof FEEDS)[number];
 
 /** What each feed holds. */
 const KINDS: Record<Feed, Entry["kind"][]> = {
-  all: ["week", "incident", "article", "cwe", "guide", "roadmap", "research", "lab", "writeup"],
+  all: ["week", "incident", "article", "cwe", "guide", "roadmap", "research", "lab", "writeup", "step", "finding"],
   news: ["week", "incident"],
   articles: ["article"],
   guides: ["guide"],
@@ -46,6 +46,7 @@ const KINDS: Record<Feed, Entry["kind"][]> = {
   research: ["research"],
   lab: ["lab"],
   forensics: ["writeup"],
+  "bug-bounty": ["step", "finding"],
 };
 
 /** A feed's address: /en/rss.xml for everything, /en/news/rss.xml and so on for a section. */
@@ -101,10 +102,12 @@ export async function feedResponse(context: APIContext, feed: Feed): Promise<Res
   const updated = String(words.updated ?? "");
   if (!updated) throw new Error(`content/pages/home/${lang}.md: changes → updated is missing (RSS).`);
 
-  // The kind's word before each title in the everything feed ("Breakdown", or a CWE write-up's number).
+  // The kind's word before each title in the everything feed ("Breakdown", or a CWE write-up's number). A bug bounty
+  // step keeps both, since "Step 2" alone doesn't say which section it's from: "Bug bounty · Step 2 · …".
   const prefix = (e: Entry) => {
     if (feed !== "all") return "";
-    const word = e.tag ?? words.labels?.[e.kind];
+    const label = words.labels?.[e.kind];
+    const word = e.kind === "step" && label && e.tag ? `${label} · ${e.tag}` : e.tag ?? label;
     if (!word) throw new Error(`content/pages/home/${lang}.md: changes → labels → ${e.kind} is missing (RSS).`);
     return `${word} · `;
   };

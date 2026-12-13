@@ -6,6 +6,7 @@
 //   Articles    `date:`          Guides  `date:`          CWE  `date:`
 //   Roadmap     `updated:` in a job's learn.yml (its "what to learn" list), a topic page's `date:`
 //   Research    `published:`          Lab ideas  `date:`          Forensics write-ups  `date:`
+//   Bug bounty  a step's `date:`, a finding's `date:`
 //   Any of them `revisions:` (a change after publishing, shown as "Updated: <note>")
 //   Site        `announcements:` in content/pages/home/<lang>.md, for anything else (a new section, a new feature)
 //
@@ -20,12 +21,13 @@ import { getCwes } from "./cwe";
 import { getGuides, getPage, getProjects } from "./content";
 import { getIdeas } from "./lab";
 import { getWriteups, writeupHref } from "./forensics";
+import { findingHref, getFindings, getSteps, stepHref } from "./bug-bounty";
 import { getIncidents, getWeeks, incidentHref, weekHref } from "./news";
 import { getJobs, getLearn, getTopics } from "./roadmap";
 
-export type ChangeKind = "week" | "incident" | "article" | "cwe" | "guide" | "roadmap" | "research" | "lab" | "writeup" | "site";
+export type ChangeKind = "week" | "incident" | "article" | "cwe" | "guide" | "roadmap" | "research" | "lab" | "writeup" | "step" | "finding" | "site";
 /** The order of things published on the same day. */
-const KINDS: ChangeKind[] = ["week", "incident", "article", "cwe", "guide", "roadmap", "research", "lab", "writeup", "site"];
+const KINDS: ChangeKind[] = ["week", "incident", "article", "cwe", "guide", "roadmap", "research", "lab", "writeup", "step", "finding", "site"];
 
 export type Change = {
   kind: ChangeKind;
@@ -83,7 +85,8 @@ export type Entry = {
 };
 
 /** Everything published on the site in this language: news, articles, CWE write-ups, guides, Roadmap jobs' "what to
- *  learn" and topic pages, research, lab ideas, forensics write-ups. In no particular order. */
+ *  learn" and topic pages, research, lab ideas, forensics write-ups, bug bounty steps and findings. In no particular
+ *  order. */
 export async function getEntries(lang: Lang): Promise<Entry[]> {
   const out: Entry[] = [];
   for (const w of (await getWeeks(lang)).filter((w) => !w.example))
@@ -119,6 +122,11 @@ export async function getEntries(lang: Lang): Promise<Entry[]> {
     out.push({ kind: "lab", title: i.entry.data.title, description: i.entry.data.dek, lang: i.lang, href: `/${i.lang}/lab/${i.slug}/`, published: i.date, revisions: i.entry.data.revisions ?? [] });
   for (const w of await getWriteups(lang))
     out.push({ kind: "writeup", title: w.entry.data.title, description: w.entry.data.dek, lang: w.lang, href: writeupHref(w), published: w.date, revisions: w.entry.data.revisions ?? [] });
+  // A bug bounty step is marked with its number ("Step 2") instead of the kind's word.
+  for (const s of await getSteps(lang))
+    out.push({ kind: "step", tag: String(ui[lang].bbStepN).replace("{n}", String(s.n)), title: s.entry.data.title, description: s.entry.data.dek, lang: s.lang, href: stepHref(s), published: s.date, revisions: s.entry.data.revisions ?? [] });
+  for (const f of await getFindings(lang))
+    out.push({ kind: "finding", title: f.entry.data.title, description: f.entry.data.dek, lang: f.lang, href: findingHref(f), published: f.date, revisions: f.entry.data.revisions ?? [] });
   return out;
 }
 
@@ -173,7 +181,7 @@ export type ChangeGroup = {
 /** Where each kind of change lives in the menu. */
 const SECTION: Record<Exclude<ChangeKind, "site">, (typeof NAV)[number]> = {
   week: "news", incident: "news", article: "articles", cwe: "cwe", guide: "guides", roadmap: "roadmap", research: "research", lab: "lab",
-  writeup: "forensics",
+  writeup: "forensics", step: "bug-bounty", finding: "bug-bounty",
 };
 
 /** Groups the changes by section, the section with the newest change first. `words` are the box's words
@@ -206,6 +214,12 @@ export function groupChanges(changes: Change[], lang: Lang, words: Record<string
       const jobPart = jobs.length === 1 ? [one(jobs[0])] : jobs.length ? [String(words.roadmap_n).replace("{jobs}", count(jobs.length, "job"))] : [];
       const topicPart = topics.length === 1 ? [one(topics[0])] : topics.length ? [count(topics.length, "topic")] : [];
       const parts = cs[0].tag ? [...topicPart, ...jobPart] : [...jobPart, ...topicPart];
+      return { label, count: cs.length, summary: parts.join(" · "), href };
+    }
+    if (section === "bug-bounty") {
+      // "2 steps · 1 finding", or a single one's title ("Step 2 · Access control and IDOR").
+      const part = (xs: Change[], word: string) => (xs.length === 1 ? [one(xs[0])] : xs.length ? [count(xs.length, word)] : []);
+      const parts = [...part(cs.filter((c) => c.kind === "step"), "step"), ...part(cs.filter((c) => c.kind === "finding"), "finding")];
       return { label, count: cs.length, summary: parts.join(" · "), href };
     }
     const plural: Partial<Record<string, string>> = { articles: "article", guides: "guide", lab: "idea", forensics: "writeup" };

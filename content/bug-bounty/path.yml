@@ -1,0 +1,38 @@
+# The Bug bounty path → lvlulcuma.com/en/bug-bounty/#path
+# The section records one learner's way into bug bounty as an ordered path, so readers can follow it in the same order.
+# This file holds what is the same in every language; the words (phase names and goals, gate texts, planned steps'
+# titles and one-liners) are `path:` in content/pages/bug-bounty/<lang>.md, under the same numbers.
+#
+#   phases:  phase    1, 2, 3… in order
+#            weeks    the first and last week of the plan it covers
+#            passed   the day its gate was passed (leave it out until then); the hub shows "Passed on …"
+#   steps:   step     1, 2, 3… in the order they're done, across phases (no gaps)
+#            phase    the phase it belongs to
+#            type     bug-class (one kind of weakness) | method (a way of working)
+#            due      the Sunday it's planned to go up; once that day has passed, an unpublished step shows "Coming soon"
+#
+# A step's own page (content/bug-bounty/steps/<slug>/, with the same `step:` number) takes its place on the path once
+# it's published. Steps for later phases are added here as the path gets there. The build stops on a step whose phase
+# doesn't exist, a number out of order, or words missing for a phase or a step.
+phases:
+  - { phase: 1, weeks: [1, 8] }
+  - { phase: 2, weeks: [9, 16] }
+  - { phase: 3, weeks: [17, 28] }
+  - { phase: 4, weeks: [29, 52] }
+steps:
+  - { step: 1, phase: 1, type: method, due: 2027-01-10 }
+  - { step: 2, phase: 1, type: bug-class, due: 2027-01-17 }
+  - { step: 3, phase: 1, type: bug-class, due: 2027-01-24 }
+  - { step: 4, phase: 1, type: method, due: 2027-01-31 }
+  - { step: 5, phase: 1, type: bug-class, due: 2027-02-07 }
+  - { step: 6, phase: 1, type: bug-class, due: 2027-02-14 }
+  - { step: 7, phase: 1, type: bug-class, due: 2027-02-21 }
+  - { step: 8, phase: 1, type: bug-class, due: 2027-02-28 }
+  - { step: 9, phase: 2, type: bug-class, due: 2027-03-14 }
+  - { step: 10, phase: 2, type: bug-class, due: 2027-03-21 }
+  - { step: 11, phase: 2, type: bug-class, due: 2027-03-28 }
+  - { step: 12, phase: 2, type: method, due: 2027-04-04 }
+  - { step: 13, phase: 2, type: bug-class, due: 2027-04-11 }
+  - { step: 14, phase: 2, type: method, due: 2027-04-18 }
+  - { step: 15, phase: 2, type: method, due: 2027-04-25 }
+  - { step: 16, phase: 2, type: method, due: 2027-05-02 }

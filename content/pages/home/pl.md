@@ -13,6 +13,7 @@ ls:   # the terminal menu under the headline: one short line per section, shown 
   research: "dłuższe badania na prawdziwych danych"
   lab: "pomysły na domowe laboratorium, krok po kroku"
   forensics: "informatyka śledcza: ścieżka nauki, laboratoria i write-upy"
+  bug-bounty: "ścieżka do bug bounty, krok po kroku"
   about: "czym jest ta strona i kto ją pisze"
   contact: "e-mail z gotowymi szablonami"
 tree_summary: "{dirs} katalogów, {files} pliki"   # last line of the menu on phones (it turns into `tree` output there)
@@ -51,6 +52,8 @@ changes:
     research: "Badania"
     lab: "Pomysł na laboratorium"
     writeup: "Write-up"
+    step: "Bug bounty"
+    finding: "Znalezisko bug bounty"
     site: "Strona"   # the announcements below
   roadmap: "Czego się uczyć: {job}"   # title of a Roadmap row; {job} is the job's name
   roadmap_n: "Czego się uczyć: {jobs}"   # one line for several Roadmap jobs at once; {jobs} is "9 zawodów"
@@ -65,6 +68,10 @@ changes:
 #   text:   optional: one short sentence, shown under the title
 #   link:   optional: a page on this site without the language, like "/guides/", or a full https:// address
 announcements:
+  - date: 2026-12-12
+    title: "Nowy dział: Bug bounty"
+    text: "Ścieżka do bug bounty opisywana krok po kroku, od stycznia."
+    link: "/bug-bounty/"
   - date: 2026-11-01
     title: "Nowy dział: Słabości (CWE)"
     text: "Słabości oprogramowania od strony ataku i obrony."

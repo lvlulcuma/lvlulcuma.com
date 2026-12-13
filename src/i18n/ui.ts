@@ -25,7 +25,7 @@ export const HTML_LANG: Record<Lang, string> = { en: "en", pl: "pl", ua: "uk" };
 export const LANG_LABEL: Record<Lang, string> = { en: "EN", pl: "PL", ua: "UA" };
 export const LANG_NAME: Record<Lang, string> = { en: "English", pl: "Polski", ua: "Українська" };
 
-export const NAV = ["news", "articles", "guides", "cwe", "roadmap", "research", "lab", "forensics", "about", "contact"] as const;
+export const NAV = ["news", "articles", "guides", "cwe", "roadmap", "research", "lab", "forensics", "bug-bounty", "about", "contact"] as const;
 export type NavKey = (typeof NAV)[number] | "colophon" | "home";
 
 export const TOPICS = ["research", "api", "lab"] as const;
@@ -73,6 +73,18 @@ export type LabLevel = (typeof LAB_LEVELS)[number];
 export const WRITEUP_SOURCES = ["lab", "challenge"] as const;
 export type WriteupSource = (typeof WRITEUP_SOURCES)[number];
 
+// Bug bounty (content/bug-bounty/): what a step of the path is about ("bug-class" = one kind of weakness, "method" = a
+// way of working), and how serious a finding is. Their words are `bbTypes:` and `bbSeverity:` in content/ui/<lang>.yml.
+// Keep them (and BB_APPROVALS below) in step with `bbPath` and `bbFindings` in src/content.config.ts.
+export const BB_STEP_TYPES = ["bug-class", "method"] as const;
+export type BbStepType = (typeof BB_STEP_TYPES)[number];
+export const BB_SEVERITIES = ["low", "medium", "high", "critical"] as const;
+export type BbSeverity = (typeof BB_SEVERITIES)[number];
+// How a finding's disclosure was approved: through the platform's own disclosure, or by the program in writing.
+// Their words are `bbApproval:` in content/ui/<lang>.yml.
+export const BB_APPROVALS = ["platform", "written"] as const;
+export type BbApproval = (typeof BB_APPROVALS)[number];
+
 export const langPaths = () => LANGS.map((lang) => ({ params: { lang } }));
 
 // The words themselves live in content/ui/en.yml, pl.yml and ua.yml.
@@ -85,6 +97,9 @@ export type UI = Strings & {
   labGroups: Record<LabGroup, string>;
   labLevels: Record<LabLevel, string>;
   writeupSources: Record<WriteupSource, string>;
+  bbTypes: Record<BbStepType, string>;
+  bbSeverity: Record<BbSeverity, string>;
+  bbApproval: Record<BbApproval, string>;
   platforms: Record<Platform, string>;
   newsTypes: Record<NewsType, string>;
   incidentStatus: Record<IncidentStatus, string>;

@@ -2,7 +2,7 @@
 # About → lvlulcuma.com/pl/about/
 # The first paragraph under the dashes (at the bottom of this file) is the big intro line.
 # Links to this site's pages leave out the language: "/roadmap/" opens /pl/roadmap/ here.
-updated: 2026-10-31
+updated: 2026-12-12
 
 # The big fact at the top of the box beside the page is the next article's date.
 # To show something else there instead, add:
@@ -68,6 +68,9 @@ updates:
       text: "Instrukcje krok po kroku, dodawane na bieżąco. Każda pokazuje, kiedy ją ostatnio zaktualizowano."
     - section: roadmap
       text: "„Czego się uczyć” przybywa po jednym zawodzie. Strona każdej dziedziny pokazuje, dla których zawodów jest już gotowe."
+    - section: bug-bounty
+      text: "Nowy krok ścieżki niemal w każdą niedzielę od stycznia 2027 r., a znaleziska, gdy program zgodzi się na ich ujawnienie."
+      feed: "/bug-bounty/rss.xml"
 
 # 03 · How I work: short promises about how the site is written and how I test.
 how:
