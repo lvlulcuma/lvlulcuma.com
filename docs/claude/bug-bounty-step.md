@@ -15,11 +15,13 @@ commit `Bug bounty: step <n>, <title>`.
 
 ## 1. What a step needs before it can be written
 
-A step is written **after** the owner has done it, from **his notes**: the dates he worked on it, the hours, which labs
-he finished, what was hard, what he got wrong, what clicked. They come from the chat, from his notes in the "Web bug
-bounty mastery path" doc, or from his checklist for that week. Never invent any of it: not a number, not a struggle,
-not a result. If the notes are missing or thin, ask; if nobody can answer (a scheduled run), open the pull request
-as a **draft** with the lesson written and the "How it went" section marked as waiting for his notes.
+A step is written **after** the owner has done it, from **his notes**: the dates he worked on it, the hours, which
+labs he finished, what was hard, what he got wrong, what clicked. They come from the chat, from his notes in the "Web
+bug bounty mastery path" doc, or from his checklist for that week. Usually he writes the raw step on Sunday morning
+and pastes it into a chat that starts "Bug bounty step <n>" with a working title. Never invent any of it: not a
+number, not a struggle, not a result. If the notes are missing or thin, ask; if nobody can answer (a scheduled run),
+open the pull request as a **draft** with the lesson written and the "How it went" section marked as waiting for his
+notes.
 
 Steps go in order. Step `n` is written only once step `n − 1` is published (or in the same week, when both are ready);
 the hub shows a planned step's title and due date until then, and "Coming soon" once its day has passed.
@@ -62,18 +64,25 @@ three languages except `title` and `dek`.
 
 ## 4. The step itself
 
-`##` sections (numbered by the page and listed in the box). The usual order:
+`##` sections (numbered by the page and listed in the box), always the same ones in the same order, so a reader knows
+where to look on every step (the owner's layout, decided 12 Dec 2026):
 
-1. **Why now.** What the earlier steps gave you, and what this one adds. Two or three sentences.
-2. **What to learn.** The ideas, high level, in plain words, with the topic and CWE pages for the details.
-3. **How to practice.** Which labs or exercises, in which order, roughly how long, and what counts as done
-   ("all Practitioner labs on the topic, without the solution"). For a method step: the setup or routine, as a short
-   numbered list, with a step-by-step guide where one exists (`<!-- guide: … -->`, as on overview pages).
-4. **How it went.** The owner's run, in the first person: dates, hours, labs done, what took longest, mistakes,
-   what clicked. Real numbers only (section 1).
-5. **Take it to a real app.** A short checklist of what to look for in an app once this step is done: places,
-   signals, questions to ask. Method only.
-6. **What's next.** One or two sentences that hand over to the next step.
+1. **Why this step, why now.** What the earlier steps gave you, and what this one adds. Two or three sentences.
+2. **What to do.** The ideas in a few plain sentences, with the topic and CWE pages for the details; then the
+   PortSwigger topic and its labs (linked, never solved on the page), anything to build (a small app to break and
+   fix), and what to read. For a method step, the setup or routine as a short numbered list. Where a step-by-step guide
+   exists, a "Step by step" line (`<!-- guide: … -->`, as on overview pages).
+3. **How it went.** The owner's run, in the first person: what took longest, what tripped him up, what he built,
+   broke and fixed, his numbers (hours, labs). Real numbers only (section 1).
+4. **Your checklist.** Five things to look for in an app once this step is done (for a method step: the method's
+   steps, in order). Method only.
+5. **Reports worth reading.** The three publicly disclosed reports he read that week, one line each in his words, with
+   links. Only reports their programs made public.
+6. **Done when.** The milestone that closes the step. On a phase's last step, also the gate and the day it was passed
+   (and `passed:` on that phase in `path.yml`).
+
+The page adds the rest by itself: the place on the path, dates and hours in the box, the Roadmap topics, CWE pages and
+lab idea from the front matter, the Medium story once `medium:` is set, the sources, and the next and previous steps.
 
 **The line on the attack side is the same as for CWE pages** (`docs/claude/cwe-entry.md`): method and understanding,
 what to look for and why it works, how to judge and report it. No ready-to-run payloads, no copy-paste exploit
@@ -107,7 +116,8 @@ disclosure**:
 - `approval: written`: the program agreed in writing; the owner keeps that message.
 
 Read the program's disclosure rules again before writing: what may be shown, whether its name may be used, what must
-be redacted. Show no personal data, no secrets, nothing the program asked to keep out, and no working exploit for a
-bug that might still be live elsewhere. Branch `claude/bug-bounty-finding-<slug>`, commit
-`Bug bounty: finding, <title>`; open it as a **draft** and say in the description which approval it rests on, so the
-owner confirms it before merging.
+be redacted. A private program stays unnamed and unmentioned even after a disclosure, unless the program's own
+approval says otherwise: on some platforms revealing that a private program exists is itself a violation. Show no
+personal data, no secrets, nothing the program asked to keep out, and no working exploit for a bug that might still be
+live elsewhere. Branch `claude/bug-bounty-finding-<slug>`, commit `Bug bounty: finding, <title>`; open it as a
+**draft** and say in the description which approval it rests on, so the owner confirms it before merging.

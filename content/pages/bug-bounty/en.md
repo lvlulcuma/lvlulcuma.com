@@ -159,6 +159,6 @@ The path below is the order I'm learning it in. It has four phases: the first tw
 the third stays with one real program, and the fourth moves to programs that pay. Each phase ends with a gate, a result
 that has to be true before the next phase starts.
 
-Every step is written up once it's done: what to learn and why it comes at that point, how to practice it, how it went,
-and the Roadmap topics and CWE pages behind it. Steps on real programs never name the program. A finding gets a page of
+Every step is written up once it's done: why it comes at that point, what to do, how it went, a checklist to take to
+real apps, the disclosed reports worth reading, and the Roadmap topics and CWE pages behind it. Steps on real programs never name the program. A finding gets a page of
 its own only once the program has agreed to its disclosure.

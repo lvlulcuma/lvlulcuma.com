@@ -161,6 +161,7 @@ laboratoriach ćwiczeniowych, trzeci skupia się na jednym prawdziwym programie,
 płacą. Każdy etap kończy się punktem kontrolnym — wynikiem, który musi zostać osiągnięty, zanim zacznie się kolejny
 etap.
 
-Każdy krok zostaje opisany po jego ukończeniu: czego się uczyć i dlaczego właśnie wtedy, jak to przećwiczyć, jak
-poszło, a także tematy ze ścieżek kariery i strony CWE, które za nim stoją. Kroki na prawdziwych programach nigdy nie
+Każdy krok zostaje opisany po jego ukończeniu: dlaczego przychodzi właśnie wtedy, co robić, jak poszło, lista kontrolna
+do prawdziwych aplikacji, ujawnione raporty warte przeczytania, a także tematy ze ścieżek kariery i strony CWE, które
+za nim stoją. Kroki na prawdziwych programach nigdy nie
 podają nazwy programu. Znalezisko dostaje własną stronę dopiero wtedy, gdy program zgodzi się na jego ujawnienie.
