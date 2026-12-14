@@ -89,6 +89,7 @@ stories:
         text: "Gdy system porządnie nie sprawdza, kto może co oglądać lub zmieniać. Tutaj kontrole działały na stronie w przeglądarce samego odwiedzającego, którą każdy może zmienić, a nie na serwerze."
     why: "Skany paszportów, plany podróży i listy obserwacyjne to dokładnie to, czego szukają szpiedzy i oszuści, a nie da się ich zmienić jak hasła. Zveare ostrzega, że zagraniczne wywiady niemal na pewno znalazły te same dziury."
     do: "Jeśli twój wniosek o wizę lub paszport w jednym z tych sześciu krajów trafił do ich systemu online, spodziewaj się phishingu z prawdziwymi danymi o twoich podróżach. Twórcy takich systemów: sprawdzajcie każde żądanie na serwerze, nigdy tylko w przeglądarce, i nie wystawiajcie paneli administracyjnych do otwartego internetu."
+    incident: border-systems-passport-exposure
     sources:
       - name: "The Record: Vulnerabilities in six countries’ immigration systems allow broad access to passports"
         url: "https://therecord.media/passport-systems-breached-hacked-researcher-eaton-zveare"

@@ -89,6 +89,7 @@ stories:
         text: "When a system doesn't properly check who may see or change what. Here the checks ran in the web page in the visitor's own browser, which anyone can change, instead of on the server."
     why: "Passport scans, travel plans and watchlists are exactly what spies and fraudsters want, and they can't be changed like a password. Zveare warns that foreign intelligence services had very likely found the same holes."
     do: "If you applied for a visa or passport online with one of these six countries, expect phishing that uses your real travel details. Anyone building such systems: check every request on the server, never only in the browser, and keep admin pages off the open internet."
+    incident: border-systems-passport-exposure
     sources:
       - name: "The Record: Vulnerabilities in six countries’ immigration systems allow broad access to passports"
         url: "https://therecord.media/passport-systems-breached-hacked-researcher-eaton-zveare"
