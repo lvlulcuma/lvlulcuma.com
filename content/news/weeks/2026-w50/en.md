@@ -41,6 +41,7 @@ stories:
         text: "A software maker signs each release with a secret key, so your computer can check it really came from them. Whoever holds that key or the service that uses it can make a fake update pass the check."
     why: "Terraform and Vault sit at the heart of many companies' clouds. Stolen publishing and signing credentials could let attackers ship a fake update that looks genuine, so HashiCorp tells customers not to take new versions automatically for now."
     do: "Pin your Terraform providers with lock files, get HashiCorp software only from official channels, and pause automatic upgrades of Terraform, its providers and other HashiCorp tools until the investigation ends, as HashiCorp advises. HCP Terraform customers: list the cloud credentials and tokens stored there so you can change them quickly, and watch your cloud audit logs."
+    incident: hashicorp-ci-breach
     sources:
       - name: "HashiCorp: HCSEC-2026-64 - Security Update Regarding HashiCorp CI Systems (Updated: December 11, 2026)"
         url: "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-11-2026/78844"

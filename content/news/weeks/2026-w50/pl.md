@@ -41,6 +41,7 @@ stories:
         text: "Producent podpisuje każde wydanie tajnym kluczem, żeby twój komputer mógł sprawdzić, że naprawdę pochodzi od niego. Kto ma ten klucz albo usługę, która go używa, może sprawić, że i fałszywa aktualizacja przejdzie kontrolę."
     why: "Terraform i Vault to serce chmur wielu firm. Wykradzione poświadczenia do publikowania i podpisywania mogłyby pozwolić napastnikom wydać fałszywą aktualizację, która wygląda na prawdziwą, dlatego HashiCorp radzi na razie nie instalować nowych wersji automatycznie."
     do: "Przypnij wersje providerów Terraform w plikach blokad (lock), pobieraj oprogramowanie HashiCorp tylko z oficjalnych źródeł i, jak radzi HashiCorp, wstrzymaj automatyczne aktualizacje Terraform, jego providerów i innych narzędzi HashiCorp do końca dochodzenia. Klienci HCP Terraform: spiszcie poświadczenia chmurowe i tokeny tam przechowywane, żeby dało się je szybko zmienić, i obserwujcie logi audytowe swojej chmury."
+    incident: hashicorp-ci-breach
     sources:
       - name: "HashiCorp: HCSEC-2026-64 - Security Update Regarding HashiCorp CI Systems (Updated: December 11, 2026)"
         url: "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-11-2026/78844"
