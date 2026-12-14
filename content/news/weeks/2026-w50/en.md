@@ -113,6 +113,7 @@ stories:
         text: "Australia's workplace pension savings: employers pay a share of each worker's earnings into a super fund. Australia Post says some staff records include salary and the name of that fund."
     why: "Names, home addresses and email addresses are what scammers need for convincing fake parcel messages, and this leak lands in the Christmas parcel rush."
     do: "Australia Post customers: treat delivery texts and emails with links as suspicious, check parcels only in the official app or website, and never share passwords, codes or bank details. Report scams to Scamwatch; IDCARE (1800 595 160) helps people whose details were stolen."
+    incident: australia-post-data-breach
     sources:
       - name: "Australia Post: Cyber security incident"
         url: "https://auspost.com.au/disruptions-and-updates/domestic-service-updates/cyber-security-incident"

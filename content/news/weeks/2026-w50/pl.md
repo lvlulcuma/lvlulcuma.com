@@ -113,6 +113,7 @@ stories:
         text: "Australijskie pracownicze oszczędności emerytalne: pracodawcy wpłacają część zarobków każdego pracownika do funduszu (super fund). Według Australia Post część rekordów pracowników zawiera pensję i nazwę tego funduszu."
     why: "Imiona, adresy domowe i adresy e-mail to wszystko, czego oszuści potrzebują do przekonujących fałszywych wiadomości o paczkach, a wyciek trafił w przedświąteczny szczyt przesyłek."
     do: "Klienci Australia Post: traktujcie SMS-y i e-maile o doręczeniach z linkami jako podejrzane, sprawdzajcie paczki tylko w oficjalnej aplikacji lub na stronie i nigdy nie podawajcie haseł, kodów ani danych bankowych. Oszustwa zgłaszajcie do Scamwatch; IDCARE (1800 595 160) pomaga osobom, którym wykradziono dane."
+    incident: australia-post-data-breach
     sources:
       - name: "Australia Post: Cyber security incident"
         url: "https://auspost.com.au/disruptions-and-updates/domestic-service-updates/cyber-security-incident"
