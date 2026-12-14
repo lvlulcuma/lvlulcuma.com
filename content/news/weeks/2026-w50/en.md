@@ -65,6 +65,7 @@ stories:
         text: "One login that opens several connected systems. It saves people from juggling passwords, but it makes the login servers a prize: whoever gets past them can reach everything behind them."
     why: "Unemployment benefits are a lifeline for people who just lost their job, and these systems hold Social Security numbers and bank details. Taking portals offline protects the data, but it slows down help for people who need it."
     do: "If you claim unemployment benefits in the US, use only your state's official website or phone line, and check that the email address and bank details on your claim haven't changed. New Jersey tells affected people how to freeze and monitor their credit."
+    incident: us-unemployment-systems-attacks
     sources:
       - name: "New Jersey Department of Labor: Directed by Governor Sherrill, New Jersey Department of Labor Proactively Protects Workers and Families after Systems Incident"
         url: "https://www.nj.gov/labor/lwdhome/press/2026/20261210_cybersecurity_incident.shtml"

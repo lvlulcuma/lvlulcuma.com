@@ -65,6 +65,7 @@ stories:
         text: "Jedno logowanie, które otwiera kilka powiązanych systemów. Oszczędza żonglowania hasłami, ale czyni serwery logowania cennym łupem: kto przez nie przejdzie, dostaje się do wszystkiego, co za nimi."
     why: "Zasiłek dla bezrobotnych to koło ratunkowe dla ludzi, którzy właśnie stracili pracę, a te systemy przechowują numery ubezpieczenia społecznego i dane bankowe. Wyłączone portale chronią dane, ale opóźniają pomoc dla tych, którzy jej potrzebują."
     do: "Jeśli pobierasz zasiłek dla bezrobotnych w USA, korzystaj tylko z oficjalnej strony lub infolinii swojego stanu i sprawdź, czy adres e-mail i dane bankowe we wniosku się nie zmieniły. New Jersey wyjaśnia poszkodowanym, jak zamrozić historię kredytową i ją monitorować."
+    incident: us-unemployment-systems-attacks
     sources:
       - name: "New Jersey Department of Labor: Directed by Governor Sherrill, New Jersey Department of Labor Proactively Protects Workers and Families after Systems Incident"
         url: "https://www.nj.gov/labor/lwdhome/press/2026/20261210_cybersecurity_incident.shtml"
