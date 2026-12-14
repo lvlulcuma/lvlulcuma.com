@@ -17,6 +17,7 @@ stories:
         text: "Para tajnych kluczy, którymi strona w ASP.NET podpisuje i szyfruje dane wysyłane do przeglądarek. Z wykradzionym kluczem napastnik może podrobić dane, którym serwer ufa, i znów uruchomić kod, nawet po poprawce."
     why: "Na IIS działa duża część stron firm i instytucji publicznych, a napastnicy zamienili poprawkę w atak w ciągu kilku godzin. Aktualizacja zamyka lukę, ale nie usuwa kogoś, kto już jest w środku, a wykradzione klucze maszynowe działają i po niej."
     do: "Zainstaluj aktualizację .NET Framework z 8 grudnia i uruchom serwer ponownie (restart samego IIS nie wystarczy), a także awaryjną poprawkę Microsoftu z 10 grudnia na drugą atakowaną lukę w IIS, CVE-2026-105519. Jeśli serwer był w internecie bez poprawki, uznaj go za przejęty: poszukaj nowych kont administratorów i zaplanowanych zadań, a potem zmień jego klucze maszynowe i zapisane hasła. NemesIIS to CVE-2026-142748."
+    incident: nemesiis-iis-flaw
     sources:
       - name: "Huntress: Exploitation of NemesIIS (CVE-2026-142748) Targets IIS Servers Running ASP.NET"
         url: "https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet"

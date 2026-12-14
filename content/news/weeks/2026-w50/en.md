@@ -17,6 +17,7 @@ stories:
         text: "A pair of secret keys an ASP.NET site uses to sign and encrypt data it hands to browsers. With a stolen key, an attacker can forge data the server trusts and run code again, even after the patch."
     why: "IIS runs a large share of company and government websites, and attackers turned the fix into an attack within hours. The update closes the hole but doesn't remove an attacker who is already inside, and stolen machine keys keep working after it."
     do: "Install the 8 December .NET Framework update and restart the server (restarting IIS isn't enough), plus Microsoft's 10 December emergency fix for a second exploited IIS flaw, CVE-2026-105519. If a server was online and unpatched, treat it as compromised: look for new admin accounts and scheduled tasks, then change its machine keys and stored passwords. NemesIIS is CVE-2026-142748."
+    incident: nemesiis-iis-flaw
     sources:
       - name: "Huntress: Exploitation of NemesIIS (CVE-2026-142748) Targets IIS Servers Running ASP.NET"
         url: "https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet"
