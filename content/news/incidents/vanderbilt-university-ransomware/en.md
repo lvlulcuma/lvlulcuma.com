@@ -86,7 +86,7 @@ sources:
     url: "https://gizmodo.com/hacker-group-claims-unm-hospital-cyberattack-then-apologizes-and-offers-patients-2500-2000832169"
 ---
 
-Vanderbilt University is a private university in Nashville, Tennessee, with about 14,000 students. On the morning of Monday, 9 November, it said it was responding to an active cybersecurity incident and asked students and staff to shut down university devices and get off campus Wi-Fi. People were told not to try to fix anything themselves and to call the IT help desk from another device. Classes went on as planned, though some professors cancelled theirs.
+Vanderbilt University is a private university in Nashville, Tennessee, with about 14,000 students. On the morning of Monday, 9 November, it said it was responding to an active cybersecurity incident and asked students and staff to shut down university devices and get off campus Wi-Fi. People were told not to try to fix anything themselves and to call the IT help desk from another device. Classes went on as planned, though some professors canceled theirs.
 
 On campus, desktops filled with ransom notes named README_BYOD_31.txt, and some computers played a recorded voice: “You have been compromised by BYOD.” The same day, BYOD, a ransomware gang first seen in late September, listed Vanderbilt on its leak site. It claims it took over the network's domain controller, has the backups, and stole more than a million Social Security numbers along with names, contact details, student and employee records and research data.
 

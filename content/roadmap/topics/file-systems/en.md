@@ -135,7 +135,7 @@ sources:
   - name: "NIST CSRC Glossary: file slack"
     url: "https://csrc.nist.gov/glossary/term/file_slack"
   - name: "NIST CSRC Glossary: disk imaging"
-    url: "https://csrc.nist.gov/glossary/term/Disk_Imaging"
+    url: "https://csrc.nist.gov/glossary/term/disk_imaging"
   - name: "Velociraptor: Windows.Forensics.RecycleBin"
     url: "https://docs.velociraptor.app/artifact_references/pages/windows.forensics.recyclebin"
   - name: "Binalyze AIR: Recycle Bin collection"

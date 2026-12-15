@@ -39,7 +39,7 @@ attack:
 detect:
   - "Fast, systematic probing: many requests trying SQL injection, server-side request forgery or XML tricks in a short time, the kind of checks ARTEX automates."
   - "One account or session looking up records one after another, or pulling an unusual number of records, especially on partner and staff portals."
-  - "Kerberoasting and DCSync activity in Active Directory, which the FBI lists among the techniques in ARTEX's catalogue."
+  - "Kerberoasting and DCSync activity in Active Directory, which the FBI lists among the techniques in ARTEX's catalog."
   - "Save identity provider sign-in and audit logs early in an incident: they show how far an intrusion got."
 check:
   - "Take management interfaces off the internet."

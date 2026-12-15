@@ -127,7 +127,7 @@ więc obejmuje tylko to, co wymienia, i tylko własne systemy organizacji.
 Wiele polityk zawiera też bezpieczną przystań (safe harbor): obietnicę, że badania prowadzone w dobrej wierze i zgodnie
 z zasadami będą traktowane jako autoryzowane i nie spotkają się z krokami prawnymi. Nigdy nie obejmuje ona działań w
 złej wierze; przykład HackerOne to badania prowadzone w celu wymuszenia
-([HackerOne](https://docs.hackerone.com/en/articles/8494502-safe-harbor)).
+([HackerOne](https://docs.hackerone.com/en/articles/8494502-safe-harbor-overview-faq)).
 
 ### Zasady, które spotkasz prawie wszędzie
 
@@ -150,7 +150,7 @@ Prawidłowy raport dostaje status triaged: zostaje przyjęty i przekazany do nap
 duplikat (duplicate), gdy zespół już wiedział o problemie albo ktoś zgłosił go wcześniej; jako informacyjny
 (informative), gdy jest prawdziwy, ale nie wymaga działań; jako niemający zastosowania (not applicable), gdy nie da się
 go odtworzyć albo nie pokazuje wpływu na bezpieczeństwo
-([stany raportów HackerOne](https://docs.hackerone.com/hackers/report-states.html)). Dlatego dwie umiejętności liczą
+([stany raportów HackerOne](https://docs.hackerone.com/en/articles/8475030-report-states)). Dlatego dwie umiejętności liczą
 się tak samo jak samo znajdowanie błędów: szukanie tam, gdzie inni nie zaglądali, i pisanie raportów, które łatwo
 potwierdzić.
 

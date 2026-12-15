@@ -129,7 +129,7 @@ puts it. The policy is that permission, so it covers only what it names, and onl
 
 Many policies also include a safe harbor: a promise to treat good-faith research that follows the rules as authorized, and
 not to take legal action over it. It never covers bad faith; HackerOne's example is research done to extort the
-company ([HackerOne](https://docs.hackerone.com/en/articles/8494502-safe-harbor)).
+company ([HackerOne](https://docs.hackerone.com/en/articles/8494502-safe-harbor-overview-faq)).
 
 ### Rules you meet almost everywhere
 
@@ -150,7 +150,7 @@ Someone on the program's side, or the platform's triage team, checks that the bu
 valid report is triaged (accepted and passed on to be fixed). Others are closed: as a duplicate when the team already
 knew about the issue or someone reported it first, as informative when it's true but needs no action, and as not
 applicable when it can't be reproduced or shows no security impact
-([HackerOne's report states](https://docs.hackerone.com/hackers/report-states.html)). So two skills matter as much as
+([HackerOne's report states](https://docs.hackerone.com/en/articles/8475030-report-states)). So two skills matter as much as
 finding bugs: looking where others haven't, and writing a report that's quick to confirm.
 
 ### How this section works
