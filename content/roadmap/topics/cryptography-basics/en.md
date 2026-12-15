@@ -574,7 +574,7 @@ The fields worth knowing:
   [How the web works](/en/roadmap/topics/web-basics/#what-a-certificate-proves)).
 - **Public key:** the key being vouched for, and its algorithm.
 - **Serial number:** unique among one issuer's certificates; it identifies a certificate when it's revoked
-  (cancelled before its end date).
+  (canceled before its end date).
 - **Signature:** the issuer's signature over everything above.
 
 ### The chain
