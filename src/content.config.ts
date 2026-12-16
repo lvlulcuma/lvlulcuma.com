@@ -441,6 +441,7 @@ const bbSteps = defineCollection({
     topics: z.array(z.string()).default([]),             // Roadmap topic folders it practices (checked at build)
     lab: z.string().optional(),                          // a lab idea folder in content/lab/ it uses
     medium: z.string().url().optional(),                 // the Medium story that tells this step, once it's out
+    visuals: z.record(z.string().regex(/^[a-z0-9-]+$/), guideVisual).optional(), // pictures, as in guides (guideVisual above)
     sources: z.array(source).default([]),
     draft: z.boolean().default(false),
     revisions,

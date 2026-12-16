@@ -69,6 +69,8 @@ The owner's rule for every section of the site:
 
 - **Overview pages stay high level**, like the lab's Get started: what something is, why it matters, which choice to
   make and the few commands that count, with pictures where they help. No click-by-click instructions there.
+  **Bug bounty steps are the exception** (the owner's ask, 16 Dec 2026): a step gives every task it took, in order, so
+  readers can follow it on their own like a guide (`docs/claude/bug-bounty-step.md`, section 4).
 - **Detailed how-tos are guides** in `content/guides/`, one per task ("Install VMware Workstation Pro on Windows").
   The overview page offers each one as an optional extra **right where it talks about that task**: a "Step by step"
   line under that sentence. In the text, `<!-- guide: install-utm -->` at the end of the paragraph or list item
