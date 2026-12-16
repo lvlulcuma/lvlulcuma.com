@@ -6,7 +6,7 @@
 # learning path of the Roadmap job in `theory: job:`, the lab ideas whose `jobs:` include that job, and the jobs in
 # `jobs: list:`. "What bug bounty is" (`what:` is its heading, the text is below the second ---) stays high level, like
 # every overview page: the details belong on the steps and the topic pages.
-updated: 2026-12-12
+updated: 2026-12-16
 title: "Bug bounty"
 intro: "Organizacje zapraszają zewnętrznych badaczy do szukania błędów bezpieczeństwa w swoich systemach według opublikowanych zasad, a wiele z nich płaci za każdy potwierdzony raport. Ten dział to jedna droga do tej pracy, opisana jako ścieżka w ustalonej kolejności: każdy krok trafia tu po jego ukończeniu, więc możesz przejść te same kroki samodzielnie."
 what: "Czym jest bug bounty"
@@ -161,7 +161,7 @@ laboratoriach ćwiczeniowych, trzeci skupia się na jednym prawdziwym programie,
 płacą. Każdy etap kończy się punktem kontrolnym — wynikiem, który musi zostać osiągnięty, zanim zacznie się kolejny
 etap.
 
-Każdy krok zostaje opisany po jego ukończeniu: dlaczego przychodzi właśnie wtedy, co robić, jak poszło, lista kontrolna
-do prawdziwych aplikacji, ujawnione raporty warte przeczytania, a także tematy ze ścieżek kariery i strony CWE, które
-za nim stoją. Kroki na prawdziwych programach nigdy nie
+Każdy krok zostaje opisany po jego ukończeniu, na tyle dokładnie, żeby przejść go samodzielnie w dowolnym momencie:
+dlaczego przychodzi właśnie wtedy, wszystkie zadania po kolei, jak poszło, krótka lista kontrolna, do której można
+wracać, ujawnione raporty warte przeczytania, a także tematy ze ścieżek kariery i strony CWE, które za nim stoją. Kroki na prawdziwych programach nigdy nie
 podają nazwy programu. Znalezisko dostaje własną stronę dopiero wtedy, gdy program zgodzi się na jego ujawnienie.

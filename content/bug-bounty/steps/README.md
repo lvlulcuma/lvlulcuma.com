@@ -21,6 +21,7 @@ cwe: [639, 862]         # CWEs it practices (checked against content/cwe/owasp-2
 topics: [web-app-testing, auth-bugs]   # Roadmap topic folders it practices (checked at build)
 lab: web-app-hacking    # optional: a lab idea folder in content/lab/ it uses
 medium: "https://medium.com/..."   # optional: the Medium story that tells this step, once it's out
+# visuals: optional, pictures as in guides (docs/claude/guide.md), each placed by a line <!-- pic: <name> -->
 sources:
   - name: "PortSwigger Web Security Academy: Access control"
     url: "https://portswigger.net/web-security/access-control"

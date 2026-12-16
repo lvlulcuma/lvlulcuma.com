@@ -18,8 +18,11 @@ commit `Bug bounty: step <n>, <title>`.
 A step is written **after** the owner has done it, from **his notes**: the dates he worked on it, the hours, which
 labs he finished, what was hard, what he got wrong, what clicked. They come from the chat, from his notes in the "Web
 bug bounty mastery path" doc, or from his checklist for that week. Usually he writes the raw step on Sunday morning
-and pastes it into a chat that starts "Bug bounty step <n>" with a working title. Never invent any of it: not a
-number, not a struggle, not a result. If the notes are missing or thin, ask; if nobody can answer (a scheduled run),
+and pastes it into a chat that starts "Bug bounty step <n>" with a working title. **The steps come with it:** each
+week's plan in his notes writes out the tasks of that week's step, and his step template carries them, changed where he
+did something differently. Where his notes and the plan disagree, his notes win. Detail that makes a step easier to
+follow (a menu path, what the screen shows when it worked) may be added from the tool's own documentation or source
+read in this run; a step he didn't take may not. Never invent any of it: not a number, not a struggle, not a result. If the notes are missing or thin, ask; if nobody can answer (a scheduled run),
 open the pull request as a **draft** with the lesson written and the "How it went" section marked as waiting for his
 notes.
 
@@ -35,6 +38,8 @@ the hub shows a planned step's title and due date until then, and "Coming soon" 
   and the page shows them under "The theory behind this step" (as links once they're written, grey until then).
 - PortSwigger labs are named and linked by their topic page (`https://portswigger.net/web-security/<topic>`), not by
   their solutions.
+- Every menu path, button, setting, command and label in the steps is checked against the tool's own documentation
+  (or its source code) in this run. The pull request names the versions they were checked against.
 
 ## 3. Front matter
 
@@ -68,14 +73,35 @@ three languages except `title` and `dek`.
 where to look on every step (the owner's layout, decided 12 Dec 2026):
 
 1. **Why this step, why now.** What the earlier steps gave you, and what this one adds. Two or three sentences.
-2. **What to do.** The ideas in a few plain sentences, with the topic and CWE pages for the details; then the
-   PortSwigger topic and its labs (linked, never solved on the page), anything to build (a small app to break and
-   fix), and what to read. For a method step, the setup or routine as a short numbered list. Where a step-by-step guide
-   exists, a "Step by step" line (`<!-- guide: … -->`, as on overview pages).
+2. **What to do.** The ideas in a few plain sentences, with the topic and CWE pages for the details. Then **every
+   task the step took, in order, written so a reader can do it on their own, on any day.** The owner's ask (16 Dec
+   2026): readers use the section as a guide they come back to, so a step gives all the steps, not an overview.
+   - **Parts:** one `###` heading per part, in the order he did them (for a bug class: read the topic, the labs, the
+     redo, the reports, the build; for a method: its setup or routine). Under each, a line on what the part is for, a
+     numbered list of steps (numbering starts again in each part), and a last line **Done when:** saying how the reader
+     knows the part worked.
+   - **No dates, weekdays or clock times:** the reader picks when. Durations only where the method needs them ("give
+     each lab at most 45 minutes, then open the solution"; "the next day, from memory").
+   - **Exact names:** every link; menu paths, buttons and settings in bold as the app shows them (**Proxy > HTTP
+     history**); file names; commands in code blocks; and what the reader sees when it worked. A tip where the owner
+     hit a common snag.
+   - **Every system:** where a step differs by system, say what's different for each, or give each system its own box
+     (`<!-- for: windows -->`, as in guides; the step page draws it). Never only the owner's own system (CLAUDE.md:
+     nothing about his devices).
+   - **Guides:** where a published guide already covers a part (installing Docker), a "Step by step" line
+     (`<!-- guide: … -->`) instead of repeating its clicks. Don't write new guides for a step's parts unless the owner
+     asks (one guide per pull request, `docs/claude/guide.md`).
+   - **Pictures** where a beginner needs to see the screen, as in guides: words under `visuals:` in the front matter, a
+     line `<!-- pic: <name> -->` where each goes (`docs/claude/guide.md`).
+   - **Labs are named and linked, never solved on the page:** the step says how to work through them (blind, the time
+     limit, when to open the solution, what to write in the lab note), not what to send. The attack-side line below
+     holds for every step.
+   - **Journal work** (lab notes, report notes, the weekly log) says what to write, never where in the owner's own
+     notes app or vault.
 3. **How it went.** The owner's run, in the first person: what took longest, what tripped him up, what he built,
    broke and fixed, his numbers (hours, labs). Real numbers only (section 1).
-4. **Your checklist.** Five things to look for in an app once this step is done (for a method step: the method's
-   steps, in order). Method only.
+4. **Your checklist.** For a bug class, five things to look for in an app once this step is done. For a method step,
+   the short version of "What to do": five lines to run through whenever the reader does it again.
 5. **Reports worth reading.** The three publicly disclosed reports he read that week, one line each in his words, with
    links. Only reports their programs made public.
 6. **Done when.** The milestone that closes the step. On a phase's last step, also the gate and the day it was passed

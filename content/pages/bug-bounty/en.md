@@ -6,7 +6,7 @@
 # learning path of the Roadmap job in `theory: job:`, the lab ideas whose `jobs:` include that job, and the jobs in
 # `jobs: list:`. "What bug bounty is" (`what:` is its heading, the text is below the second ---) stays high level, like
 # every overview page: the details belong on the steps and the topic pages.
-updated: 2026-12-12
+updated: 2026-12-16
 title: "Bug bounty"
 intro: "Organizations invite outside researchers to find security bugs in their systems, under rules they publish, and many pay for each valid report. This section follows one way into that work as an ordered path: steps in a fixed order, each written up once it's done, so you can take the same steps yourself."
 what: "What bug bounty is"
@@ -159,6 +159,7 @@ The path below is the order I'm learning it in. It has four phases: the first tw
 the third stays with one real program, and the fourth moves to programs that pay. Each phase ends with a gate, a result
 that has to be true before the next phase starts.
 
-Every step is written up once it's done: why it comes at that point, what to do, how it went, a checklist to take to
-real apps, the disclosed reports worth reading, and the Roadmap topics and CWE pages behind it. Steps on real programs never name the program. A finding gets a page of
+Every step is written up once it's done, in enough detail to follow on your own at any time: why it comes at that
+point, every task in order, how it went, a short checklist to come back to, the disclosed reports worth reading, and the
+Roadmap topics and CWE pages behind it. Steps on real programs never name the program. A finding gets a page of
 its own only once the program has agreed to its disclosure.

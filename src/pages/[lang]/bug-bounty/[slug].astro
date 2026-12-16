@@ -3,19 +3,23 @@
 // (playbook: docs/claude/bug-bounty-step.md). A lesson to the reader (what to learn now, how to practice it, how to know
 // it's done) together with the author's own run through it. Its number, phase and type come from
 // content/bug-bounty/path.yml (src/lib/bug-bounty.ts).
+// The text reads like a guide, since readers follow a step on their own, part by part: numbered steps, pictures placed
+// by a line <!-- pic: <name> --> (words under `visuals:`, drawn by src/components/GuideVisual.astro), a box per system
+// after <!-- for: windows -->, "Step by step" lines to guides (<!-- guide: … -->).
 // Below the text: the theory behind the step (the Roadmap topics and CWE write-ups it practices, each linked once it's
 // written), the Medium story that tells it (once it's out), its sources, and the next and previous steps, so a reader
 // can walk the path from one page to the next.
 import { getCollection, render } from "astro:content";
 import Base from "../../../layouts/Base.astro";
+import GuideVisual from "../../../components/GuideVisual.astro";
 import Related from "../../../components/Related.astro";
 import Sources from "../../../components/Sources.astro";
-import { HTML_LANG, LANGS, ui, type Lang } from "../../../i18n/ui";
+import { HTML_LANG, LANGS, ui, type Lang, type Platform } from "../../../i18n/ui";
 import { iso, readingMinutes } from "../../../lib/articles";
 import { dayMonth, lastChange, toc } from "../../../lib/block";
 import { cweItems, getPath, getSteps, stepHref, type PathStep } from "../../../lib/bug-bounty";
 import { today } from "../../../lib/changes";
-import { getPage } from "../../../lib/content";
+import { fillGuideRefs, fillLanes, getPage } from "../../../lib/content";
 import { getIdeas } from "../../../lib/lab";
 import { getJobs, getLearn, getTopics } from "../../../lib/roadmap";
 
@@ -30,7 +34,17 @@ const t = ui[lang];
 const steps = await getSteps(lang);
 const step = steps.find((x) => x.slug === Astro.params.slug)!;
 const d = step.entry.data;
-const { Content, headings } = await render(step.entry);
+const { headings } = await render(step.entry);
+const file = `content/bug-bounty/steps/${step.slug}/${step.lang}.md`;
+// The text split at its picture lines: [text, name, text, name, text, …], checked as in guides and topic pages: every
+// picture line needs its words under `visuals:`, and every picture there needs its line.
+const ALL: Platform[] = ["windows", "macos", "linux"];
+const html = fillLanes(await fillGuideRefs(step.entry.rendered?.html ?? "", lang, file), lang, ALL, file);
+const parts = html.split(/<!--\s*pic:\s*([a-z0-9-]+)\s*-->/);
+const vis = d.visuals ?? {};
+const placed = parts.filter((_, i) => i % 2);
+for (const p of placed) if (!vis[p]) throw new Error(`${file}: <!-- pic: ${p} --> has no words under visuals: ${p}:`);
+for (const k of Object.keys(vis)) if (!placed.includes(k)) throw new Error(`${file}: the picture "${k}" under visuals: isn't placed anywhere. Add a line <!-- pic: ${k} --> where it goes.`);
 const mins = readingMinutes(step.entry.body ?? "");
 const words = (await getPage("bug-bounty", lang)).data;
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
@@ -103,7 +117,9 @@ const near = [
   <h1>{d.title}</h1>
   <p class="dek">{d.dek}</p>
 
-  <div class="prose guide"><Content /></div>
+  <div class="prose guide">
+    {parts.map((p, i) => (i % 2 ? <GuideVisual name={p} d={vis[p]} file={file} /> : <Fragment set:html={p} />))}
+  </div>
 
   {hasTheory && (
     <section class="gsec tp-need" aria-labelledby="theory">
