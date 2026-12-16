@@ -4,15 +4,67 @@
 # the path (phases and numbered steps from content/bug-bounty/path.yml, their words under `path:` below; a step becomes
 # a link once its page in content/bug-bounty/steps/ is published), the findings (content/bug-bounty/findings/), the
 # learning path of the Roadmap job in `theory: job:`, the lab ideas whose `jobs:` include that job, and the jobs in
-# `jobs: list:`. "What bug bounty is" (`what:` is its heading, the text is below the second ---) stays high level, like
-# every overview page: the details belong on the steps and the topic pages.
+# `jobs: list:`. Everything on the page is in this front matter, short, because the page is built to be read at a
+# glance; "What bug bounty is" (`what:` and `basics:`) stays high level, like every overview page: the details belong on
+# the steps and the topic pages. Words under `basics:` may hold <b> and <a>.
 updated: 2026-12-16
 title: "Bug bounty"
-intro: "Organizations invite outside researchers to find security bugs in their systems, under rules they publish, and many pay for each valid report. This section follows one way into that work as an ordered path: steps in a fixed order, each written up once it's done, so you can take the same steps yourself."
+intro: "Organizations invite outside researchers to find security bugs in their systems, under rules they publish, and many pay for each valid report. This section is one way into that work, written up step by step, so you can take the same steps yourself."
+start:
+  here: "Start here"
+  latest: "Latest step"            # shown once more than one step is written up
+  glance: "The path at a glance"
+  steps: "{n} of {total} written up"   # under a phase's squares
+  later: "Steps planned later"     # a phase whose steps aren't planned yet
 what: "What bug bounty is"
+basics:
+  intro: "The basics in a few minutes, before the first step."
+  kinds:
+    - title: "Bug bounty program"
+      text: "An organization invites you to test parts of its systems under its rules. A valid report earns a reward, and more severe bugs usually earn more."
+    - title: "Vulnerability disclosure program (VDP)"
+      text: "The same invitation, but a valid report usually earns thanks and recognition instead of money."
+  more: 'A program is <b>public</b> when anyone can take part, and <b>private</b> when only invited researchers can (<a href="https://www.hackerone.com/blog/understanding-public-and-private-bug-bounties-and-vulnerability-disclosure-programs">HackerOne</a>). Many run on a platform such as HackerOne, Bugcrowd, Intigriti or YesWeHack, where the policy is published and the reports are sent.'
+  permission:
+    label: "Permission comes first"
+    text: 'Testing a system without its owner''s permission is illegal, even with the best intentions (<a href="https://kb.intigriti.com/en/articles/5247238-community-code-of-conduct">Intigriti''s code of conduct</a>). The program''s policy is that permission: it covers only the scope it names (the domains, apps and APIs you may test), and only the organization''s own systems.'
+    safe: 'Many policies add a <b>safe harbor</b>: a promise to treat good-faith research that follows the rules as authorized, and not to take legal action over it. It never covers bad faith, such as research done to extort the company (<a href="https://docs.hackerone.com/en/articles/8494502-safe-harbor-overview-faq">HackerOne</a>).'
+  rules:
+    heading: "Six rules in almost every policy"
+    intro: "Every policy is different, so read it in full before you start."
+    items:
+      - '<b>Test only what''s in scope.</b> If you''re unsure, ask the program before you test.'
+      - '<b>Use your own test accounts</b>, never other people''s.'
+      - '<b>Look at as little personal data as you can</b> to prove the bug, and never download or keep it.'
+      - '<b>Keep automated tools gentle</b> and within the program''s rate limit.'
+      - '<b>Send reports through the platform</b>, and don''t contact the company another way.'
+      - '<b>Publish nothing until you''re allowed to.</b> Intigriti needs written approval from itself and the company; on HackerOne it depends on the program''s disclosure setting (<a href="https://hackerone.com/guidelines">HackerOne</a>).'
+  report:
+    heading: "What happens to a report"
+    send: "You send it."
+    check: "Someone on the program's side, or the platform's triage team, checks that the bug is real and can be reproduced."
+    accepted: "Accepted"
+    closed: "Closed"
+    # The accepted outcome first, then the ways a report is closed.
+    outcomes:
+      - name: "Triaged"
+        text: "Accepted and passed on to be fixed."
+      - name: "Duplicate"
+        text: "The team already knew about it, or someone reported it first."
+      - name: "Informative"
+        text: "True, but needs no action."
+      - name: "Not applicable"
+        text: "Can't be reproduced, or shows no security impact."
+    source: 'Source: <a href="https://docs.hackerone.com/en/articles/8475030-report-states">HackerOne''s report states</a>'
+    lesson: "So two skills matter as much as finding bugs: looking where others haven't, and writing a report that's quick to confirm."
 path:
   heading: "The path"
-  intro: "Each step builds on the ones before it, so take them in order. A step becomes a link once it's written up; until then you see what it covers and when it's due. Weeks count from the start of the plan: in the first two phases, one step a week."
+  intro: "Four phases: two build the skills on practice labs, the third stays with one real program, the fourth moves to programs that pay. A gate closes each phase: a result that has to be true before the next one starts. Take the steps in order; each becomes a link once it's written up, with every task in order, so you can follow it on your own."
+  legend:   # the key above the path
+    done: "Written up"
+    next: "Next"
+    todo: "Planned"
+    gate: "Gate"
   count: "{n} of {total} published"   # steps with their own page, out of all planned steps
   weeks: "Weeks {a}–{b}"              # the weeks of the plan a phase covers
   gate: "Gate {n}"                    # the box that closes a phase
@@ -20,7 +72,7 @@ path:
   coming: "Coming {date}"             # a planned step, by the Sunday it's due
   soon: "Coming soon"                 # a planned step whose day has passed
   published: "Published {date}"
-  later: "Its steps are planned when the path gets there, using what the earlier phases showed."
+  later: "Its steps are planned when the path gets there, using what the earlier phases showed. Steps on real programs never name the program."
   # One entry per phase in content/bug-bounty/path.yml: its name, its goal (one sentence) and its gate (what has to be
   # true before the next phase starts).
   phases:
@@ -110,56 +162,3 @@ jobs:
   intro: "Jobs that use the same skills every day, each with its own learning path."
   list: [bug-bounty-hunter, penetration-tester, appsec-engineer, vulnerability-researcher]   # Roadmap job folders
 ---
-
-A bug bounty program is a standing invitation from an organization: test these parts of our systems, follow these
-rules, and report what you find. A valid report earns a reward, and more severe bugs usually earn more. The program's
-policy sets the rules: what's in scope (the domains, apps and APIs you may test) and what's off limits. Many programs
-run on a platform such as HackerOne, Bugcrowd, Intigriti or YesWeHack, where the policy is published and the reports
-are sent.
-
-A vulnerability disclosure program (VDP) works the same way, but usually rewards a report with thanks and recognition
-instead of money. A program is public when anyone can take part, and private when only invited researchers can
-([HackerOne](https://www.hackerone.com/blog/understanding-public-and-private-bug-bounties-and-vulnerability-disclosure-programs)).
-
-### Permission comes first
-
-Permission is what separates this work from an attack. Testing a system without its owner's permission is illegal,
-even with the best intentions, as [Intigriti's code of conduct](https://kb.intigriti.com/en/articles/5247238-community-code-of-conduct)
-puts it. The policy is that permission, so it covers only what it names, and only the organization's own systems.
-
-Many policies also include a safe harbor: a promise to treat good-faith research that follows the rules as authorized, and
-not to take legal action over it. It never covers bad faith; HackerOne's example is research done to extort the
-company ([HackerOne](https://docs.hackerone.com/en/articles/8494502-safe-harbor-overview-faq)).
-
-### Rules you meet almost everywhere
-
-Every policy is different, so read it in full before you start. These rules come up in nearly all of them:
-
-- Test only what's in scope. If you're unsure, ask the program before you test.
-- Use your own test accounts, never other people's.
-- Look at as little personal data as you can to prove the bug, and never download or keep it.
-- Keep automated tools gentle and within the program's rate limit.
-- Send reports through the platform, and don't contact the company another way.
-- Publish nothing about a report until you're allowed to. Intigriti needs written approval from both itself and the
-  company; on HackerOne it depends on the program's disclosure setting
-  ([HackerOne's disclosure guidelines](https://hackerone.com/guidelines)).
-
-### What happens to a report
-
-Someone on the program's side, or the platform's triage team, checks that the bug is real and can be reproduced. A
-valid report is triaged (accepted and passed on to be fixed). Others are closed: as a duplicate when the team already
-knew about the issue or someone reported it first, as informative when it's true but needs no action, and as not
-applicable when it can't be reproduced or shows no security impact
-([HackerOne's report states](https://docs.hackerone.com/en/articles/8475030-report-states)). So two skills matter as much as
-finding bugs: looking where others haven't, and writing a report that's quick to confirm.
-
-### How this section works
-
-The path below is the order I'm learning it in. It has four phases: the first two build the skills on practice labs,
-the third stays with one real program, and the fourth moves to programs that pay. Each phase ends with a gate, a result
-that has to be true before the next phase starts.
-
-Every step is written up once it's done, in enough detail to follow on your own at any time: why it comes at that
-point, every task in order, how it went, a short checklist to come back to, the disclosed reports worth reading, and the
-Roadmap topics and CWE pages behind it. Steps on real programs never name the program. A finding gets a page of
-its own only once the program has agreed to its disclosure.
