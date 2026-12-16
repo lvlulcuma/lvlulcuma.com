@@ -1,18 +1,22 @@
 ---
 // Bug bounty hub: /<lang>/bug-bounty/. One learner's way into bug bounty, written up as an ordered path that readers can
-// follow in the same order (src/lib/bug-bounty.ts):
-//   1. What bug bounty is: the text below the dashes in content/pages/bug-bounty/<lang>.md, kept high level.
-//   2. The path: its phases in order (content/bug-bounty/path.yml), each with its goal, its numbered steps and the gate
-//      that closes it. A published step links to its own page (content/bug-bounty/steps/<slug>/); a planned one shows its
-//      title, one line and the day it's due ("Coming soon" once that day has passed). Phases whose steps aren't planned
-//      yet say so.
+// follow in the same order (src/lib/bug-bounty.ts). Built to be read at a glance: little running text, each section
+// its own shape (CSS "Bug bounty hub" in global.css). All words are in content/pages/bug-bounty/<lang>.md.
+//   0. Start here: the first step (a link once it's written up), the latest one once there are more, and the four
+//      phases side by side, each with a square per step (filled once it's written up), linking to its place below.
+//   1. What bug bounty is (`basics:`): two kinds of program as cards, permission as a warning box, the six rules as
+//      numbered tiles, and what happens to a report as a short flow that ends in its four outcomes.
+//   2. The path: one line down the page through every step, phase by phase (content/bug-bounty/path.yml). Each phase is
+//      a framed panel with its weeks on a tab, its name and goal; then its numbered steps as squares on the line (filled
+//      once written up, glowing for the next one), and the gate that closes it as a diamond (filled once passed). A
+//      published step links to its own page (content/bug-bounty/steps/<slug>/); a planned one shows its title, one line
+//      and the day it's due ("Coming soon" once that day has passed). Phases whose steps aren't planned yet say so.
 //   3. Findings (content/bug-bounty/findings/<slug>/), newest first: real reports, published once the program agreed.
 //   4. The theory behind it: the learning path of the Roadmap job in `theory: job:`, level by level. Each topic links to
 //      its own page once it has one, so the hub fills up by itself as topics are written.
 //   5. The lab ideas whose `jobs:` include that job.
-//   6. The jobs in `jobs: list:`, each linked to its own learning path.
+//   6. The jobs in `jobs: list:`, as cards, each linked to its own learning path.
 // An empty list shows its `empty:` line, so the hub can go online before the first step is published.
-import { render } from "astro:content";
 import Base from "../../../layouts/Base.astro";
 import FindingRow from "../../../components/FindingRow.astro";
 import LabIdeaCard from "../../../components/LabIdeaCard.astro";
@@ -34,13 +38,23 @@ const d = page.data;
 const file = `content/pages/bug-bounty/${lang}.md`;
 const need = (v: any, what: string) => { if (v === undefined || v === null || v === "") throw new Error(`${file}: ${what} is missing.`); return v; };
 for (const k of ["title", "intro", "what"]) need(d[k], k);
+for (const k of ["here", "latest", "glance", "steps", "later"]) need(d.start?.[k], `start → ${k}`);
+const b = d.basics ?? {};
+need(b.intro, "basics → intro");
+if (!Array.isArray(b.kinds) || b.kinds.length !== 2 || b.kinds.some((k: any) => !k?.title || !k?.text)) throw new Error(`${file}: basics → kinds needs two entries, each with a title and a text.`);
+need(b.more, "basics → more");
+for (const k of ["label", "text", "safe"]) need(b.permission?.[k], `basics → permission → ${k}`);
+for (const k of ["heading", "intro"]) need(b.rules?.[k], `basics → rules → ${k}`);
+if (!Array.isArray(b.rules.items) || !b.rules.items.length) throw new Error(`${file}: basics → rules → items is missing.`);
+for (const k of ["heading", "send", "check", "accepted", "closed", "source", "lesson"]) need(b.report?.[k], `basics → report → ${k}`);
+if (!Array.isArray(b.report.outcomes) || b.report.outcomes.length < 2 || b.report.outcomes.some((o: any) => !o?.name || !o?.text)) throw new Error(`${file}: basics → report → outcomes needs the accepted outcome first, then the ways a report is closed, each with a name and a text.`);
 for (const s of ["path", "findings", "theory", "labs", "jobs"]) for (const k of ["heading", "intro"]) need(d[s]?.[k], `${s} → ${k}`);
 for (const s of ["findings", "labs"]) need(d[s].empty, `${s} → empty`);
 for (const k of ["count", "weeks", "gate", "passed", "coming", "soon", "published", "later"]) need(d.path[k], `path → ${k}`);
+for (const k of ["next", "todo", "done", "gate"]) need(d.path.legend?.[k], `path → legend → ${k}`);
 for (const k of ["job", "pages", "full"]) need(d.theory[k], `theory → ${k}`);
 for (const k of ["bbStepN", "bbPhaseN", "bbStepsKey", "bbGatesKey", "bbFindingsKey", "bbStart", "rssBugBounty"])
   if (!t[k]) throw new Error(`content/ui/${lang}.yml: ${k} is missing.`);
-const { Content } = await render(page.entry);
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 const other = (l: Lang) => (l !== lang ? HTML_LANG[l] : undefined);
 /** "10 Jan 2027" in the page's language. */
@@ -53,7 +67,12 @@ const steps = phases.flatMap((p) => p.steps);
 const published = await getSteps(lang);
 const gates = phases.filter((p) => p.passed).length;
 const now = today();
-const first = published.find((s) => s.n === 1);
+const first = steps.find((s) => s.n === 1)!;
+const latest = published.length > 1 ? published[published.length - 1] : undefined;
+// The next step: the first one on the path that isn't written up yet.
+const next = steps.find((s) => !s.page);
+const when = (s: (typeof steps)[number]) => (s.page ? fill(d.path.published, { date: day(s.page.date) }) : iso(s.due) < now ? d.path.soon : fill(d.path.coming, { date: day(s.due) }));
+const whenIso = (s: (typeof steps)[number]) => (s.page ? iso(s.page.date) : iso(s.due) < now ? undefined : iso(s.due));
 
 // Findings.
 const findings = await getFindings(lang);
@@ -95,90 +114,177 @@ const medium = (await getSettings()).medium;
       { slug: "jobs", text: d.jobs.heading },
     ],
     go: { items: [
-      ...(first ? [{ kicker: fill(t.bbStepN, { n: 1 }), text: first.entry.data.title, href: stepHref(first), lang: other(first.lang), hreflang: other(first.lang) }] : []),
+      ...(first.page ? [{ kicker: fill(t.bbStepN, { n: 1 }), text: first.page.entry.data.title, href: stepHref(first.page), lang: other(first.page.lang), hreflang: other(first.page.lang) }] : []),
       { text: t.rssBugBounty, href: feedHref(lang, "bug-bounty") },
       ...(medium ? [{ text: t.mediumFollow, href: medium }] : []),
     ], phone: false },
     rows: [[t.bbGatesKey, `${gates} ${t.of} ${phases.length}`], [t.bbFindingsKey, String(findings.length)], [t.updated, page.updated]],
     strip: [`${t.updated} ${page.updated}`],
   }}>
+  <div class="bb-hub">
   <h1>{d.title}</h1>
   <p class="lede">{d.intro}</p>
 
-  <section class="block" aria-labelledby="what">
-    <div class="block-head"><h2 id="what">{d.what}</h2></div>
-    <div class="prose"><Content /></div>
-  </section>
+  <div class="bb-start">
+    <div class="bb-first">
+      <p class="bb-first-k">{d.start.here}</p>
+      <p class="bb-first-n mono">{fill(t.bbStepN, { n: 1 })} · {t.bbTypes[first.type]}</p>
+      <p class="bb-first-t" lang={other(first.lang)}>{first.page ? <a href={stepHref(first.page)} hreflang={other(first.page.lang)}>{first.page.entry.data.title}&nbsp;<span class="arr" aria-hidden="true"></span></a> : first.title}</p>
+      <p class="bb-first-l" lang={other(first.lang)}>{first.page ? first.page.entry.data.dek : first.line}</p>
+      <p class="bb-first-m mono">{whenIso(first) ? <time datetime={whenIso(first)}>{when(first)}</time> : when(first)}</p>
+      {latest && (
+        <p class="bb-first-latest"><span class="mono">{d.start.latest}</span> <a href={stepHref(latest)} hreflang={other(latest.lang)} lang={other(latest.lang)}>{fill(t.bbStepN, { n: latest.n })} · {latest.entry.data.title}&nbsp;<span class="arr" aria-hidden="true"></span></a></p>
+      )}
+    </div>
+    <p class="bb-glance-h mono" id="glance">{d.start.glance}</p>
+    <ol class="bb-glance" aria-labelledby="glance">
+      {phases.map((p) => (
+        <li class={p.passed ? "passed" : undefined}>
+          <a href={`#phase-${p.n}`}>
+            <span class="bb-g-n mono"><span>{fill(t.bbPhaseN, { n: p.n })}</span><span>{fill(d.path.weeks, { a: p.weeks[0], b: p.weeks[1] })}</span></span>
+            <span class="bb-g-t">{p.name}</span>
+            {p.steps.length > 0 ? (
+              <span class="bb-g-sq" aria-hidden="true">{p.steps.map((s) => <i class={s.page ? "on" : s === next ? "nx" : undefined}></i>)}</span>
+            ) : <span class="bb-g-sq bb-g-later" aria-hidden="true"><i></i><i></i><i></i></span>}
+            <span class="bb-g-c mono">{p.steps.length > 0 ? fill(d.start.steps, { n: p.steps.filter((s) => s.page).length, total: p.steps.length }) : d.start.later}</span>
+            <span class="bb-g-gate mono">{fill(d.path.gate, { n: p.n })}{p.passed && <> · <time datetime={iso(p.passed)}>{fill(d.path.passed, { date: day(p.passed) })}</time></>}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
 
-  <section class="gsec" aria-labelledby="path">
+  <section class="gsec bb-sec" aria-labelledby="what">
     <div class="block-head num">
       <span class="sec-n" aria-hidden="true">01</span>
+      <h2 id="what">{d.what}</h2>
+      <p class="bh-desc">{b.intro}</p>
+    </div>
+    <ul class="bb-kinds">
+      {b.kinds.map((k: any, i: number) => (
+        <li class={i === 0 ? "bb-pay" : undefined}><p class="bb-k-t">{k.title}</p><p set:html={k.text} /></li>
+      ))}
+    </ul>
+    <p class="bb-more" set:html={b.more} />
+    <div class="callout callout-warning bb-perm">
+      <p class="callout-label">{b.permission.label}</p>
+      <p set:html={b.permission.text} />
+      <p set:html={b.permission.safe} />
+    </div>
+    <h3 class="bb-sub">{b.rules.heading}</h3>
+    <p class="bb-sub-i">{b.rules.intro}</p>
+    <ol class="bb-rules">
+      {b.rules.items.map((r: string, i: number) => <li><span class="bb-r-n mono" aria-hidden="true">{two(i + 1)}</span><p set:html={r} /></li>)}
+    </ol>
+    <h3 class="bb-sub">{b.report.heading}</h3>
+    <div class="bb-report">
+      <ol class="bb-flow">
+        <li><span class="bb-sq mono" aria-hidden="true">1</span><p><b>{b.report.send}</b></p></li>
+        <li><span class="bb-sq mono" aria-hidden="true">2</span><p set:html={b.report.check} /></li>
+      </ol>
+      <div class="bb-outcomes">
+        <div class="bb-o-yes">
+          <p class="bb-o-h mono">{b.report.accepted}</p>
+          <p class="bb-o-t">{b.report.outcomes[0].name}</p>
+          <p set:html={b.report.outcomes[0].text} />
+        </div>
+        <div class="bb-o-no">
+          <p class="bb-o-h mono">{b.report.closed}</p>
+          <dl>
+            {b.report.outcomes.slice(1).map((o: any) => <><dt>{o.name}</dt><dd set:html={o.text} /></>)}
+          </dl>
+        </div>
+      </div>
+      <p class="bb-src" set:html={b.report.source} />
+    </div>
+    <p class="bb-lesson">{b.report.lesson}</p>
+  </section>
+
+  <section class="gsec bb-sec" aria-labelledby="path">
+    <div class="block-head num">
+      <span class="sec-n" aria-hidden="true">02</span>
       <h2 id="path">{d.path.heading}</h2>
       <span class="bh-count">{fill(d.path.count, { n: published.length, total: steps.length })}</span>
       <p class="bh-desc">{d.path.intro}</p>
     </div>
-    {phases.map((p) => (
-      <div class="bb-phase" id={`phase-${p.n}`}>
-        <h3><span class="bb-pn">{fill(t.bbPhaseN, { n: p.n })}</span> {p.name}<span class="n">{fill(d.path.weeks, { a: p.weeks[0], b: p.weeks[1] })}</span></h3>
-        <p class="bb-goal">{p.goal}</p>
-        {p.steps.length > 0 ? (
-          <ol class="topics bb-steps">
-            {p.steps.map((s) => (
-              <li id={`step-${s.n}`} data-n={two(s.n)} class={s.page ? undefined : "bb-todo"} lang={other(s.lang)}>
-                <h4>{s.page ? <a href={stepHref(s.page)} hreflang={other(s.page.lang)}>{s.title}&nbsp;<span class="arr" aria-hidden="true"></span></a> : s.title}</h4>
-                <p>{s.line}</p>
-                <p class="bb-meta" lang={s.lang !== lang ? HTML_LANG[lang] : undefined}>
-                  <span>{t.bbTypes[s.type]}</span>
-                  {s.page
-                    ? <span><time datetime={iso(s.page.date)}>{fill(d.path.published, { date: day(s.page.date) })}</time></span>
-                    : <span class="bb-when">{iso(s.due) < now ? d.path.soon : <time datetime={iso(s.due)}>{fill(d.path.coming, { date: day(s.due) })}</time>}</span>}
-                </p>
+    <ul class="bb-legend mono">
+      <li class="bb-l-done">{d.path.legend.done}</li>
+      <li class="bb-l-next">{d.path.legend.next}</li>
+      <li class="bb-l-todo">{d.path.legend.todo}</li>
+      <li class="bb-l-gate">{d.path.legend.gate}</li>
+    </ul>
+    <div class="bb-path">
+      {phases.map((p) => (
+        <div class={p.passed ? "bb-phase passed" : "bb-phase"} id={`phase-${p.n}`}>
+          <p class="bb-ph-tab mono">{fill(t.bbPhaseN, { n: p.n })} · {fill(d.path.weeks, { a: p.weeks[0], b: p.weeks[1] })}</p>
+          <h3>{p.name}</h3>
+          <p class="bb-goal">{p.goal}</p>
+          <ol class="bb-line">
+            {p.steps.length > 0 ? p.steps.map((s) => (
+              <li id={`step-${s.n}`} class={s.page ? "bb-s done" : s === next ? "bb-s next" : "bb-s"} lang={other(s.lang)}>
+                <span class="bb-sq mono" aria-hidden="true">{two(s.n)}</span>
+                <div>
+                  <h4>{s.page ? <a href={stepHref(s.page)} hreflang={other(s.page.lang)}>{s.page.entry.data.title}&nbsp;<span class="arr" aria-hidden="true"></span></a> : s.title}</h4>
+                  <p>{s.page ? s.page.entry.data.dek : s.line}</p>
+                  <p class="bb-meta mono" lang={s.lang !== lang ? HTML_LANG[lang] : undefined}>
+                    <span class="vh">{fill(t.bbStepN, { n: s.n })}</span>
+                    <span class={`bb-type ${s.type}`}>{t.bbTypes[s.type]}</span>
+                    {s === next && <span class="bb-is-next">{d.path.legend.next}</span>}
+                    <span class="bb-when">{whenIso(s) ? <time datetime={whenIso(s)}>{when(s)}</time> : when(s)}</span>
+                  </p>
+                </div>
               </li>
-            ))}
+            )) : (
+              <li class="bb-s later"><span class="bb-sq mono" aria-hidden="true">…</span><div><p>{d.path.later}</p></div></li>
+            )}
+            <li class="bb-s gate">
+              <span class="bb-sq" aria-hidden="true"></span>
+              <div>
+                <p class="bb-gate-t mono">{fill(d.path.gate, { n: p.n })}{p.passed && <> · <time datetime={iso(p.passed)}>{fill(d.path.passed, { date: day(p.passed) })}</time></>}</p>
+                <p>{p.gate}</p>
+              </div>
+            </li>
           </ol>
-        ) : <p class="bb-later">{d.path.later}</p>}
-        <div class={p.passed ? "hire bb-gate passed" : "hire bb-gate"}>
-          <p class="hire-t">{fill(d.path.gate, { n: p.n })}</p>
-          <p>{p.gate}</p>
-          {p.passed && <p class="bb-passed"><time datetime={iso(p.passed)}>{fill(d.path.passed, { date: day(p.passed) })}</time></p>}
         </div>
-      </div>
-    ))}
+      ))}
+    </div>
   </section>
 
-  <section class="gsec" aria-labelledby="findings">
+  <section class="gsec bb-sec" aria-labelledby="findings">
     <div class="block-head num">
-      <span class="sec-n" aria-hidden="true">02</span>
+      <span class="sec-n" aria-hidden="true">03</span>
       <h2 id="findings">{d.findings.heading}</h2>
       {findings.length > 0 && <span class="bh-count">{countWord(findings.length, lang, t, "finding")}</span>}
       <p class="bh-desc">{d.findings.intro}</p>
     </div>
-    {findings.length ? <ul class="list">{findings.map((f) => <FindingRow finding={f} lang={lang} />)}</ul> : <p class="empty">{d.findings.empty}</p>}
+    {findings.length ? <ul class="list">{findings.map((f) => <FindingRow finding={f} lang={lang} />)}</ul> : <p class="bb-empty"><span class="mono" aria-hidden="true">[ ]</span> {d.findings.empty}</p>}
   </section>
 
-  <section class="gsec tp-need" aria-labelledby="theory">
+  <section class="gsec bb-sec tp-need" aria-labelledby="theory">
     <div class="block-head num">
-      <span class="sec-n" aria-hidden="true">03</span>
+      <span class="sec-n" aria-hidden="true">04</span>
       <h2 id="theory">{d.theory.heading}</h2>
       <span class="bh-count">{fill(d.theory.pages, { n: written, total: allTopics.length })}</span>
       <p class="bh-desc">{d.theory.intro}</p>
     </div>
-    {levels.map((l) => (
-      <div class="tp-lvl">
-        <h3>{l.title}<span class="n">{countWord(l.items.length, lang, t, "topic")}</span></h3>
-        <ul class="tp-jobs">
-          {l.items.map((x) => (
-            <li lang={other(x.lang)}>{x.hasPage ? <a href={`/${lang}/roadmap/topics/${x.slug}/`}>{x.entry.data.title}</a> : <span class="todo">{x.entry.data.title}</span>}</li>
-          ))}
-        </ul>
-      </div>
-    ))}
+    <div class="bb-levels">
+      {levels.map((l) => (
+        <div class="tp-lvl">
+          <h3>{l.title}<span class="n">{fill(d.theory.pages, { n: l.items.filter((x) => x.hasPage).length, total: l.items.length })}</span></h3>
+          <ul class="tp-jobs">
+            {l.items.map((x) => (
+              <li lang={other(x.lang)}>{x.hasPage ? <a href={`/${lang}/roadmap/topics/${x.slug}/`}>{x.entry.data.title}</a> : <span class="todo">{x.entry.data.title}</span>}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
     <p><a class="go" href={theoryHref}>{d.theory.full}&nbsp;<span class="arr" aria-hidden="true"></span></a></p>
   </section>
 
-  <section class="gsec" aria-labelledby="labs">
+  <section class="gsec bb-sec" aria-labelledby="labs">
     <div class="block-head num">
-      <span class="sec-n" aria-hidden="true">04</span>
+      <span class="sec-n" aria-hidden="true">05</span>
       <h2 id="labs">{d.labs.heading}</h2>
       {ideas.length > 0 && <span class="bh-count">{countWord(ideas.length, lang, t, "idea")}</span>}
       <p class="bh-desc">{d.labs.intro}</p>
@@ -186,16 +292,17 @@ const medium = (await getSettings()).medium;
     {ideas.length ? <ul class="gcards">{ideas.map((x) => <LabIdeaCard idea={x} lang={lang} />)}</ul> : <p class="empty">{d.labs.empty}</p>}
   </section>
 
-  <section class="gsec" aria-labelledby="jobs">
+  <section class="gsec bb-sec" aria-labelledby="jobs">
     <div class="block-head num">
-      <span class="sec-n" aria-hidden="true">05</span>
+      <span class="sec-n" aria-hidden="true">06</span>
       <h2 id="jobs">{d.jobs.heading}</h2>
       <p class="bh-desc">{d.jobs.intro}</p>
     </div>
-    <ul class="index">
+    <ul class="gcards bb-jobs">
       {listed.map(({ j, href }) => (
-        <li><a href={href}><span class="name" lang={other(j.lang)}>{j.entry.data.title}</span><span class="arrow arr" aria-hidden="true"></span><span class="desc" lang={other(j.lang)}>{j.entry.data.summary}</span></a></li>
+        <li><a href={href}><span class="t" lang={other(j.lang)}>{j.entry.data.title}</span><span class="d" lang={other(j.lang)}>{j.entry.data.summary}</span><span class="arr" aria-hidden="true"></span></a></li>
       ))}
     </ul>
   </section>
+  </div>
 </Base>
