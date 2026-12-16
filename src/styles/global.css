@@ -583,8 +583,10 @@ a.ws-step:hover, a.ws-step:focus-visible { border-color: var(--accent); backgrou
 figure.lsmenu { margin: 0; }
 .ls-body { padding: 14px 18px 15px; font-family: var(--mono); font-size: 14px; line-height: 1.7; color: var(--term-ink); }
 .ls-body .ln { margin: 0; }
-.ls { list-style: none; margin: 4px 0; padding: 0; }
-.ls li { display: grid; grid-template-columns: 12ch minmax(0, 1fr); column-gap: 16px; }
+/* The names share one column, as wide as the longest (at least 12 characters): Ukrainian and Polish use the menu's
+   words, which run longer than the English addresses. Each row is a subgrid of the list, so the lines stay in step. */
+.ls { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: minmax(12ch, max-content) minmax(0, 1fr); column-gap: 16px; }
+.ls li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
 .ls a { justify-self: start; font-weight: 500; text-decoration: none; }
 .ls a.dir { color: var(--term-accent); }
 .ls a.file { color: var(--term-ink); }
@@ -753,8 +755,8 @@ figure.lsmenu { margin: 0; }
   .cmd-narrow { display: inline; }
   .tree-root, .tree-sum { display: block; margin: 0; }
   .tree-sum { margin-top: 2px; color: var(--term-muted); }
-  .ls { margin: 0; }
-  .ls li { position: relative; grid-template-columns: 10ch minmax(0, 1fr); column-gap: 1.5ch; padding: 0 0 4px 4ch; }
+  .ls { margin: 0; grid-template-columns: minmax(10ch, max-content) minmax(0, 1fr); column-gap: 1.5ch; }
+  .ls li { position: relative; padding: 0 0 4px 4ch; }
   .ls li::before { content: ""; position: absolute; left: .5ch; top: 0; bottom: 0; border-left: 1px solid var(--term-muted); }
   .ls li:last-child::before { bottom: auto; height: calc(1.7em / 2); }
   .ls li::after { content: ""; position: absolute; left: .5ch; top: calc(1.7em / 2); width: 2.6ch; border-top: 1px solid var(--term-muted); }

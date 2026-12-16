@@ -51,9 +51,12 @@ const counts: Record<string, string> = {
   "bug-bounty": bbSteps.length ? countWord(bbSteps.length, lang, t, "step") : "",
 };
 // Same order as the header menu (NAV in src/i18n/ui.ts), so the two always match.
-// Sections are folders (blue, like `ls` colours directories); single pages are files.
+// Sections are folders (blue, like `ls` colours directories); single pages are files. In English they're named like the
+// site's addresses (news/, about.md); in Ukrainian and Polish with the header menu's own words (Новини/, Про сайт.md),
+// so the two menus read the same.
 const PAGES: readonly string[] = ["about", "contact"];
-const LS = NAV.map((key) => (PAGES.includes(key) ? { key, name: `${key}.md`, dir: false } : { key, name: `${key}/`, dir: true }));
+const lsName = (key: (typeof NAV)[number]) => (lang === "en" ? key : t.nav[key]);
+const LS = NAV.map((key) => (PAGES.includes(key) ? { key, name: `${lsName(key)}.md`, dir: false } : { key, name: `${lsName(key)}/`, dir: true }));
 const ls = home.ls ?? {};
 // On phones the menu turns into `tree` output, which ends with a count like "5 directories, 2 files".
 const dirs = LS.filter((r) => r.dir).length, filesN = LS.length - dirs;
