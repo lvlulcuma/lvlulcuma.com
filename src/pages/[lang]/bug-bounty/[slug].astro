@@ -117,7 +117,7 @@ const near = [
   <h1>{d.title}</h1>
   <p class="dek">{d.dek}</p>
 
-  <div class="prose guide">
+  <div class="prose guide bbstep">
     {parts.map((p, i) => (i % 2 ? <GuideVisual name={p} d={vis[p]} file={file} /> : <Fragment set:html={p} />))}
   </div>
 
