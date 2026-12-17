@@ -40,17 +40,12 @@ const file = `content/bug-bounty/steps/${step.slug}/${step.lang}.md`;
 // picture line needs its words under `visuals:`, and every picture there needs its line.
 const ALL: Platform[] = ["windows", "macos", "linux"];
 const html = fillLanes(await fillGuideRefs(step.entry.rendered?.html ?? "", lang, file), lang, ALL, file);
-const parts = html.split(/<!--\s*pic:\s*([a-z0-9-]+)\s*-->/);
-const vis = d.visuals ?? {};
-const placed = parts.filter((_, i) => i % 2);
-for (const p of placed) if (!vis[p]) throw new Error(`${file}: <!-- pic: ${p} --> has no words under visuals: ${p}:`);
-for (const k of Object.keys(vis)) if (!placed.includes(k)) throw new Error(`${file}: the picture "${k}" under visuals: isn't placed anywhere. Add a line <!-- pic: ${k} --> where it goes.`);
 const mins = readingMinutes(step.entry.body ?? "");
 const words = (await getPage("bug-bounty", lang)).data;
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 const day = (x: Date) => `${dayMonth(x, lang)} ${x.getUTCFullYear()}`;
 const other = (l: Lang) => (l !== lang ? HTML_LANG[l] : undefined);
-for (const k of ["bbStepN", "bbPhaseN", "bbWorked", "bbWeek", "bbTime", "bbTheory", "bbTopics", "bbCwes", "bbPrev", "bbNext", "bbPath", "bbPathCount", "bbLab"])
+for (const k of ["bbStepN", "bbPhaseN", "bbWorked", "bbWeek", "bbTime", "bbTheory", "bbTopics", "bbCwes", "bbPrev", "bbNext", "bbPath", "bbPathCount", "bbLab", "bbPartN", "bbParts", "bbDoneWhen", "bbHoursBy", "bbSnag", "bbFix", "bbFinish"])
   if (!t[k]) throw new Error(`content/ui/${lang}.yml: ${k} is missing.`);
 
 // The language switch sends languages this step isn't written in yet to the hub instead.
@@ -65,6 +60,54 @@ const prev = all.find((s) => s.n === step.n - 1);
 const next = all.find((s) => s.n === step.n + 1);
 const now = today();
 const when = (s: PathStep) => (s.page ? fill(words.path.published, { date: day(s.page.date) }) : iso(s.due) < now ? words.path.soon : fill(words.path.coming, { date: day(s.due) }));
+
+// The text, drawn so a step is easy to follow rather than a wall of text (the owner's ask, 17 Dec 2026): each ##
+// section in its own block (the six of docs/claude/bug-bounty-step.md, section 4, always in that order); the parts of
+// "What to do" (its ### headings) as framed panels, with tiles above them that link to each; every "Done when:" line as
+// a green box; "How it went" with its numbers drawn from `went:`; the reports as cards from `reports:`; the last
+// section as the finish line, with the next step.
+const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const doneRe = new RegExp(`<p><strong>${esc(t.bbDoneWhen)}</strong>\\s*([\\s\\S]*?)</p>`, "g");
+const doneKey = t.bbDoneWhen.replace(/:\s*$/, "");
+const secs = html.replace(doneRe, (_, x) => `<div class="bbs-done"><p class="bbs-done-k">${doneKey}</p><p>${x}</p></div>`).trim().split(/(?=<h2[\s>])/);
+if (!secs[0].startsWith("<h2") || secs.length !== 6)
+  throw new Error(`${file}: a step is six ## sections in the playbook's order, with no text before the first (docs/claude/bug-bounty-step.md, section 4); found ${secs.length}.`);
+const headEnd = (x: string) => x.indexOf("</h2>") + 5;
+// What to do: its intro, then the tiles, then one panel per part.
+const [intro, ...pts] = secs[1].split(/(?=<h3[\s>])/);
+const partOf = pts.map((p) => {
+  const m = p.match(/^<h3 id="([^"]+)">([\s\S]*?)<\/h3>/);
+  if (!m) throw new Error(`${file}: a part of "What to do" must start with its ### heading.`);
+  return { id: m[1], title: m[2] };
+});
+secs[1] = intro + (pts.length ? `<div class="bbs-map-w"><p class="bbs-map-h">${fill(t.bbParts, { n: pts.length })}</p><ol class="bbs-map">${
+  partOf.map((p, i) => `<li><a href="#${p.id}"><span class="bbs-m-n">${i + 1}</span><span class="bbs-m-t">${p.title}</span></a></li>`).join("")
+}</ol></div>` : "") + pts.map((p, i) => `<section class="bbs-part"><p class="bbs-tab">${fill(t.bbPartN, { n: i + 1, total: pts.length })}</p>${p}</section>`).join("");
+// How it went: big numbers, the hours as rows of quarter-hour squares, what broke and its fix, then the text.
+const w = d.went;
+if (w) {
+  const num = (h: number) => h.toLocaleString(HTML_LANG[lang]);
+  const box = (w.stats.length ? `<ul class="bbs-stats">${w.stats.map((x) => `<li><b>${x.n}</b><span>${x.label}</span></li>`).join("")}</ul>` : "")
+    + (w.hours.length ? `<div class="bbs-hours"><p class="bbs-sub-h">${t.bbHoursBy}</p><ul>${
+      w.hours.map((x) => `<li><span class="bbs-h-p">${x.part}</span><span class="bbs-h-sq" aria-hidden="true">${"<i></i>".repeat(Math.round(x.h * 4))}</span><span class="bbs-h-n">${num(x.h)} ${t.hoursShort}</span></li>`).join("")
+    }</ul></div>` : "")
+    + (w.snags.length ? `<ul class="bbs-snags">${w.snags.map((x) => `<li><div><p class="bbs-sn-k">${t.bbSnag}</p><p>${x.problem}</p></div><div><p class="bbs-sn-k">${t.bbFix}</p><p>${x.fix}</p></div></li>`).join("")}</ul>` : "");
+  secs[2] = secs[2].slice(0, headEnd(secs[2])) + `<div class="bbs-went">${box}</div>` + secs[2].slice(headEnd(secs[2]));
+}
+// Reports worth reading: the section's text, then a card per report.
+if (d.reports.length) secs[4] += `<ul class="bbs-reports">${d.reports.map((r) => `<li><p class="bbs-r-m"><span>${r.where}</span><span>${r.year}</span></p><p class="bbs-r-t"><a href="${r.url}">${r.title}</a></p><p class="bbs-r-l">${r.line}</p><p class="bbs-r-paid">${r.paid}</p></li>`).join("")}</ul>`;
+// Done when: the finish line, with the next step under it.
+const nextLine = next ? `<p class="bbs-next"><span class="bbs-next-k">${t.bbNext} · ${fill(t.bbStepN, { n: next.n })}</span>${next.page ? `<a href="${stepHref(next.page)}">${next.title}</a>` : `<span class="bbs-next-t">${next.title}</span>`}<span class="bbs-next-d">${when(next)}</span></p>` : "";
+secs[5] = secs[5].slice(0, headEnd(secs[5])) + `<div class="bbs-finish"><p class="bbs-finish-k">${t.bbFinish}</p>${secs[5].slice(headEnd(secs[5]))}${nextLine}</div>`;
+const body = secs.map((x, i) => `<section class="bbs-sec bbs-s${i + 1}">${x}</section>`).join("");
+
+// The text split at its picture lines: [text, name, text, name, text, …], checked as in guides and topic pages: every
+// picture line needs its words under `visuals:`, and every picture there needs its line.
+const parts = body.split(/<!--\s*pic:\s*([a-z0-9-]+)\s*-->/);
+const vis = d.visuals ?? {};
+const placed = parts.filter((_, i) => i % 2);
+for (const p of placed) if (!vis[p]) throw new Error(`${file}: <!-- pic: ${p} --> has no words under visuals: ${p}:`);
+for (const k of Object.keys(vis)) if (!placed.includes(k)) throw new Error(`${file}: the picture "${k}" under visuals: isn't placed anywhere. Add a line <!-- pic: ${k} --> where it goes.`);
 
 // The theory behind it.
 const topicMap = await getTopics(lang);

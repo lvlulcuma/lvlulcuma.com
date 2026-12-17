@@ -103,9 +103,49 @@ where to look on every step (the owner's layout, decided 12 Dec 2026):
 4. **Your checklist.** For a bug class, five things to look for in an app once this step is done. For a method step,
    the short version of "What to do": five lines to run through whenever the reader does it again.
 5. **Reports worth reading.** The three publicly disclosed reports he read that week, one line each in his words, with
-   links. Only reports their programs made public.
+   links, under `reports:` (section 4a). Only reports their programs made public.
 6. **Done when.** The milestone that closes the step. On a phase's last step, also the gate and the day it was passed
    (and `passed:` on that phase in `path.yml`).
+
+### 4a. How the page draws it
+
+A step must be easy and entertaining to follow, not a wall of text (the owner's ask, 17 Dec 2026). The page
+(`src/pages/[lang]/bug-bounty/[slug].astro`, CSS "Bug bounty steps") draws most of it from the text and front matter;
+the build stops on a step without exactly the six `##` sections above, in that order.
+
+- **What to do:** its `###` parts become framed panels with "Part n of N" on a tab, and tiles above them link to each.
+  Every line that starts with **Done when:** (`**Готово, коли:**`, `**Gotowe, gdy:**`) becomes a green box with a
+  ticked square, so keep those exact words at the start.
+- **Pictures in every part** where something can be shown rather than told (`visuals:`, as in guides): cards for a set
+  of things (the four moves, the journal's folders, the weekly blocks), a window for a form or a setting (FoxyProxy's
+  form), a window with `states` for before and after (a setting switched, a header swapped), a route for a flow. Step 1
+  has seven. Don't also write out in the text what a picture shows: point to it ("fill in the form:").
+- **How it went:** `went:` draws the numbers above the text: up to four `stats` (a big number and a short label), the
+  `hours` per part (in quarter hours, drawn as squares) and `snags` (what broke beside its fix). Real numbers from his
+  notes only. The text under it then says only what the numbers can't: why something took long, what to watch for.
+- **Your checklist:** the numbered list is drawn as squares to tick.
+- **Reports worth reading:** one or two sentences in the text on why these three, then `reports:` draws a card per
+  report: `title` (in the page's language), `url`, `where` (program · platform), `year`, `paid` (as the program paid
+  it: "$2,500", "No bounty (a VDP)", with the severity if the platform shows one) and `line` (his words).
+- **Done when:** drawn as the finish line, with the next step under it. Don't name the next step in the text.
+
+```yaml
+went:
+  stats:
+    - { n: "4 h", label: "spent, of the 6¾ planned" }
+  hours:
+    - { part: "Burp and its tutorials", h: 2 }
+  snags:
+    - problem: "Juice Shop's traffic from the Firefox testing profile didn't show up in Burp."
+      fix: "<code>network.<wbr>proxy.<wbr>allow_hijacking_localhost</code> was still <code>false</code>. …"
+reports:
+  - title: "A team member with the Program permission could make themselves Admin"
+    url: "https://hackerone.com/reports/605720"
+    where: "HackerOne's own program"
+    year: 2019
+    paid: "$2,500"
+    line: "Admin permissions left unguarded get used."
+```
 
 The page adds the rest by itself: the place on the path, dates and hours in the box, the Roadmap topics, CWE pages and
 lab idea from the front matter, the Medium story once `medium:` is set, the sources, and the next and previous steps.

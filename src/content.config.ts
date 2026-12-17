@@ -442,6 +442,20 @@ const bbSteps = defineCollection({
     lab: z.string().optional(),                          // a lab idea folder in content/lab/ it uses
     medium: z.string().url().optional(),                 // the Medium story that tells this step, once it's out
     visuals: z.record(z.string().regex(/^[a-z0-9-]+$/), guideVisual).optional(), // pictures, as in guides (guideVisual above)
+    // "How it went" at a glance, drawn above that section's text (docs/claude/bug-bounty-step.md, section 4): big
+    // numbers (`stats`), the hours per part as rows of quarter-hour squares (`hours`), and what broke with its fix
+    // (`snags`). Real numbers from the owner's notes only. <code>, <strong> and <a> are kept.
+    went: z.object({
+      stats: z.array(z.object({ n: z.string().min(1), label: z.string().min(1) })).max(4).default([]),
+      hours: z.array(z.object({ part: z.string().min(1), h: z.number().positive().multipleOf(0.25) })).default([]),
+      snags: z.array(z.object({ problem: z.string().min(1), fix: z.string().min(1) })).default([]),
+    }).optional(),
+    // "Reports worth reading" as cards, drawn after that section's text: the report's title and link, where it was
+    // disclosed, the year, what it paid, and one line in the owner's words on what it shows.
+    reports: z.array(z.object({
+      title: z.string().min(1), url: z.string().url(), where: z.string().min(1), year: z.number().int(),
+      paid: z.string().min(1), line: z.string().min(1),
+    })).default([]),
     sources: z.array(source).default([]),
     draft: z.boolean().default(false),
     revisions,
