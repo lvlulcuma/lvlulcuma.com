@@ -1281,6 +1281,9 @@ a.related:focus-visible { outline-offset: 3px; }
 .index .desc { grid-column: 1; color: var(--muted); font-size: 15px; }
 @media (prefers-reduced-motion: reduce) {
   .arr, .arr::before, .arr::after, .gcards a, .fcards li.linked, a.feature, .week-card, .stories > li.bd, .stories > li.bd h3 a, a.related, a.related .t, a.related .arr, .plain li a, .list a, .prereq a, .prereq a .t, .week-heads a, .index a, .rows li.linked, .chips a, .road-topics a, .kicker a.tag, .ws-step { transition: none; }
+  /* The tiles and cards on Bug bounty steps light up at once and don't rise. */
+  .bbs-map a, .bbs-reports a, .bbs-r-t { transition: none; }
+  .bbs-map a:is(:hover, :focus-visible), .bbs-reports a:is(:hover, :focus-visible) { transform: none; }
   /* The boxes with links still light up, but at once; the Related box doesn't rise and the bar doesn't grow. */
   .prereq, .prereq .prereq-h, .prereq a::before, .prereq a::after, a.related::before, a.related small { transition: none; }
   /* Side box rows light up at once; the bar is there without growing. */
@@ -2284,14 +2287,14 @@ footer.site .wrap { display: grid; grid-template-columns: auto 1fr auto; align-i
 
 /* Reports worth reading: cards */
 .bbstep .bbs-reports { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0 0; padding: 0; }
-.bbstep .bbs-reports li { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 14px 16px 15px; border: 1px solid var(--line); background: var(--panel); }
-.bbstep .bbs-reports p { margin: 0; }
+.bbstep .bbs-reports li { margin: 0; padding: 0; }
+.bbs-reports a { display: flex; flex-direction: column; gap: 8px; height: 100%; box-sizing: border-box; padding: 14px 16px 15px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-decoration: none; transition: border-color .2s var(--ease-soft), box-shadow .2s var(--ease-soft), transform .2s var(--ease-soft); }
+.bbs-reports a:is(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--glow-b) 60%, var(--line)); box-shadow: 0 14px 32px -16px color-mix(in srgb, var(--glow-b) 55%, transparent); transform: translateY(-2px); }
 .bbs-r-m { display: flex; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
-.bbs-r-t { font-size: 15.5px; font-weight: 600; line-height: 1.4; text-wrap: balance; }
-.bbs-r-t a { color: var(--ink); text-decoration: none; }
-.bbs-r-t a::after { content: "\00a0(->"; content: "\00a0(->" / ""; font-family: var(--mono); font-size: 12.5px; font-weight: 400; color: var(--accent); }
-.bbs-r-t a:hover { color: var(--accent); }
-.bbstep .bbs-r-l { flex: 1; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+.bbs-r-t { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.4; text-wrap: balance; transition: color .2s var(--ease-soft); }
+.bbs-r-t .arr { color: var(--accent); }
+.bbs-reports a:is(:hover, :focus-visible) .bbs-r-t { color: var(--accent); }
+.bbs-r-l { display: block; flex: 1; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
 .bbs-r-paid { align-self: flex-start; padding: 1px 8px 2px; border: 1px solid color-mix(in srgb, var(--tip) 55%, var(--line)); font-family: var(--mono); font-size: 12px; color: var(--tip); }
 
 /* Done when: the finish line */

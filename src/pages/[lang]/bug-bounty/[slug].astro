@@ -95,7 +95,8 @@ if (w) {
   secs[2] = secs[2].slice(0, headEnd(secs[2])) + `<div class="bbs-went">${box}</div>` + secs[2].slice(headEnd(secs[2]));
 }
 // Reports worth reading: the section's text, then a card per report.
-if (d.reports.length) secs[4] += `<ul class="bbs-reports">${d.reports.map((r) => `<li><p class="bbs-r-m"><span>${r.where}</span><span>${r.year}</span></p><p class="bbs-r-t"><a href="${r.url}">${r.title}</a></p><p class="bbs-r-l">${r.line}</p><p class="bbs-r-paid">${r.paid}</p></li>`).join("")}</ul>`;
+// The whole card is the link, so it lights up and its arrow moves like the site's other boxes with links.
+if (d.reports.length) secs[4] += `<ul class="bbs-reports">${d.reports.map((r) => `<li><a href="${r.url}"><span class="bbs-r-m"><span>${r.where}</span><span>${r.year}</span></span><span class="bbs-r-t">${r.title}&nbsp;<span class="arr" aria-hidden="true"></span></span><span class="bbs-r-l">${r.line}</span><span class="bbs-r-paid">${r.paid}</span></a></li>`).join("")}</ul>`;
 // Done when: the finish line, with the next step under it.
 const nextLine = next ? `<p class="bbs-next"><span class="bbs-next-k">${t.bbNext} · ${fill(t.bbStepN, { n: next.n })}</span>${next.page ? `<a href="${stepHref(next.page)}">${next.title}</a>` : `<span class="bbs-next-t">${next.title}</span>`}<span class="bbs-next-d">${when(next)}</span></p>` : "";
 secs[5] = secs[5].slice(0, headEnd(secs[5])) + `<div class="bbs-finish"><p class="bbs-finish-k">${t.bbFinish}</p>${secs[5].slice(headEnd(secs[5]))}${nextLine}</div>`;
