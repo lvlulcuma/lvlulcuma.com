@@ -10,7 +10,9 @@
 //   finder   a fold per maker or system: the key to press, where to go, a note and a link to their own instructions
 //   screen   a text-mode screen (firmware setup, an installer): tabs, rows with one marked, the keys at the bottom
 //   questions  questions to check yourself, each a fold with its answer inside (several can be open at once)
+//   drawing  a drawing by the author (an Excalidraw canvas as a WebP file in public/), with its alt text
 // Roadmap topic pages use the same pictures (src/pages/[lang]/roadmap/topics/[topic].astro).
+import { existsSync } from "node:fs";
 import type { GuideVisualData } from "../content.config";
 
 interface Props { name: string; d: GuideVisualData; file: string }
@@ -19,6 +21,7 @@ const bad = (msg: string) => { throw new Error(`${file}: picture "${name}" ${msg
 if ((d.kind === "window" || d.kind === "screen") && d.mark && d.mark > d.rows.length) bad(`marks row ${d.mark}, but it has ${d.rows.length} rows.`);
 if (d.kind === "window" && d.states && !d.mark) bad("has `states` but no `mark`: the states change the marked row.");
 if (d.kind === "screen" && d.tab && d.tab > d.tabs.length) bad(`opens tab ${d.tab}, but it has ${d.tabs.length} tabs.`);
+if (d.kind === "drawing" && !existsSync(`public${d.src}`)) bad(`shows ${d.src}, but there's no file public${d.src}.`);
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 // A window without states is drawn once, as written.
 const panes = d.kind === "window" ? (d.states ?? [{ label: "", value: "", tone: undefined }]) : [];
@@ -131,6 +134,12 @@ const route = d.kind === "route" ? d.stages.map((s) => ({ where: s.where, steps:
       </dl>
       {d.keys.length > 0 && <ul class="gv-scr-keys">{d.keys.map((k) => <li><b>{k[0]}</b> {k[1]}</li>)}</ul>}
     </div>
+    {d.caption && <figcaption class="gv-cap" set:html={d.caption} />}
+  </figure>
+)}
+{d.kind === "drawing" && (
+  <figure class="gv gv-drawing">
+    <img src={d.src} alt={d.alt} width={d.width} height={d.height} loading="lazy" decoding="async" />
     {d.caption && <figcaption class="gv-cap" set:html={d.caption} />}
   </figure>
 )}

@@ -120,6 +120,10 @@ the build stops on a step without exactly the six `##` sections above, in that o
   of things (the four moves, the journal's folders, the weekly blocks), a window for a form or a setting (FoxyProxy's
   form), a window with `states` for before and after (a setting switched, a header swapped), a route for a flow. Step 1
   has seven. Don't also write out in the text what a picture shows: point to it ("fill in the form:").
+- **His canvas:** the week's Excalidraw drawing comes with his notes as a PNG export. It goes on the page as a
+  `drawing` picture (WebP in `public/bug-bounty/<slug>/`, `docs/claude/guide.md`, section 5) where it explains the step
+  best, in place of a picture that would show the same thing. If the PNG can't be fetched, ask for it; never leave it
+  out without saying so.
 - **How it went:** `went:` draws the numbers above the text: up to four `stats` (a big number and a short label), the
   `hours` per part (in quarter hours, drawn as squares) and `snags` (what broke beside its fix). Real numbers from his
   notes only. The text under it then says only what the numbers can't: why something took long, what to watch for.
