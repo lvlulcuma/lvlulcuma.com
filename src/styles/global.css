@@ -1924,6 +1924,8 @@ footer.site .wrap { display: grid; grid-template-columns: auto 1fr auto; align-i
 
 /* Cards side by side (three fit in the text column), each with labels drawn like the words on the screen. */
 .gv-card-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+/* A drawing by the author: the image at the column's width, in a thin frame. */
+.gv-drawing img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
 /* Four cards in a narrow column make 2 × 2, not three and one left alone. */
 @container (min-width: 400px) and (max-width: 819px) { .gv-card-list:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .gv-card-list > li { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 15px; border: 1px solid var(--line); background: var(--panel); }

@@ -11,16 +11,14 @@ cwe: []
 topics: [web-basics, web-app-testing]
 lab: web-app-hacking
 visuals:
+  # The author's own canvas from this step (Excalidraw), exported as a PNG and converted to WebP.
   traffic:
-    kind: route
-    stages:
-      - where: "Тестовий профіль Firefox"
-        steps: ["Ви щось натискаєте в Juice Shop", "FoxyProxy передає запит у Burp"]
-      - where: "Burp Suite, 127.0.0.1:8080"
-        steps: ["<strong>Proxy > HTTP history</strong> записує його", "Burp пересилає його далі"]
-      - where: "Juice Shop, 127.0.0.1:3000"
-        steps: ["Застосунок відповідає, теж через Burp"]
-    caption: "Власний браузер Burp надсилає трафік просто в Burp, без жодного доповнення. Repeater бере будь-який запит з історії й надсилає його застосунку знову, зміненим як завгодно."
+    kind: drawing
+    src: "/bug-bounty/setup/traffic.webp"
+    width: 936
+    height: 715
+    alt: "Намальована від руки схема середовища. Угорі: браузер Firefox «жертви» показує Juice Shop на 127.0.0.1:3000, а його трафік іде до Burp Suite на 127.0.0.1:8080 і назад. Унизу: браузер Burp Suite «зловмисника» робить те саме."
+    caption: "«Жертва» працює в тестовому профілі Firefox, «зловмисник» — у власному браузері Burp. Обидва надсилають трафік через Burp на <code>127.0.0.1:8080</code> до Juice Shop на <code>127.0.0.1:3000</code>, тож кожен запит потрапляє в HTTP history у Burp."
   moves:
     kind: cards
     cards:

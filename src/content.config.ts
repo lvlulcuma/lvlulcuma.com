@@ -117,6 +117,12 @@ const guideVisual = z.discriminatedUnion("kind", [
     tab: z.number().int().positive().optional(), rows: z.array(pair).min(1), mark: z.number().int().positive().optional(),
     keys: z.array(pair).default([]), caption,
   }),
+  // A drawing by the author (a canvas from Excalidraw, exported as an image), never a screenshot: `src` is its WebP file
+  // in public/ (checked at build), `width` and `height` its size in pixels, and `alt` says what it shows.
+  z.object({
+    kind: z.literal("drawing"), src: z.string().regex(/^\/[a-z0-9/._-]+\.webp$/), alt: z.string().min(1),
+    width: z.number().int().positive(), height: z.number().int().positive(), caption,
+  }),
   // Questions to check yourself: one fold per question (`q`), its answer (`a`) inside. Several can be open at once.
   z.object({
     kind: z.literal("questions"), title: z.string().optional(),

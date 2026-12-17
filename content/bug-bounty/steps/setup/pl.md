@@ -11,16 +11,14 @@ cwe: []
 topics: [web-basics, web-app-testing]
 lab: web-app-hacking
 visuals:
+  # The author's own canvas from this step (Excalidraw), exported as a PNG and converted to WebP.
   traffic:
-    kind: route
-    stages:
-      - where: "Testowy profil Firefoksa"
-        steps: ["Klikasz coś w Juice Shop", "FoxyProxy przekazuje żądanie do Burpa"]
-      - where: "Burp Suite, 127.0.0.1:8080"
-        steps: ["<strong>Proxy > HTTP history</strong> je zapisuje", "Burp wysyła je dalej"]
-      - where: "Juice Shop, 127.0.0.1:3000"
-        steps: ["Aplikacja odpowiada, też przez Burpa"]
-    caption: "Wbudowana przeglądarka Burpa wysyła ruch prosto do Burpa, bez żadnego dodatku. Repeater bierze dowolne żądanie z historii i wysyła je do aplikacji ponownie, zmienione według potrzeb."
+    kind: drawing
+    src: "/bug-bounty/setup/traffic.webp"
+    width: 936
+    height: 715
+    alt: "Odręczny schemat środowiska. U góry: przeglądarka Firefox „ofiary” pokazuje Juice Shop pod 127.0.0.1:3000, a jej ruch idzie do Burp Suite pod 127.0.0.1:8080 i z powrotem. Na dole: przeglądarka Burp Suite „atakującego” robi to samo."
+    caption: "„Ofiara” działa w testowym profilu Firefoksa, „atakujący” we wbudowanej przeglądarce Burpa. Oba kierują ruch przez Burpa pod <code>127.0.0.1:8080</code> do Juice Shop pod <code>127.0.0.1:3000</code>, więc każde żądanie trafia do HTTP history w Burpie."
   moves:
     kind: cards
     cards:

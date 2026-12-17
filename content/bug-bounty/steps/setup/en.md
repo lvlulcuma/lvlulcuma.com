@@ -11,18 +11,14 @@ cwe: []
 topics: [web-basics, web-app-testing]
 lab: web-app-hacking
 visuals:
-  # PortSwigger and Mozilla docs (sources below): FoxyProxy hands the profile's requests to Burp's proxy listener on
-  # 127.0.0.1:8080, Burp records them in Proxy > HTTP history and sends them on; the lab binds Juice Shop to 127.0.0.1:3000.
+  # The author's own canvas from this step (Excalidraw), exported as a PNG and converted to WebP.
   traffic:
-    kind: route
-    stages:
-      - where: "Firefox testing profile"
-        steps: ["You click something in Juice Shop", "FoxyProxy hands the request to Burp"]
-      - where: "Burp Suite, 127.0.0.1:8080"
-        steps: ["<strong>Proxy > HTTP history</strong> records it", "Burp sends it on"]
-      - where: "Juice Shop, 127.0.0.1:3000"
-        steps: ["The app answers, through Burp"]
-    caption: "Burp's own browser sends its traffic straight to Burp, with no add-on. Repeater takes any request from the history and sends it to the app again, changed as you like."
+    kind: drawing
+    src: "/bug-bounty/setup/traffic.webp"
+    width: 936
+    height: 715
+    alt: "Hand-drawn diagram of the setup. Top: the victim's Firefox browser shows Juice Shop at 127.0.0.1:3000, and its traffic goes to Burp Suite at 127.0.0.1:8080 and back. Bottom: the attacker's Burp Suite browser does the same."
+    caption: "The victim works in the Firefox testing profile, the attacker in Burp's own browser. Both send their traffic through Burp at <code>127.0.0.1:8080</code> to Juice Shop at <code>127.0.0.1:3000</code>, so every request lands in Burp's HTTP history."
   # PortSwigger's getting-started tutorials 1–4 (sources): the four moves and where each lives in Burp.
   moves:
     kind: cards
