@@ -23,6 +23,127 @@ visuals:
       - where: "Juice Shop, 127.0.0.1:3000"
         steps: ["The app answers, through Burp"]
     caption: "Burp's own browser sends its traffic straight to Burp, with no add-on. Repeater takes any request from the history and sends it to the app again, changed as you like."
+  # PortSwigger's getting-started tutorials 1–4 (sources): the four moves and where each lives in Burp.
+  moves:
+    kind: cards
+    cards:
+      - title: "Intercept"
+        text: "Hold a request before it leaves the browser."
+        tags: ["Proxy > Intercept"]
+      - title: "Change"
+        text: "Edit the held request, then send it on."
+        tags: ["Forward"]
+      - title: "Resend"
+        text: "Send a request again, changed each time."
+        tags: ["Repeater"]
+      - title: "Scope"
+        text: "Keep only the target's traffic in view."
+        tags: ["Add to scope"]
+  # FoxyProxy's source code (sources): the Options page, its Proxies tab and the Add form's fields.
+  foxyproxy:
+    kind: window
+    title: "FoxyProxy · Options > Proxies > Add"
+    head: ["Field", "Enter"]
+    rows:
+      - ["Title", "Burp"]
+      - ["Type", "HTTP"]
+      - ["Hostname", "127.0.0.1"]
+      - ["Port", "8080"]
+    caption: "Then click <strong>Save</strong>, and pick \"Burp\" from FoxyProxy's toolbar button."
+  # Mozilla bug 1535581 (sources): Firefox doesn't proxy 127.0.0.1 unless this preference is true.
+  localhost:
+    kind: window
+    title: "about:config"
+    head: ["Preference", "Value"]
+    rows:
+      - ["network.<wbr>proxy.<wbr>allow_<wbr>hijacking_<wbr>localhost", "…"]
+    mark: 1
+    states:
+      - { label: "Firefox's default", value: "false", tone: stop }
+      - { label: "Set for the lab", value: "true", tone: go }
+    caption: "With <code>false</code>, requests to <code>127.0.0.1</code> skip the proxy, so the lab's traffic never reaches Burp."
+  # The journal's layout, from the path's plan: one note per bug class, lab, report, target and week.
+  journal:
+    kind: cards
+    layout: rows
+    cards:
+      - title: "Classes"
+        text: "One note per bug class."
+        tags: ["Its 5-item checklist"]
+      - title: "Labs"
+        text: "One note per lab."
+        tags: ["What the developer assumed", "The request that broke it", "The one-line fix"]
+      - title: "Reports"
+        text: "One note per report you read, and the reports log."
+        tags: ["date", "program", "class", "feature", "one-line idea", "severity"]
+      - title: "Targets"
+        text: "One note per program, once you test real ones."
+        tags: ["Later on the path"]
+      - title: "Weekly log"
+        text: "One note per week."
+        tags: ["hours per block", "labs solved", "reports read", "ideas tried"]
+  week:
+    kind: cards
+    cards:
+      - title: "Learn"
+        text: "Read the topic, then do its labs."
+        tags: ["2 h"]
+      - title: "Redo"
+        text: "The next day: the hardest labs again, from memory."
+        tags: ["45 min"]
+      - title: "Read"
+        text: "Disclosed reports, one note each."
+        tags: ["45 min"]
+      - title: "Build"
+        text: "Practice apps and your own small tools."
+        tags: ["2½ h"]
+      - title: "Notes"
+        text: "Close the week: the log and the step."
+        tags: ["45 min"]
+  # Juice Shop's frontend (sources): the token goes in the Authorization header, after "Bearer ".
+  repeater:
+    kind: window
+    title: "Burp Repeater"
+    head: ["Header", "Value"]
+    rows:
+      - ["Authorization", "…"]
+    mark: 1
+    states:
+      - { label: "As sent", value: "<code>Bearer</code> + the victim's token" }
+      - { label: "Replayed", value: "<code>Bearer</code> + the attacker's token" }
+    caption: "Click <strong>Send</strong> and compare the two answers. If the request also has a <code>token</code> cookie, swap that too."
+went:
+  stats:
+    - { n: "4 h", label: "spent, of the 6¾ planned" }
+    - { n: "2 h", label: "on Burp and its tutorials, the longest part" }
+    - { n: "1", label: "snag, fixed in about:config" }
+  hours:
+    - { part: "Burp and its tutorials", h: 2 }
+    - { part: "The practice lab", h: 1 }
+    - { part: "The journal and calendar", h: 0.5 }
+    - { part: "The notes", h: 0.5 }
+  snags:
+    - problem: "Juice Shop's traffic from the Firefox testing profile didn't show up in Burp."
+      fix: "<code>network.<wbr>proxy.<wbr>allow_hijacking_localhost</code> was still <code>false</code>. Switching it to <code>true</code> in <code>about:config</code> fixed it."
+reports:
+  - title: "An editor could switch on admin-only workspace features"
+    url: "https://hackerone.com/reports/3371414"
+    where: "Lovable VDP · HackerOne"
+    year: 2025
+    paid: "No bounty (a VDP)"
+    line: "How easy a feature is to misuse when the server doesn't check the JWT behind the request."
+  - title: "A team member with the Program permission could make themselves Admin"
+    url: "https://hackerone.com/reports/605720"
+    where: "HackerOne's own program"
+    year: 2019
+    paid: "$2,500"
+    line: "Admin permissions left unguarded get used."
+  - title: "A normal member could delete boards despite the admins' restriction"
+    url: "https://bugcrowd.com/disclosures/36bcd5a4-4dfb-46f4-9675-f07910eefd2d/privilege-escalation-vulnerability-a-normal-workspace-member-can-bypass-the-restriction-of-board-deletetion-permision-set-by-workspace-admins-to-delete-any-board-in-the-workspace"
+    where: "Trello · Bugcrowd"
+    year: 2025
+    paid: "$1,200 · P3"
+    line: "Changing one ID can open up an admin-only action."
 sources:
   - name: "PortSwigger: Download and install Burp Suite"
     url: "https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install"
@@ -76,8 +197,10 @@ request, its headers and its cookies work is on the "How the web works" topic pa
 
 ### Burp Suite and its four moves
 
-Install Burp and learn the four moves the whole path uses: intercept, change, resend and scope. All four work in the
-free Community Edition and in Burp's own browser, which needs no setup.
+Install Burp and learn the four moves the whole path uses. All four work in the free Community Edition and in Burp's
+own browser, which needs no setup.
+
+<!-- pic: moves -->
 
 1. Create a free account on the [Web Security Academy](https://portswigger.net/web-security). Its labs and the
    tutorials below ask you to sign in.
@@ -110,15 +233,18 @@ for testing only: no personal logins, no Sync.
    "testing". If there's no Profiles item yet (Mozilla is rolling it out gradually), type `about:profiles` in the
    address bar, click **Create a New Profile**, then **Launch profile in new browser**.
 2. In that profile, install [FoxyProxy Standard](https://addons.mozilla.org/firefox/addon/foxyproxy-standard/). In
-   its **Options**, on the **Proxies** tab, click **Add**: Title "Burp", Type HTTP, Hostname `127.0.0.1`, Port
-   `8080`. Click **Save**, then pick "Burp" from FoxyProxy's toolbar button.
+   its **Options**, on the **Proxies** tab, click **Add** and fill in the form:
+
+   <!-- pic: foxyproxy -->
 3. Install Burp's certificate, so HTTPS sites work through Burp: with Burp running, open `http://burpsuite` and click
    **CA Certificate**. Then in Firefox open **Settings > Privacy & Security > Certificates > View Certificates >
    Authorities > Import**, pick the file and tick **This certificate can identify websites**. Restart Firefox and open
    any HTTPS site: no warning means it worked.
 4. Let it send your own computer's traffic through Burp too. Firefox skips the proxy for `127.0.0.1` by default, and
-   the practice lab runs there. In this profile only, open `about:config`, search for
-   `network.proxy.allow_hijacking_localhost` and switch it to `true`.
+   the practice lab runs there. In this profile only, open `about:config`, search for the preference and switch it
+   to `true`:
+
+   <!-- pic: localhost -->
 5. Browse a few pages and watch them appear in Burp's **Proxy > HTTP history**.
 
 **Done when:** HTTPS pages load in the profile with no warnings, and they show in Burp.
@@ -126,16 +252,17 @@ for testing only: no personal logins, no Sync.
 ### The journal and your weekly blocks
 
 The journal is where every lab, report and idea goes from now on, in plain Markdown files or a notes app such as
-Obsidian: one note per bug class, per target and per report you read. Set up its skeleton now, so the next steps only
-fill it in.
+Obsidian. Set up its skeleton now, so the next steps only fill it in.
 
-1. Folders: Classes, Labs, Reports, Targets and Weekly log.
-2. A lab note template with three lines: what the developer assumed, the request that broke it, the one-line fix.
-3. A class note for "Access control", empty except for a heading for its five-item checklist (step 2 fills it in).
-4. A reports log, as a table: date, program, class, feature, one-line idea, severity.
-5. A weekly log template: hours per block, labs solved (blind or with the solution), reports read, ideas tried.
-6. Five study blocks a week, as repeating events in your calendar: Learn (2 hours), Redo (45 minutes, the day after
-   Learn), Read (45 minutes), Build (2½ hours) and Notes (45 minutes, to close the week).
+<!-- pic: journal -->
+
+1. Make the five folders above.
+2. Make two templates with the lines shown above: one for lab notes, one for the weekly log.
+3. Start a class note for "Access control" with only a heading for its five-item checklist (step 2 fills it in).
+4. Start the reports log: a table with the six columns shown above.
+5. Put five study blocks a week in your calendar, as repeating events:
+
+   <!-- pic: week -->
 
 **Done when:** the templates are saved, and the blocks repeat in your calendar.
 
@@ -183,8 +310,9 @@ compare what one account can reach of the other's data.
    token in each request's `Authorization` header, after `Bearer `.
 3. Replay one request with the other account's session: right-click one of the victim's requests in **Proxy > HTTP
    history** and choose **Send to Repeater**. In the **Repeater** tab, replace the token after `Bearer ` with the
-   attacker's (copy it from one of the attacker's requests), and the `token` cookie too if the request has one. Click
-   **Send** and compare the answer with the first one.
+   attacker's (copy it from one of the attacker's requests):
+
+   <!-- pic: repeater -->
 4. Switch the lab off with `docker compose down` when you're done. A vulnerable app that's switched off can't be
    attacked. Next time, `docker compose up -d` in the same folder starts it again.
 
@@ -205,13 +333,8 @@ other account's session.
 
 ## How it went
 
-The setup took 4 hours of the 6¾ I had planned: 2 for Burp and its tutorials, 1 for the practice lab, and the rest
-for the journal and these notes. Burp and the tutorials took longest, because I kept trying to find a vulnerability on
-my own along the way.
-
-The rest went smoothly, with one snag: Juice Shop's traffic from the Firefox profile didn't show up in Burp at first.
-`network.proxy.allow_hijacking_localhost` was still `false`; switching it to `true` in `about:config` fixed it. It's
-step 4 of the Firefox profile part, and the easiest one to miss.
+Burp and the tutorials took longest, because I kept trying to find a vulnerability on my own along the way. The rest
+went smoothly, apart from the snag above: it's step 4 of the Firefox profile part, and the easiest one to miss.
 
 The setup ran on Burp Suite Community 2026.12.2, Firefox 162 and Docker Desktop 4.74. So far there's nothing I'd do
 differently.
@@ -233,17 +356,7 @@ The short version, to run through whenever you set up again:
 Three disclosed reports where a lower role did something only a higher role should. Each was found by comparing what
 two roles may do, which is what the two accounts are for.
 
-- [Lovable VDP, HackerOne report 3371414](https://hackerone.com/reports/3371414) (2025, a VDP, so no bounty): an
-  editor could switch on admin-only workspace features in Lovable Cloud. It shows how easy a feature is to misuse when
-  the server doesn't check the JWT behind the request.
-- [HackerOne's own program, report 605720](https://hackerone.com/reports/605720) (2019, $2,500): a team member with
-  only the Program permission could make themselves Admin. It shows that admin permissions left unguarded get used.
-- [Trello on Bugcrowd, board deletion](https://bugcrowd.com/disclosures/36bcd5a4-4dfb-46f4-9675-f07910eefd2d/privilege-escalation-vulnerability-a-normal-workspace-member-can-bypass-the-restriction-of-board-deletetion-permision-set-by-workspace-admins-to-delete-any-board-in-the-workspace)
-  (2025, P3, $1,200): a normal workspace member could delete boards despite the admins' restriction. It shows how
-  changing one ID can open up an admin-only action.
-
 ## Done when
 
 Burp, the testing profile, the lab and the two accounts all work together: both accounts' requests show in Burp's HTTP
-history, and one request was replayed in Repeater with the other account's session. Step 2 starts access control on
-this setup.
+history, and one request was replayed in Repeater with the other account's session.

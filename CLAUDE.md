@@ -57,6 +57,13 @@ Don't commit `dist/`, `node_modules/`, temporary files or screenshots. `content/
   The only contact address is lvlulcuma@outlook.com (also for security reports).
 - Facts must come from sources you actually read in this run; keep at least two good sources per news story
   where possible, and put them in the file's `sources:`. Never invent quotes, numbers or dates.
+- **Show it, don't only tell it** (the owner's rule, 17 Dec 2026: "people don't really like when everything is
+  text"). Every new page is easy and entertaining to follow: break the text up with the site's components, such as
+  pictures from `visuals:` (cards for a set of things, a window for a form or a setting, a route for a flow, a window
+  with `states` for before and after), boxes (`> [!TIP]`), tiles, numbered steps and short paragraphs. Where a list of
+  things, settings or numbers can be a card, a window or a tile, draw it instead of writing it out; a screen of plain
+  paragraphs is too much. Bug bounty steps get most of this from their page (`docs/claude/bug-bounty-step.md`,
+  section 4).
 - **Code and data in code blocks look the way developers see them:** JSON (and YAML, HTTP bodies and the like) on
   several lines, one key or item per line, two spaces per level. The build lays out a one-line ```json block by
   itself, but write it laid out anyway. A short piece quoted inside a sentence (`"accountId": 57`) is fine inline.

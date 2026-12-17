@@ -21,6 +21,122 @@ visuals:
       - where: "Juice Shop, 127.0.0.1:3000"
         steps: ["Aplikacja odpowiada, też przez Burpa"]
     caption: "Wbudowana przeglądarka Burpa wysyła ruch prosto do Burpa, bez żadnego dodatku. Repeater bierze dowolne żądanie z historii i wysyła je do aplikacji ponownie, zmienione według potrzeb."
+  moves:
+    kind: cards
+    cards:
+      - title: "Przechwycić"
+        text: "Zatrzymać żądanie, zanim opuści przeglądarkę."
+        tags: ["Proxy > Intercept"]
+      - title: "Zmienić"
+        text: "Poprawić zatrzymane żądanie i puścić je dalej."
+        tags: ["Forward"]
+      - title: "Wysłać ponownie"
+        text: "Wysłać żądanie jeszcze raz, za każdym razem zmienione."
+        tags: ["Repeater"]
+      - title: "Ustawić zakres"
+        text: "Zostawić na widoku tylko ruch celu."
+        tags: ["Add to scope"]
+  foxyproxy:
+    kind: window
+    title: "FoxyProxy · Options > Proxies > Add"
+    head: ["Pole", "Co wpisać"]
+    rows:
+      - ["Title", "Burp"]
+      - ["Type", "HTTP"]
+      - ["Hostname", "127.0.0.1"]
+      - ["Port", "8080"]
+    caption: "Potem kliknij <strong>Save</strong> i wybierz \"Burp\" przyciskiem FoxyProxy na pasku narzędzi."
+  localhost:
+    kind: window
+    title: "about:config"
+    head: ["Ustawienie", "Wartość"]
+    rows:
+      - ["network.<wbr>proxy.<wbr>allow_<wbr>hijacking_<wbr>localhost", "…"]
+    mark: 1
+    states:
+      - { label: "Domyślnie w Firefoksie", value: "false", tone: stop }
+      - { label: "Dla laboratorium", value: "true", tone: go }
+    caption: "Przy wartości <code>false</code> żądania do <code>127.0.0.1</code> omijają proxy, więc ruch laboratorium nie trafia do Burpa."
+  journal:
+    kind: cards
+    layout: rows
+    cards:
+      - title: "Classes"
+        text: "Jedna notatka na klasę podatności."
+        tags: ["Jej lista kontrolna z 5 punktów"]
+      - title: "Labs"
+        text: "Jedna notatka na laboratorium."
+        tags: ["Co założył programista", "Żądanie, które to złamało", "Poprawka w jednym wierszu"]
+      - title: "Reports"
+        text: "Jedna notatka na przeczytany raport i rejestr raportów."
+        tags: ["data", "program", "klasa", "funkcja", "pomysł w jednym wierszu", "poziom ważności"]
+      - title: "Targets"
+        text: "Jedna notatka na program, gdy przyjdzie czas na prawdziwe."
+        tags: ["Dalej na ścieżce"]
+      - title: "Weekly log"
+        text: "Jedna notatka na tydzień."
+        tags: ["godziny w blokach", "rozwiązane laboratoria", "przeczytane raporty", "sprawdzone pomysły"]
+  week:
+    kind: cards
+    cards:
+      - title: "Learn"
+        text: "Przeczytać temat, potem zrobić jego laboratoria."
+        tags: ["2 godz."]
+      - title: "Redo"
+        text: "Następnego dnia: najtrudniejsze laboratoria jeszcze raz, z pamięci."
+        tags: ["45 min"]
+      - title: "Read"
+        text: "Ujawnione raporty, po notatce na każdy."
+        tags: ["45 min"]
+      - title: "Build"
+        text: "Aplikacje do ćwiczeń i własne małe narzędzia."
+        tags: ["2,5 godz."]
+      - title: "Notes"
+        text: "Zamknąć tydzień: dziennik i krok."
+        tags: ["45 min"]
+  repeater:
+    kind: window
+    title: "Burp Repeater"
+    head: ["Nagłówek", "Wartość"]
+    rows:
+      - ["Authorization", "…"]
+    mark: 1
+    states:
+      - { label: "Jak wysłano", value: "<code>Bearer</code> + token „ofiary”" }
+      - { label: "Powtórzone", value: "<code>Bearer</code> + token „atakującego”" }
+    caption: "Kliknij <strong>Send</strong> i porównaj obie odpowiedzi. Jeśli żądanie ma też ciasteczko <code>token</code>, zamień i je."
+went:
+  stats:
+    - { n: "4 godz.", label: "z planowanych 6,75" }
+    - { n: "2 godz.", label: "na Burpa i samouczki, najdłuższa część" }
+    - { n: "1", label: "problem, naprawiony w about:config" }
+  hours:
+    - { part: "Burp i samouczki", h: 2 }
+    - { part: "Laboratorium ćwiczeniowe", h: 1 }
+    - { part: "Dziennik i kalendarz", h: 0.5 }
+    - { part: "Notatki", h: 0.5 }
+  snags:
+    - problem: "Ruch Juice Shop z testowego profilu Firefoksa nie pojawiał się w Burpie."
+      fix: "<code>network.<wbr>proxy.<wbr>allow_hijacking_localhost</code> wciąż miało wartość <code>false</code>. Przełączenie na <code>true</code> w <code>about:config</code> to naprawiło."
+reports:
+  - title: "Edytor mógł włączać funkcje obszaru roboczego przeznaczone dla administratorów"
+    url: "https://hackerone.com/reports/3371414"
+    where: "Lovable VDP · HackerOne"
+    year: 2025
+    paid: "Bez nagrody (VDP)"
+    line: "Jak łatwo nadużyć funkcji, gdy serwer nie sprawdza JWT stojącego za żądaniem."
+  - title: "Członek zespołu z uprawnieniem Program mógł nadać sobie rolę administratora"
+    url: "https://hackerone.com/reports/605720"
+    where: "Własny program HackerOne"
+    year: 2019
+    paid: "2500 USD"
+    line: "Niezabezpieczone uprawnienia administratora prędzej czy później ktoś wykorzysta."
+  - title: "Zwykły członek mógł usuwać tablice mimo ograniczenia od administratorów"
+    url: "https://bugcrowd.com/disclosures/36bcd5a4-4dfb-46f4-9675-f07910eefd2d/privilege-escalation-vulnerability-a-normal-workspace-member-can-bypass-the-restriction-of-board-deletetion-permision-set-by-workspace-admins-to-delete-any-board-in-the-workspace"
+    where: "Trello · Bugcrowd"
+    year: 2025
+    paid: "1200 USD · P3"
+    line: "Zmiana jednego identyfikatora otwiera akcję zarezerwowaną dla administratora."
 sources:
   - name: "PortSwigger: Download and install Burp Suite"
     url: "https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install"
@@ -77,9 +193,10 @@ Nazwy menu, przycisków i ustawień podano tak, jak wyglądają w angielskim int
 
 ### Burp Suite i cztery podstawowe ruchy
 
-Zainstaluj Burpa i poznaj cztery ruchy, na których opiera się cała ścieżka: przechwycić, zmienić, wysłać ponownie i
-ustawić zakres (scope). Wszystkie cztery działają w darmowej Community Edition i we wbudowanej przeglądarce Burpa,
-która nie wymaga konfiguracji.
+Zainstaluj Burpa i poznaj cztery ruchy, na których opiera się cała ścieżka. Wszystkie cztery działają w darmowej
+Community Edition i we wbudowanej przeglądarce Burpa, która nie wymaga konfiguracji.
+
+<!-- pic: moves -->
 
 1. Załóż darmowe konto w [Web Security Academy](https://portswigger.net/web-security). Laboratoria i samouczki
    poniżej wymagają zalogowania.
@@ -112,15 +229,18 @@ tylko do testów: żadnych prywatnych logowań, żadnej synchronizacji (Sync).
    "testing". Jeśli pozycji Profiles jeszcze nie ma (Mozilla włącza ją stopniowo), wpisz `about:profiles` w pasku
    adresu, kliknij **Create a New Profile**, a potem **Launch profile in new browser**.
 2. W tym profilu zainstaluj [FoxyProxy Standard](https://addons.mozilla.org/firefox/addon/foxyproxy-standard/). W
-   jego **Options**, na karcie **Proxies**, kliknij **Add**: Title "Burp", Type HTTP, Hostname `127.0.0.1`, Port
-   `8080`. Kliknij **Save**, a potem wybierz "Burp" przyciskiem FoxyProxy na pasku narzędzi.
+   jego **Options**, na karcie **Proxies**, kliknij **Add** i wypełnij formularz:
+
+   <!-- pic: foxyproxy -->
 3. Zainstaluj certyfikat Burpa, żeby strony HTTPS działały przez Burpa: przy uruchomionym Burpie otwórz
    `http://burpsuite` i kliknij **CA Certificate**. Potem w Firefoksie otwórz **Settings > Privacy & Security >
    Certificates > View Certificates > Authorities > Import**, wybierz plik i zaznacz **This certificate can identify
    websites**. Uruchom Firefoksa ponownie i otwórz dowolną stronę HTTPS: brak ostrzeżenia oznacza, że działa.
 4. Pozwól mu kierować przez Burpa także ruch do własnego komputera. Firefox domyślnie omija proxy dla `127.0.0.1`, a
-   laboratorium działa właśnie tam. Tylko w tym profilu otwórz `about:config`, wyszukaj
-   `network.proxy.allow_hijacking_localhost` i przełącz na `true`.
+   laboratorium działa właśnie tam. Tylko w tym profilu otwórz `about:config`, wyszukaj to ustawienie i przełącz je
+   na `true`:
+
+   <!-- pic: localhost -->
 5. Otwórz kilka stron i zobacz, jak pojawiają się w Burpie w **Proxy > HTTP history**.
 
 **Gotowe, gdy:** strony HTTPS otwierają się w profilu bez ostrzeżeń i są widoczne w Burpie.
@@ -128,18 +248,17 @@ tylko do testów: żadnych prywatnych logowań, żadnej synchronizacji (Sync).
 ### Dziennik i cotygodniowe bloki
 
 Dziennik to miejsce na każde laboratorium, każdy raport i każdy pomysł od teraz: zwykłe pliki Markdown albo aplikacja
-do notatek, na przykład Obsidian. Jedna notatka na klasę podatności, na cel i na każdy przeczytany raport. Przygotuj
-teraz jego szkielet, żeby kolejne kroki tylko go wypełniały.
+do notatek, na przykład Obsidian. Przygotuj teraz jego szkielet, żeby kolejne kroki tylko go wypełniały.
 
-1. Foldery: Classes, Labs, Reports, Targets i Weekly log.
-2. Szablon notatki z laboratorium w trzech wierszach: co założył programista, żądanie, które to założenie złamało, i
-   poprawka w jednym wierszu.
-3. Notatka klasy „Access control”, pusta, tylko z nagłówkiem na listę kontrolną z pięciu punktów (wypełnia ją krok 2).
-4. Rejestr raportów w formie tabeli: data, program, klasa, funkcja, pomysł w jednym wierszu, poziom ważności.
-5. Szablon tygodniowego dziennika: godziny w blokach, rozwiązane laboratoria (samodzielnie albo z rozwiązaniem),
-   przeczytane raporty, sprawdzone pomysły.
-6. Pięć bloków nauki w tygodniu jako cykliczne wydarzenia w kalendarzu: Learn (2 godziny), Redo (45 minut, dzień po
-   Learn), Read (45 minut), Build (2,5 godziny) i Notes (45 minut, na zamknięcie tygodnia).
+<!-- pic: journal -->
+
+1. Utwórz pięć folderów pokazanych wyżej.
+2. Utwórz dwa szablony z wierszami pokazanymi wyżej: dla notatek z laboratoriów i dla tygodniowego dziennika.
+3. Zacznij notatkę klasy „Access control” tylko z nagłówkiem na listę kontrolną z pięciu punktów (wypełnia ją krok 2).
+4. Zacznij rejestr raportów: tabelę z sześcioma kolumnami pokazanymi wyżej.
+5. Dodaj do kalendarza pięć bloków nauki w tygodniu jako cykliczne wydarzenia:
+
+   <!-- pic: week -->
 
 **Gotowe, gdy:** szablony są zapisane, a bloki powtarzają się w kalendarzu.
 
@@ -188,8 +307,9 @@ których danych jednego konta może sięgnąć drugie.
    nagłówku `Authorization` każdego żądania, po `Bearer `.
 3. Powtórz jedno żądanie z sesją drugiego konta: kliknij prawym przyciskiem jedno z żądań „ofiary” w **Proxy > HTTP
    history** i wybierz **Send to Repeater**. Na karcie **Repeater** zamień token po `Bearer ` na token „atakującego”
-   (skopiuj go z dowolnego jego żądania), a także ciasteczko `token`, jeśli żądanie je ma. Kliknij **Send** i porównaj
-   odpowiedź z pierwszą.
+   (skopiuj go z dowolnego jego żądania):
+
+   <!-- pic: repeater -->
 4. Po skończonej pracy wyłącz laboratorium poleceniem `docker compose down`. Wyłączonej podatnej aplikacji nie da się
    zaatakować. Następnym razem `docker compose up -d` w tym samym folderze uruchomi ją znowu.
 
@@ -210,12 +330,8 @@ drugiego konta.
 
 ## Jak poszło
 
-Konfiguracja zajęła 4 godziny z planowanych 6,75: 2 na Burpa i jego samouczki, 1 na laboratorium ćwiczeniowe, reszta
-na dziennik i te notatki. Najdłużej trwały Burp i samouczki, bo po drodze kusiło, żeby samemu znaleźć jakąś podatność.
-
-Reszta poszła gładko, z jednym wyjątkiem: na początku ruch Juice Shop z profilu Firefoksa nie pojawiał się w Burpie.
-`network.proxy.allow_hijacking_localhost` wciąż miało wartość `false`; przełączenie na `true` w `about:config` to
-naprawiło. To punkt 4 części o profilu Firefoksa i najłatwiej go przeoczyć.
+Najdłużej trwały Burp i samouczki, bo po drodze kusiło, żeby samemu znaleźć jakąś podatność. Reszta poszła gładko,
+poza problemem opisanym wyżej: to punkt 4 części o profilu Firefoksa i najłatwiej go przeoczyć.
 
 Całość działała na Burp Suite Community 2026.12.2, Firefoksie 162 i Docker Desktop 4.74. Na razie nie ma niczego, co
 warto by zrobić inaczej.
@@ -237,18 +353,7 @@ Krótka wersja do przejrzenia za każdym razem, gdy konfigurujesz wszystko od no
 Trzy ujawnione raporty, w których niższa rola zrobiła coś, na co pozwolono tylko wyższej. Każdy błąd znaleziono,
 porównując, co mogą dwie role, i właśnie do tego służą dwa konta.
 
-- [Lovable VDP, raport HackerOne 3371414](https://hackerone.com/reports/3371414) (2025, program ujawniania podatności
-  (VDP), więc bez nagrody): edytor mógł włączać funkcje obszaru roboczego Lovable Cloud przeznaczone tylko dla
-  administratorów. Pokazuje, jak łatwo nadużyć funkcji, gdy serwer nie sprawdza JWT stojącego za żądaniem.
-- [Własny program HackerOne, raport 605720](https://hackerone.com/reports/605720) (2019, 2500 USD): członek zespołu z
-  samym uprawnieniem Program mógł nadać sobie rolę administratora. Pokazuje, że niezabezpieczone uprawnienia
-  administratora prędzej czy później ktoś wykorzysta.
-- [Trello na Bugcrowd, usuwanie tablic](https://bugcrowd.com/disclosures/36bcd5a4-4dfb-46f4-9675-f07910eefd2d/privilege-escalation-vulnerability-a-normal-workspace-member-can-bypass-the-restriction-of-board-deletetion-permision-set-by-workspace-admins-to-delete-any-board-in-the-workspace)
-  (2025, P3, 1200 USD): zwykły członek obszaru roboczego mógł usuwać tablice mimo ograniczenia ustawionego przez
-  administratorów. Pokazuje, jak zmiana jednego identyfikatora otwiera akcję zarezerwowaną dla administratora.
-
 ## Gotowe, gdy
 
 Burp, profil testowy, laboratorium i dwa konta działają razem: żądania obu kont widać w HTTP history w Burpie, a jedno
-żądanie zostało powtórzone w Repeaterze z sesją drugiego konta. Krok 2 zaczyna kontrolę dostępu właśnie na tym
-środowisku.
+żądanie zostało powtórzone w Repeaterze z sesją drugiego konta.
