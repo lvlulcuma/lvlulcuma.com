@@ -205,6 +205,7 @@ Edition і у власному браузері Burp, який не потреб
    потім створіть тимчасовий проєкт із типовими налаштуваннями Burp. Беріть інсталятор для своєї системи, а не
    JAR-файл: на Mac з Apple silicon браузер Burp працює, лише якщо Burp встановлено інсталятором (чип видно в меню
    Apple > **About This Mac**).
+   <!-- guide: install-burp-suite -->
 3. Пройдіть вступні посібники PortSwigger по порядку, у браузері Burp (**Proxy > Intercept > Open browser**):
    - [Intercepting HTTP traffic](https://portswigger.net/burp/documentation/desktop/getting-started/intercepting-http-traffic)
    - [Modifying requests](https://portswigger.net/burp/documentation/desktop/getting-started/modifying-http-requests)
@@ -224,6 +225,7 @@ Edition і у власному браузері Burp, який не потреб
 
 Другий браузер, що теж пропускає трафік через Burp, щоб у двох акаунтах можна було бути одночасно. Тримайте його лише
 для тестів: жодних особистих входів, жодної синхронізації (Sync).
+<!-- guide: set-up-firefox-burp -->
 
 1. Створіть профіль: натисніть значок облікового запису на панелі Firefox, потім **Profiles > + New profile**, і
    назвіть його "testing". Якщо пункту Profiles ще немає (Mozilla вмикає його поступово), введіть `about:profiles` в

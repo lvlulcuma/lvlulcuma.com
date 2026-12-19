@@ -206,6 +206,7 @@ Community Edition i we wbudowanej przeglądarce Burpa, która nie wymaga konfigu
    a potem uruchom projekt tymczasowy z domyślnymi ustawieniami Burpa. Wybierz instalator dla swojego systemu, nie
    plik JAR: na Macu z Apple silicon przeglądarka Burpa działa tylko wtedy, gdy Burp jest zainstalowany instalatorem
    (chip widać w menu Apple > **About This Mac**).
+   <!-- guide: install-burp-suite -->
 3. Przejdź po kolei samouczki PortSwiggera dla początkujących, w przeglądarce Burpa (**Proxy > Intercept > Open
    browser**):
    - [Intercepting HTTP traffic](https://portswigger.net/burp/documentation/desktop/getting-started/intercepting-http-traffic)
@@ -226,6 +227,7 @@ Community Edition i we wbudowanej przeglądarce Burpa, która nie wymaga konfigu
 
 Druga przeglądarka, która też kieruje ruch przez Burpa, żeby można było być zalogowanym na dwa konta naraz. Używaj jej
 tylko do testów: żadnych prywatnych logowań, żadnej synchronizacji (Sync).
+<!-- guide: set-up-firefox-burp -->
 
 1. Utwórz profil: kliknij ikonę konta na pasku narzędzi Firefoksa, potem **Profiles > + New profile**, i nazwij go
    "testing". Jeśli pozycji Profiles jeszcze nie ma (Mozilla włącza ją stopniowo), wpisz `about:profiles` w pasku

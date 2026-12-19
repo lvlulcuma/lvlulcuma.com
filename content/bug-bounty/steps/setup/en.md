@@ -208,6 +208,7 @@ own browser, which needs no setup.
    then start a temporary project with Burp's defaults. Take the installer for your system, not the JAR file: on a Mac
    with Apple silicon, Burp's browser only works when Burp is installed with the installer (the Apple menu >
    **About This Mac** shows the chip).
+   <!-- guide: install-burp-suite -->
 3. Work through PortSwigger's getting-started tutorials, in order, in Burp's browser (**Proxy > Intercept > Open
    browser**):
    - [Intercepting HTTP traffic](https://portswigger.net/burp/documentation/desktop/getting-started/intercepting-http-traffic)
@@ -228,6 +229,7 @@ own browser, which needs no setup.
 
 A second browser that also sends its traffic through Burp, so two accounts can be logged in at the same time. Keep it
 for testing only: no personal logins, no Sync.
+<!-- guide: set-up-firefox-burp -->
 
 1. Create the profile: click the account icon in Firefox's toolbar, then **Profiles > + New profile**, and name it
    "testing". If there's no Profiles item yet (Mozilla is rolling it out gradually), type `about:profiles` in the

@@ -89,7 +89,7 @@ files: [compose.yaml]   # downloads in public/lab/web-app-hacking/, linked in th
 
 ## Watch the traffic with Burp Suite
 
-1. Install [Burp Suite Community Edition](https://portswigger.net/burp/communitydownload) and start it with the
+1. Install [Burp Suite Community Edition](/en/guides/install-burp-suite/) and start it with the
    default settings.
 2. Go to **Proxy > Intercept** and click **Open browser**. This browser sends everything through Burp, including
    traffic to `127.0.0.1`, so there's nothing to set up.

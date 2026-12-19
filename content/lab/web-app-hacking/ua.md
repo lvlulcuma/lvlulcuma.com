@@ -91,7 +91,7 @@ files: [compose.yaml]
 
 ## Стежте за трафіком у Burp Suite
 
-1. Встановіть [Burp Suite Community Edition](https://portswigger.net/burp/communitydownload) і запустіть його з
+1. Встановіть [Burp Suite Community Edition](/ua/guides/install-burp-suite/) і запустіть його з
    налаштуваннями за замовчуванням.
 2. Перейдіть у **Proxy > Intercept** і натисніть **Open browser**. Цей браузер надсилає все через Burp, зокрема
    й трафік на `127.0.0.1`, тож нічого налаштовувати не потрібно.
