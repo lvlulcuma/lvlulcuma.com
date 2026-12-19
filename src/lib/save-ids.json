@@ -1,4 +1,5 @@
 {
-  "_": "Save codes (src/scripts/saves.ts): each feature that keeps progress lists its items here, and a code stores one bit per item in this order. Only ever add new items at the end of a list. Never remove, rename or reorder one, or codes readers already wrote down would bring back the wrong items. scripts/check-ctf.mjs makes sure every CTF flag has a place.",
-  "ctf": ["source", "console", "dotfile", "robots", "css", "header", "image", "base64"]
+  "_": "Save codes (src/scripts/saves.ts): each feature that keeps progress lists its items here, and a code stores one bit per item in this order. Only ever add new items at the end of a list. Never remove, rename or reorder one, or codes readers already wrote down would bring back the wrong items. scripts/check-ctf.mjs makes sure every CTF flag has a place; a Bug bounty step's page won't build until each of its parts has one (\"<step>:<part number>\", \"<step>:+\" for the optional part).",
+  "ctf": ["source", "console", "dotfile", "robots", "css", "header", "image", "base64"],
+  "bb": ["setup:1", "setup:2", "setup:3", "setup:4", "setup:+"]
 }

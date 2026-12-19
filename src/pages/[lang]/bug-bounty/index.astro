@@ -52,6 +52,7 @@ for (const s of ["path", "findings", "theory", "labs", "jobs"]) for (const k of 
 for (const s of ["findings", "labs"]) need(d[s].empty, `${s} → empty`);
 for (const k of ["count", "weeks", "gate", "passed", "coming", "soon", "published", "later"]) need(d.path[k], `path → ${k}`);
 for (const k of ["next", "todo", "done", "gate"]) need(d.path.legend?.[k], `path → legend → ${k}`);
+for (const k of ["progress", "kept", "parts", "done", "reset", "reset_ask"]) need(d.path.you?.[k], `path → you → ${k}`);
 for (const k of ["job", "pages", "full"]) need(d.theory[k], `theory → ${k}`);
 for (const k of ["bbStepN", "bbPhaseN", "bbStepsKey", "bbGatesKey", "bbFindingsKey", "bbStart", "rssBugBounty"])
   if (!t[k]) throw new Error(`content/ui/${lang}.yml: ${k} is missing.`);
@@ -73,6 +74,11 @@ const latest = published.length > 1 ? published[published.length - 1] : undefine
 const next = steps.find((s) => !s.page);
 const when = (s: (typeof steps)[number]) => (s.page ? fill(d.path.published, { date: day(s.page.date) }) : iso(s.due) < now ? d.path.soon : fill(d.path.coming, { date: day(s.due) }));
 const whenIso = (s: (typeof steps)[number]) => (s.page ? iso(s.page.date) : iso(s.due) < now ? undefined : iso(s.due));
+// The reader's own progress (shown only by the script at the end): a published step is done once every part that isn't
+// optional is marked done on its page ("<step>:<number>", src/pages/[lang]/bug-bounty/[slug].astro). Its parts are the
+// ### headings of its text; the optional one has <!-- optional --> under its heading and is always last.
+const partsOf = (page: NonNullable<(typeof steps)[number]["page"]>) =>
+  (page.entry.body ?? "").split(/^### /m).slice(1).flatMap((h, i) => (/^[^\n]*\n\s*<!--\s*optional\s*-->/.test(h) ? [] : [`${page.slug}:${i + 1}`]));
 
 // Findings.
 const findings = await getFindings(lang);
@@ -213,6 +219,7 @@ const medium = (await getSettings()).medium;
       <li class="bb-l-todo">{d.path.legend.todo}</li>
       <li class="bb-l-gate">{d.path.legend.gate}</li>
     </ul>
+    <p class="bb-mine" hidden data-words={d.path.you.progress} data-total={steps.length}><span class="bb-mine-t" aria-live="polite"></span> <span class="bb-mine-k">{d.path.you.kept}</span> <button type="button" class="bb-mine-reset" data-ask={d.path.you.reset_ask}>{d.path.you.reset}</button></p>
     <div class="bb-path">
       {phases.map((p) => (
         <div class={p.passed ? "bb-phase passed" : "bb-phase"} id={`phase-${p.n}`}>
@@ -221,7 +228,7 @@ const medium = (await getSettings()).medium;
           <p class="bb-goal">{p.goal}</p>
           <ol class="bb-line">
             {p.steps.length > 0 ? p.steps.map((s) => (
-              <li id={`step-${s.n}`} class={s.page ? "bb-s done" : s === next ? "bb-s next" : "bb-s"} lang={other(s.lang)}>
+              <li id={`step-${s.n}`} class={s.page ? "bb-s done" : s === next ? "bb-s next" : "bb-s"} lang={other(s.lang)} data-items={s.page ? partsOf(s.page).join(" ") : undefined}>
                 <span class="bb-sq mono" aria-hidden="true">{two(s.n)}</span>
                 <div>
                   <h4>{s.page ? <a href={stepHref(s.page)} hreflang={other(s.page.lang)}>{s.page.entry.data.title}&nbsp;<span class="arr" aria-hidden="true"></span></a> : s.title}</h4>
@@ -231,6 +238,7 @@ const medium = (await getSettings()).medium;
                     <span class={`bb-type ${s.type}`}>{t.bbTypes[s.type]}</span>
                     {s === next && <span class="bb-is-next">{d.path.legend.next}</span>}
                     <span class="bb-when">{whenIso(s) ? <time datetime={whenIso(s)}>{when(s)}</time> : when(s)}</span>
+                    {s.page && <span class="bb-you" hidden data-parts={d.path.you.parts} data-done={d.path.you.done}></span>}
                   </p>
                 </div>
               </li>
@@ -306,3 +314,48 @@ const medium = (await getSettings()).medium;
   </section>
   </div>
 </Base>
+
+<script>
+  // The reader's own progress on the path: parts marked done on step pages (src/pages/[lang]/bug-bounty/[slug].astro),
+  // kept in this browser (localStorage, lvl:bb) and in save codes (src/scripts/saves.ts). Without JavaScript, or before
+  // anything is marked, the path looks the same as ever.
+  // Rules (checked by the build): no HTML from text, no network, no cookies, no inline styles; words come from the page.
+  import { FEATURES, LOADED, readItems, writeItems, type Feature } from "../../../scripts/saves";
+
+  const root = document.querySelector<HTMLElement>(".bb-hub");
+  const bb = FEATURES.find((f) => f.name === "bb");
+  const mine = root?.querySelector<HTMLElement>(".bb-mine");
+  if (root && bb && mine) start(root, bb, mine);
+
+  function start(root: HTMLElement, bb: Feature, mine: HTMLElement) {
+    const rows = [...root.querySelectorAll<HTMLElement>(".bb-s[data-items]")];
+    const line = mine.querySelector<HTMLElement>(".bb-mine-t");
+    const fill = (s: string, v: Record<string, number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m));
+    function paint() {
+      const got = readItems(bb);
+      let done = 0;
+      for (const row of rows) {
+        const items = (row.dataset.items ?? "").split(" ").filter(Boolean);
+        const n = items.filter((id) => got.has(id)).length;
+        const all = items.length > 0 && n === items.length;
+        if (all) done++;
+        row.classList.toggle("mine", all);
+        const you = row.querySelector<HTMLElement>(".bb-you");
+        if (you) {
+          you.hidden = n === 0;
+          you.textContent = all ? you.dataset.done ?? "" : fill(you.dataset.parts ?? "", { n, total: items.length });
+        }
+      }
+      mine.hidden = got.size === 0;
+      if (line) line.textContent = fill(mine.dataset.words ?? "", { n: done, total: Number(mine.dataset.total) });
+    }
+    mine.querySelector<HTMLButtonElement>(".bb-mine-reset")?.addEventListener("click", (e) => {
+      if (!window.confirm((e.currentTarget as HTMLElement).dataset.ask ?? "")) return;
+      writeItems(bb, new Set());
+      paint();
+    });
+    window.addEventListener(LOADED, paint);
+    window.addEventListener("storage", (e) => { if (e.key === bb.key || e.key === null) paint(); });
+    paint();
+  }
+</script>

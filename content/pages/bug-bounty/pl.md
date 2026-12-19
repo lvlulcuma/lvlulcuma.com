@@ -60,6 +60,13 @@ basics:
 path:
   heading: "Ścieżka"
   intro: "Cztery etapy, a każdy kończy się punktem kontrolnym: celem do osiągnięcia przed kolejnym etapem. Przechodź kroki po kolei. Każdy staje się linkiem, gdy tylko zostanie opisany."
+  you:   # the reader's own progress (only with JavaScript on, once a part is marked done on a step page): kept in this browser and in save codes. {n} and {total} are filled in
+    progress: "Twój postęp: ukończono {n} z {total} kroków."
+    kept: "Zapisany w tej przeglądarce. Aby go przenieść, wpisz save w terminalu."
+    parts: "{n} z {total} części"
+    done: "Ukończony"
+    reset: "Zacznij od nowa"
+    reset_ask: "Wyczyścić twój postęp na ścieżce w tej przeglądarce?"
   legend:   # the key above the path
     done: "Opisany"
     next: "Następny"

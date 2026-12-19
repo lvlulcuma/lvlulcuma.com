@@ -75,10 +75,11 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     - "Konsola otwarta. Dobry instynkt: strony często zapisują tu więcej, niż pokazują."
     - "Twoja flaga: {flag}"
     - "Kolejnych 7 jest ukrytych na tej stronie: {ctf}"
-  save_none: "save: na razie nie ma czego zapisać. Do kodu trafiają flagi znalezione w Capture the flag."   # save: progress lives in this browser only; a save code carries it to another browser or device (src/scripts/saves.ts)
+  save_none: "save: na razie nie ma czego zapisać. Do kodu trafiają flagi znalezione w Capture the flag i części ścieżki bug bounty oznaczone jako zrobione."   # save: progress lives in this browser only; a save code carries it to another browser or device (src/scripts/saves.ts)
   save_code: "Kod zapisu:"   # printed above the code
   save_holds: "Zawiera: {what}."   # {what} = save_ctf, filled in
   save_ctf: "Capture the flag, {n} z {total} flag"
+  save_bb: "ścieżka bug bounty, zrobione części: {n}"
   save_copied: "Skopiowano. W innej przeglądarce lub na innym urządzeniu wpisz load i wklej kod."
   save_how: "W innej przeglądarce lub na innym urządzeniu wpisz load i ten kod."   # when the browser doesn't allow copying
   load_what: "load: jaki kod? Wpisz save tam, gdzie jest postęp, a potem tutaj load i kod."

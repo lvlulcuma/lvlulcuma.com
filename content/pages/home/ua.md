@@ -75,10 +75,11 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     - "Ви відкрили консоль. Добрий інстинкт: сайти часто пишуть сюди більше, ніж показують."
     - "Ваш прапор: {flag}"
     - "Ще 7 сховано на цьому сайті: {ctf}"
-  save_none: "save: зберігати поки нічого. У код потрапляють прапори, знайдені в «Захопленні прапора»."   # save: progress lives in this browser only; a save code carries it to another browser or device (src/scripts/saves.ts)
+  save_none: "save: зберігати поки нічого. У код потрапляють прапори, знайдені в «Захопленні прапора», і частини шляху bug bounty, позначені як виконані."   # save: progress lives in this browser only; a save code carries it to another browser or device (src/scripts/saves.ts)
   save_code: "Ваш код збереження:"   # printed above the code
   save_holds: "У ньому: {what}."   # {what} = save_ctf, filled in
   save_ctf: "«Захоплення прапора», {n} з {total} прапорів"
+  save_bb: "шлях bug bounty, виконано частин: {n}"
   save_copied: "Скопійовано. В іншому браузері чи на іншому пристрої введіть load і вставте код."
   save_how: "В іншому браузері чи на іншому пристрої введіть load і цей код."   # when the browser doesn't allow copying
   load_what: "load: який код? Введіть save там, де ваш прогрес, а тоді тут — load і код."

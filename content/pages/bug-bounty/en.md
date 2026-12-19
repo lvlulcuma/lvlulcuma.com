@@ -60,6 +60,13 @@ basics:
 path:
   heading: "The path"
   intro: "Four phases, each closed by a gate: a goal to reach before the next phase starts. Take the steps in order. Each one becomes a link once it's written up."
+  you:   # the reader's own progress (only with JavaScript on, once a part is marked done on a step page): kept in this browser and in save codes. {n} and {total} are filled in
+    progress: "Your progress: {n} of {total} steps done."
+    kept: "Saved in this browser. To move it, type save in the terminal."
+    parts: "{n} of {total} parts"   # beside a step with some of its parts marked done
+    done: "Done"                     # beside a step with all its parts marked done
+    reset: "Start over"
+    reset_ask: "Clear your progress on the path in this browser?"
   legend:   # the key above the path
     done: "Written up"
     next: "Next"

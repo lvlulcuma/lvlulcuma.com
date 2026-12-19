@@ -22,6 +22,7 @@ import { today } from "../../../lib/changes";
 import { fillGuideRefs, fillLanes, getPage } from "../../../lib/content";
 import { getIdeas } from "../../../lib/lab";
 import { getJobs, getLearn, getTopics } from "../../../lib/roadmap";
+import saveIds from "../../../lib/save-ids.json";
 
 export async function getStaticPaths() {
   const paths = [];
@@ -45,7 +46,7 @@ const words = (await getPage("bug-bounty", lang)).data;
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 const day = (x: Date) => `${dayMonth(x, lang)} ${x.getUTCFullYear()}`;
 const other = (l: Lang) => (l !== lang ? HTML_LANG[l] : undefined);
-for (const k of ["bbStepN", "bbPhaseN", "bbWorked", "bbWeek", "bbTime", "bbTheory", "bbTopics", "bbCwes", "bbPrev", "bbNext", "bbPath", "bbPathCount", "bbLab", "bbPartN", "bbParts", "bbOptional", "bbDoneWhen", "bbHoursBy", "bbSnag", "bbFix", "bbFinish"])
+for (const k of ["bbStepN", "bbPhaseN", "bbWorked", "bbWeek", "bbTime", "bbTheory", "bbTopics", "bbCwes", "bbPrev", "bbNext", "bbPath", "bbPathCount", "bbLab", "bbPartN", "bbParts", "bbOptional", "bbMarkDone", "bbPartsDone", "bbStepDone", "bbDoneWhen", "bbHoursBy", "bbSnag", "bbFix", "bbFinish"])
   if (!t[k]) throw new Error(`content/ui/${lang}.yml: ${k} is missing.`);
 
 // The language switch sends languages this step isn't written in yet to the hub instead.
@@ -86,11 +87,24 @@ const partOf = pts.map((p) => {
 const needed = partOf.filter((p) => !p.optional).length;
 if (partOf.some((p, i) => p.optional && partOf.slice(i).some((q) => !q.optional)))
   throw new Error(`${file}: an optional part (<!-- optional -->) comes after every other part of "What to do".`);
-secs[1] = intro + (pts.length ? `<div class="bbs-map-w"><p class="bbs-map-h">${fill(t.bbParts, { n: needed })}</p><ol class="bbs-map">${
-  partOf.map((p, i) => `<li${p.optional ? ' class="opt"' : ""}><a href="#${p.id}">${p.optional ? '<span class="bbs-m-n" aria-hidden="true">+</span>' : `<span class="bbs-m-n">${i + 1}</span>`}<span class="bbs-m-t">${p.title}${p.optional ? `<span class="bbs-m-o">${t.bbOptional}</span>` : ""}</span></a></li>`).join("")
+// Each part's "Done when" box gets a checkbox to mark the part done (shown only by the script at the end; progress stays
+// in the reader's browser under lvl:bb and goes into save codes, src/scripts/saves.ts). A part's item is
+// "<step>:<number>" ("<step>:+" for the optional one), so it's the same in every language; save codes keep one bit per
+// item in the order of "bb" in src/lib/save-ids.json, so a published step's parts are never renumbered.
+const itemOf = (i: number) => `${step.slug}:${partOf[i].optional ? "+" : i + 1}`;
+const tickRe = /<div class="bbs-done">[\s\S]*?<\/div>(?![\s\S]*<div class="bbs-done">)/;
+partOf.forEach((p, i) => {
+  if (!(saveIds.bb as string[]).includes(itemOf(i)))
+    throw new Error(`${file}: the part "${p.title}" has no place in save codes. Add "${itemOf(i)}" at the end of "bb" in src/lib/save-ids.json.`);
+  if (!tickRe.test(pts[i])) throw new Error(`${file}: the part "${p.title}" ends without a **${t.bbDoneWhen}** line.`);
+});
+const tick = (i: number) => `<label class="bbs-tick" hidden><input type="checkbox" data-item="${itemOf(i)}"><span>${t.bbMarkDone}</span></label>`;
+const withTick = (p: string, i: number) => p.replace(tickRe, (box) => box.replace(/<\/div>$/, `${tick(i)}</div>`));
+secs[1] = intro + (pts.length ? `<div class="bbs-map-w"><p class="bbs-map-h">${fill(t.bbParts, { n: needed })}<span class="bbs-prog" aria-live="polite" data-words="${t.bbPartsDone}" data-total="${needed}"></span></p><ol class="bbs-map">${
+  partOf.map((p, i) => `<li${p.optional ? ' class="opt"' : ""} data-item="${itemOf(i)}"><a href="#${p.id}">${p.optional ? '<span class="bbs-m-n" aria-hidden="true">+</span>' : `<span class="bbs-m-n">${i + 1}</span>`}<span class="bbs-m-t">${p.title}${p.optional ? `<span class="bbs-m-o">${t.bbOptional}</span>` : ""}</span></a></li>`).join("")
 }</ol></div>` : "") + pts.map((p, i) => partOf[i].optional
-  ? `<section class="bbs-part opt"><p class="bbs-tab">${t.bbOptional}</p>${p.replace(OPTIONAL, "")}</section>`
-  : `<section class="bbs-part"><p class="bbs-tab">${fill(t.bbPartN, { n: i + 1, total: needed })}</p>${p}</section>`).join("");
+  ? `<section class="bbs-part opt" data-item="${itemOf(i)}"><p class="bbs-tab">${t.bbOptional}</p>${withTick(p.replace(OPTIONAL, ""), i)}</section>`
+  : `<section class="bbs-part" data-item="${itemOf(i)}"><p class="bbs-tab">${fill(t.bbPartN, { n: i + 1, total: needed })}</p>${withTick(p, i)}</section>`).join("");
 // How it went: big numbers, the hours as rows of quarter-hour squares, what broke and its fix, then the text.
 // A length of time as the notes give it: 4.33 → "4 h 20 min", 0.5 → "30 min", 2 → "2 h".
 const dur = (h: number) => {
@@ -111,7 +125,7 @@ if (w) {
 if (d.reports.length) secs[4] += `<ul class="bbs-reports">${d.reports.map((r) => `<li><a href="${r.url}"><span class="bbs-r-m"><span>${r.where}</span><span>${r.year}</span></span><span class="bbs-r-t">${r.title}&nbsp;<span class="arr" aria-hidden="true"></span></span><span class="bbs-r-l">${r.line}</span><span class="bbs-r-paid">${r.paid}</span></a></li>`).join("")}</ul>`;
 // Done when: the finish line, with the next step under it.
 const nextLine = next ? `<p class="bbs-next"><span class="bbs-next-k">${t.bbNext} · ${fill(t.bbStepN, { n: next.n })}</span>${next.page ? `<a href="${stepHref(next.page)}">${next.title}</a>` : `<span class="bbs-next-t">${next.title}</span>`}<span class="bbs-next-d">${when(next)}</span></p>` : "";
-secs[5] = secs[5].slice(0, headEnd(secs[5])) + `<div class="bbs-finish"><p class="bbs-finish-k">${t.bbFinish}</p>${secs[5].slice(headEnd(secs[5]))}${nextLine}</div>`;
+secs[5] = secs[5].slice(0, headEnd(secs[5])) + `<div class="bbs-finish"><p class="bbs-finish-k">${t.bbFinish}</p>${secs[5].slice(headEnd(secs[5]))}<p class="bbs-fin-mine" hidden>${t.bbStepDone}</p>${nextLine}</div>`;
 const body = secs.map((x, i) => `<section class="bbs-sec bbs-s${i + 1}">${x}</section>`).join("");
 
 // The text split at its picture lines: [text, name, text, name, text, …], checked as in guides and topic pages: every
@@ -239,3 +253,52 @@ const near = [
     </ul>
   </section>
 </Base>
+
+<script>
+  // Marking parts done: a checkbox in each part's "Done when" box. Without JavaScript they stay hidden and the page reads
+  // the same. Progress stays in this browser (localStorage, lvl:bb) and goes into save codes (src/scripts/saves.ts).
+  // Rules (checked by the build): no HTML from text, no network, no cookies, no inline styles; words come from the page.
+  import { FEATURES, LOADED, readItems, writeItems, type Feature } from "../../../scripts/saves";
+
+  const root = document.querySelector<HTMLElement>(".bbstep");
+  const bb = FEATURES.find((f) => f.name === "bb");
+  const boxes = [...(root?.querySelectorAll<HTMLInputElement>(".bbs-tick input") ?? [])];
+  if (root && bb && boxes.length) start(root, bb, boxes);
+
+  function start(root: HTMLElement, bb: Feature, boxes: HTMLInputElement[]) {
+    const prog = root.querySelector<HTMLElement>(".bbs-prog");
+    const fin = root.querySelector<HTMLElement>(".bbs-fin-mine");
+    const needed = boxes.map((b) => b.dataset.item ?? "").filter((id) => !id.endsWith(":+"));
+    const total = Number(prog?.dataset.total ?? needed.length);
+    function paint() {
+      const got = readItems(bb);
+      for (const b of boxes) {
+        const id = b.dataset.item ?? "";
+        b.checked = got.has(id);
+        for (const el of root.querySelectorAll<HTMLElement>(`[data-item="${CSS.escape(id)}"]`)) el.classList.toggle("is-done", b.checked);
+        b.closest(".bbs-done")?.classList.toggle("is-done", b.checked);
+      }
+      const n = needed.filter((id) => got.has(id)).length;
+      const text = n ? (prog?.dataset.words ?? "").replace("{n}", String(n)).replace("{total}", String(total)) : "";
+      if (prog && prog.textContent !== text) prog.textContent = text;
+      const all = needed.length > 0 && n === needed.length;
+      if (fin) fin.hidden = !all;
+      fin?.closest(".bbs-finish")?.classList.toggle("is-done", all);
+    }
+    for (const b of boxes) {
+      b.closest("label")?.removeAttribute("hidden");
+      b.addEventListener("change", () => {
+        const got = readItems(bb);
+        if (b.checked) got.add(b.dataset.item ?? "");
+        else got.delete(b.dataset.item ?? "");
+        writeItems(bb, got);
+        paint();
+      });
+    }
+    // A code loaded in the terminal, or progress changed in another tab.
+    window.addEventListener(LOADED, paint);
+    window.addEventListener("storage", (e) => { if (e.key === bb.key || e.key === null) paint(); });
+    paint();
+    root.classList.add("is-live");
+  }
+</script>

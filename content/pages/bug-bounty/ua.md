@@ -60,6 +60,13 @@ basics:
 path:
   heading: "Шлях"
   intro: "Чотири етапи, і кожен завершується контрольною точкою — метою, якої треба досягти перед наступним етапом. Проходьте кроки по порядку. Кожен стає посиланням, щойно його описано."
+  you:   # the reader's own progress (only with JavaScript on, once a part is marked done on a step page): kept in this browser and in save codes. {n} and {total} are filled in
+    progress: "Ваш прогрес: виконано {n} з {total} кроків."
+    kept: "Збережено в цьому браузері. Щоб перенести, введіть save у терміналі."
+    parts: "{n} з {total} частин"
+    done: "Виконано"
+    reset: "Почати знову"
+    reset_ask: "Стерти ваш прогрес на шляху в цьому браузері?"
   legend:   # the key above the path
     done: "Описано"
     next: "Наступний"
