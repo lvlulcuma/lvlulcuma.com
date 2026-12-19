@@ -74,7 +74,8 @@ nav.lang a[hreflang="uk"][aria-current="true"] {
 
 /* Path bar */
 .path { font-family: var(--mono); font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--paper); }
-.path .wrap { padding-top: 9px; padding-bottom: 9px; display: flex; flex-wrap: wrap; gap: 0 6px; align-items: center; }
+.path .wrap { padding-top: 9px; padding-bottom: 9px; display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; }
+.path nav { display: flex; flex-wrap: wrap; gap: 0 6px; align-items: center; min-width: 0; }
 .path a { color: var(--ink); text-decoration: none; }
 .path a:hover { text-decoration: underline; }
 .path .sep { color: var(--line); }
@@ -1417,6 +1418,17 @@ footer.site .wrap { display: grid; grid-template-columns: auto 1fr auto; align-i
 .foot-links a { color: var(--ink); }
 .foot-links a span { display: none; }
 
+/* The "Terminal" button at the right end of the path bar, on every page but home (shown by the drop-down terminal's
+   script; hidden without JavaScript). The _ blinks like the brand's cursor; the key is left out on touch screens.
+   Negative margins keep the bar its usual height. */
+.path-term { flex: none; display: inline-flex; align-items: center; gap: 7px; margin: -4px 0; padding: 3px 5px 3px 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 500 12px/1.45 var(--mono); cursor: pointer; transition: border-color .15s, color .15s; }
+.path-term .pt-i { color: var(--accent); font-weight: 600; }
+.path-term kbd { font-size: 11px; line-height: 1.45; }
+.path-term:hover, .path-term:focus-visible { border-color: var(--accent); color: var(--accent); }
+.path-term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.path-term[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .path-term .pt-i span { animation: blink 1.2s steps(1, end) infinite; } }
+@media (pointer: coarse) { .path-term { padding-right: 9px; } .path-term kbd { display: none; } }
 /* The footer's "Terminal" button (shown by the drop-down terminal's script; hidden without JavaScript). */
 .foot-term { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
 .foot-term:hover { color: var(--accent); }
