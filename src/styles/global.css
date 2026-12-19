@@ -2350,7 +2350,8 @@ dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transp
 /* The reader's own progress (only with JavaScript on): a box like the page's box on the left, with how many steps are
    done (a square per step: filled when done, outlined when started), the save code with Copy, a reminder when it isn't
    copied since the latest progress, a line for Safari readers only, a form that loads a code, and Start over. Above
-   the path on smaller screens; in the right column on wide ones, where it follows you down the page. */
+   the path on smaller screens; in the right column on wide ones, where it stays beside the title (the owner's pick:
+   fixed in place, not following you down the page). */
 .bb-mine { margin: 16px 0 0; padding: 0; border: 1px solid color-mix(in srgb, var(--tip) 55%, var(--line)); background: linear-gradient(170deg, color-mix(in srgb, var(--tip) 10%, var(--panel)) 0%, color-mix(in srgb, var(--tip) 3%, var(--panel)) 40%, var(--panel) 75%); box-shadow: 0 10px 28px -16px color-mix(in srgb, var(--tip) 38%, transparent); font-size: 13.5px; line-height: 1.45; }
 .bb-mine[hidden] { display: none; }
 .bb-mine p { margin: 0; }
@@ -2383,10 +2384,11 @@ dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transp
 .bb-mine-reset { display: block; margin: 0 16px 12px; padding: 0; border: 0; background: none; font-family: var(--mono); font-size: 12.5px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .bb-mine-reset:hover, .bb-mine-reset:focus-visible { color: var(--accent); }
 @media (min-width: 1340px) {
-  /* Wide screens: in the right column, level with the title, following you down the page like the box on the left. */
+  /* Wide screens: in the right column, level with the title, where it stays as the page scrolls. Taken out of the
+     flow, so it never pushes the page down. */
   .bb-hub { position: relative; }
-  .bb-mine-w { position: absolute; top: 0; bottom: 0; left: calc(100% + 56px); width: 224px; }
-  .bb-mine { position: sticky; top: 24px; margin: 0; }
+  .bb-mine-w { position: absolute; top: 0; left: calc(100% + 56px); width: 224px; }
+  .bb-mine { margin: 0; }
 }
 @media (min-width: 1400px) { .bb-mine-w { width: 256px; } }
 .bb-s.mine .bb-sq { border-color: var(--tip); background: var(--tip); color: var(--panel); }
