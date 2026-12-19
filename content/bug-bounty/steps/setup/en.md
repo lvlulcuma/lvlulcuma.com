@@ -6,7 +6,7 @@ date: 2026-12-17
 week: 1
 from: 2026-12-14
 to: 2026-12-16
-hours: 4
+hours: 4.33
 cwe: []
 topics: [web-basics, web-app-testing]
 lab: web-app-hacking
@@ -110,13 +110,14 @@ visuals:
     caption: "Click <strong>Send</strong> and compare the two answers. If the request also has a <code>token</code> cookie, swap that too."
 went:
   stats:
-    - { n: "4 h", label: "spent, of the 6¾ planned" }
+    - { n: "4 h 20 min", label: "spent, of about 7 planned" }
     - { n: "2 h", label: "on Burp and its tutorials, the longest part" }
     - { n: "1", label: "snag, fixed in about:config" }
   hours:
     - { part: "Burp and its tutorials", h: 2 }
-    - { part: "The practice lab", h: 1 }
     - { part: "The journal and calendar", h: 0.5 }
+    - { part: "The practice lab", h: 1 }
+    - { part: "The two accounts", h: 0.33 }
     - { part: "The notes", h: 0.5 }
   snags:
     - problem: "Juice Shop's traffic from the Firefox testing profile didn't show up in Burp."
@@ -140,6 +141,9 @@ reports:
     year: 2025
     paid: "$1,200 · P3"
     line: "Changing one ID can open up an admin-only action."
+revisions:
+  - date: 2026-12-18
+    note: "Adds the 20 minutes the two test accounts took."
 sources:
   - name: "PortSwigger: Download and install Burp Suite"
     url: "https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install"

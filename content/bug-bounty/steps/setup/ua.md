@@ -6,7 +6,7 @@ date: 2026-12-17
 week: 1
 from: 2026-12-14
 to: 2026-12-16
-hours: 4
+hours: 4.33
 cwe: []
 topics: [web-basics, web-app-testing]
 lab: web-app-hacking
@@ -105,13 +105,14 @@ visuals:
     caption: "Натисніть <strong>Send</strong> і порівняйте дві відповіді. Якщо в запиті є ще й cookie <code>token</code>, замініть і його."
 went:
   stats:
-    - { n: "4 год", label: "витрачено із запланованих 6¾" }
+    - { n: "4 год 20 хв", label: "витрачено із приблизно 7 запланованих" }
     - { n: "2 год", label: "на Burp і його посібники, найдовша частина" }
     - { n: "1", label: "заминка, виправлена в about:config" }
   hours:
     - { part: "Burp і його посібники", h: 2 }
-    - { part: "Навчальна лабораторія", h: 1 }
     - { part: "Журнал і календар", h: 0.5 }
+    - { part: "Навчальна лабораторія", h: 1 }
+    - { part: "Два акаунти", h: 0.33 }
     - { part: "Нотатки", h: 0.5 }
   snags:
     - problem: "Трафік Juice Shop з тестового профілю Firefox не з'являвся в Burp."
@@ -135,6 +136,9 @@ reports:
     year: 2025
     paid: "$1 200 · P3"
     line: "Зміна одного ідентифікатора відкриває дію, доступну лише адміністраторові."
+revisions:
+  - date: 2026-12-18
+    note: "Додано 20 хвилин, які забрали два тестові акаунти."
 sources:
   - name: "PortSwigger: Download and install Burp Suite"
     url: "https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install"
