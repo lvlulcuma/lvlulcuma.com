@@ -257,6 +257,7 @@ The journal is where every lab, report and idea goes from now on, in plain Markd
 Obsidian. Set up its skeleton now, so the next steps only fill it in.
 
 <!-- pic: journal -->
+<!-- guide: set-up-hacking-journal -->
 
 1. Make the five folders above.
 2. Make two templates with the lines shown above: one for lab notes, one for the weekly log.

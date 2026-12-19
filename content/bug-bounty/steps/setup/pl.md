@@ -255,6 +255,7 @@ Dziennik to miejsce na każde laboratorium, każdy raport i każdy pomysł od te
 do notatek, na przykład Obsidian. Przygotuj teraz jego szkielet, żeby kolejne kroki tylko go wypełniały.
 
 <!-- pic: journal -->
+<!-- guide: set-up-hacking-journal -->
 
 1. Utwórz pięć folderów pokazanych wyżej.
 2. Utwórz dwa szablony z wierszami pokazanymi wyżej: dla notatek z laboratoriów i dla tygodniowego dziennika.
