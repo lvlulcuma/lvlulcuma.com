@@ -1,0 +1,208 @@
+---
+// The CTF hunt: eight flags hidden around the site, each behind one recon skill. Not in the menu: the home page's
+// terminal (`ls -a` → `.ctf/`) and "New this week" lead here.
+// Text: content/pages/ctf/<lang>.md. The flags and where they hide: src/lib/ctf-flags.json. This page carries only
+// each flag's SHA-256 hash; scripts/check-ctf.mjs makes sure no flag ever shows up here in the open.
+// Everything a reader needs (where to start, hints, walkthroughs) is plain HTML in <details> folds. The script at the
+// end only adds the flag box: it hashes what's pasted in, marks the card and keeps found flags in localStorage.
+import { createHash } from "node:crypto";
+import Base from "../../layouts/Base.astro";
+import { langPaths, ui, type Lang } from "../../i18n/ui";
+import { getPage } from "../../lib/content";
+import ctf from "../../lib/ctf-flags.json";
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const page = await getPage("ctf", lang);
+const d = page.data;
+const file = `content/pages/ctf/${lang}.md`;
+const need = (v: unknown, where: string) => {
+  if (v === undefined || v === null || v === "") throw new Error(`${file}: "${where}" is missing.`);
+  return v as any;
+};
+for (const k of ["title", "intro", "key", "picture_alt", "how", "rules", "check", "labels", "flags_heading", "flags"]) need(d[k], k);
+need(d.rules.label, "rules → label");
+for (const k of ["heading", "label", "placeholder", "button", "progress", "ok", "again", "wrong", "empty", "done", "done_link", "done_link_text", "reset", "reset_ask", "cleared", "nojs"]) need(d.check[k], `check → ${k}`);
+for (const k of ["easy", "medium", "skill", "start", "hint", "walk", "why", "found"]) need(d.labels[k], `labels → ${k}`);
+
+// The cards follow src/lib/ctf-flags.json, so the text and the flags can't drift apart.
+const sha = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
+const cards = ctf.flags.map((f, i) => {
+  const c = (d.flags as any[]).find((x) => x.id === f.id);
+  if (!c) throw new Error(`${file}: flags → ${f.id} is missing (src/lib/ctf-flags.json has it).`);
+  for (const k of ["level", "title", "skill", "start", "hints", "walk", "why"]) need(c[k], `flags → ${f.id} → ${k}`);
+  if (!d.labels[c.level]) throw new Error(`${file}: flags → ${f.id} → level "${c.level}" has no label.`);
+  return { ...c, n: String(i + 1).padStart(2, "0"), hash: sha(f.flag) };
+});
+if ((d.flags as any[]).length !== cards.length) throw new Error(`${file}: flags has an id that src/lib/ctf-flags.json doesn't.`);
+const total = String(cards.length);
+
+/** "/colophon/" → this site's page in this language; addresses starting with "/." (security.txt) stay as they are. */
+const href = (link: string) => (link.startsWith("/.") ? link : `/${lang}/${link.replace(/^\/+/, "")}`);
+/** Text with `code` in backticks → pieces to show as text or as code (no HTML from strings). */
+const bits = (s: string) => String(s).split("`").map((text, i) => ({ text, code: i % 2 === 1 }));
+const fill = (s: string, v: Record<string, string>) => String(s).replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);
+
+// Words the script shows, written into the page (the script has none of its own).
+const words: [string, string][] = [
+  ...["ok", "again", "wrong", "empty", "done", "reset_ask", "cleared", "progress"].map((k) => [k, fill(d.check[k], { total })] as [string, string]),
+];
+const sections = [
+  { slug: "how", text: d.how.heading },
+  { slug: "rules", text: d.rules.heading },
+  { slug: "check", text: d.check.heading },
+  { slug: "flags", text: d.flags_heading },
+];
+---
+<Base lang={lang} nav="ctf" title={d.title} description={d.intro} block={{
+    key: d.key,
+    contents: sections,
+    rows: [[t.updated, page.updated]],
+    strip: [`${t.updated} ${page.updated}`],
+  }}>
+  <div class="ctf">
+    <div class="ctf-hero">
+      <img class="ctf-pic" src="/ctf/flag.png" width="16" height="16" alt={d.picture_alt} />
+      <div>
+        <h1>{d.title}</h1>
+        <p class="lede">{d.intro}</p>
+      </div>
+    </div>
+
+    <h2 id="how">{d.how.heading}</h2>
+    <ol class="ctf-how">
+      {(d.how.items as any[]).map((it) => (
+        <li><strong>{it.title}</strong><span>{bits(it.text).map((b) => (b.code ? <code>{b.text}</code> : b.text))}</span></li>
+      ))}
+    </ol>
+
+    <h2 id="rules">{d.rules.heading}</h2>
+    <aside class="callout callout-warning ctf-rules">
+      <p class="callout-label">{d.rules.label}</p>
+      <ul>
+        {(d.rules.items as any[]).map((r) => (
+          <li>{r.text}{r.link && <> <a href={href(r.link)}>{r.link_text}&nbsp;<span class="arr" aria-hidden="true"></span></a></>}</li>
+        ))}
+      </ul>
+    </aside>
+
+    <h2 id="check">{d.check.heading}</h2>
+    <section class="ctf-check" aria-labelledby="check">
+      <noscript><p class="ctf-nojs">{d.check.nojs}</p></noscript>
+      <div class="ctf-live">
+        <div class="ctf-progress">
+          <ol class="ctf-sq" aria-hidden="true">{cards.map((c) => <li data-id={c.id}></li>)}</ol>
+          <p class="ctf-count">{fill(d.check.progress, { n: "0", total })}</p>
+        </div>
+        <form class="ctf-form">
+          <label for="ctf-in">{d.check.label}</label>
+          <input id="ctf-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={d.check.placeholder} />
+          <button type="submit">{d.check.button}</button>
+        </form>
+        <p class="ctf-msg" aria-live="polite"></p>
+        <p class="ctf-done" hidden>{fill(d.check.done, { total })} <a href={href(d.check.done_link)}>{d.check.done_link_text}&nbsp;<span class="arr" aria-hidden="true"></span></a></p>
+        <button type="button" class="ctf-reset" hidden>{d.check.reset}</button>
+      </div>
+      <template class="ctf-words">{words.map(([k, v]) => <p data-k={k}>{v}</p>)}</template>
+    </section>
+
+    <h2 id="flags">{d.flags_heading}</h2>
+    <ol class="ctf-cards">
+      {cards.map((c) => (
+        <li class="ctf-card" id={`flag-${c.id}`} data-id={c.id} data-hash={c.hash} data-title={c.title}>
+          <p class="ctf-top"><span class="ctf-n">{c.n}</span><span class={`ctf-lvl ${c.level}`}>{d.labels[c.level]}</span><span class="ctf-got">{d.labels.found}</span></p>
+          <h3>{c.title}</h3>
+          <dl class="ctf-facts">
+            <dt>{d.labels.skill}</dt><dd>{c.skill}</dd>
+            <dt>{d.labels.start}</dt><dd>{c.start.link ? <a href={href(c.start.link)}>{c.start.text}</a> : c.start.text}</dd>
+          </dl>
+          {(c.hints as string[]).map((h, i) => (
+            <details class="ctf-fold"><summary>{fill(d.labels.hint, { n: String(i + 1) })}</summary><p>{bits(h).map((b) => (b.code ? <code>{b.text}</code> : b.text))}</p></details>
+          ))}
+          <details class="ctf-fold ctf-walk">
+            <summary>{d.labels.walk}</summary>
+            <ol>{(c.walk as string[]).map((s) => <li>{bits(s).map((b) => (b.code ? <code>{b.text}</code> : b.text))}</li>)}</ol>
+            <p class="ctf-why"><strong>{d.labels.why}</strong> {bits(c.why).map((b) => (b.code ? <code>{b.text}</code> : b.text))}</p>
+          </details>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+
+<script>
+  // The flag box. Without it the page still has everything; this only checks flags and remembers the found ones.
+  // Rules (checked by the build): no HTML from text, no network, no cookies, no inline styles; words come from the page.
+  const root = document.querySelector<HTMLElement>(".ctf");
+  const form = root?.querySelector<HTMLFormElement>(".ctf-form");
+  const input = root?.querySelector<HTMLInputElement>("#ctf-in");
+  const tpl = root?.querySelector<HTMLTemplateElement>(".ctf-words");
+  if (root && form && input && tpl && window.crypto?.subtle) start(root, form, input, tpl);
+
+  function start(root: HTMLElement, form: HTMLFormElement, input: HTMLInputElement, tpl: HTMLTemplateElement) {
+    const words = new Map<string, string>();
+    for (const el of tpl.content.querySelectorAll<HTMLElement>("[data-k]")) words.set(el.dataset.k ?? "", el.textContent ?? "");
+    const say = (k: string, v: Record<string, string> = {}) =>
+      (words.get(k) ?? "").replace(/\{(\w+)\}/g, (m: string, n: string) => (n in v ? v[n] : m));
+    const cards = [...root.querySelectorAll<HTMLElement>(".ctf-card")];
+    const squares = [...root.querySelectorAll<HTMLElement>(".ctf-sq li")];
+    const count = root.querySelector<HTMLElement>(".ctf-count");
+    const msg = root.querySelector<HTMLElement>(".ctf-msg");
+    const done = root.querySelector<HTMLElement>(".ctf-done");
+    const reset = root.querySelector<HTMLButtonElement>(".ctf-reset");
+
+    // Found flags: their card ids only (never the flags), in this browser.
+    const KEY = "lvl:ctf";
+    const ids = new Set(cards.map((c) => c.dataset.id ?? ""));
+    const found = new Set<string>();
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+      if (Array.isArray(saved)) for (const id of saved) if (typeof id === "string" && ids.has(id)) found.add(id);
+    } catch {}
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...found])); } catch {} };
+
+    function paint() {
+      for (const c of cards) c.classList.toggle("is-found", found.has(c.dataset.id ?? ""));
+      for (const s of squares) s.classList.toggle("on", found.has(s.dataset.id ?? ""));
+      if (count) count.textContent = say("progress", { n: String(found.size) });
+      if (done) done.hidden = found.size < cards.length;
+      if (reset) reset.hidden = found.size === 0;
+    }
+    function tell(text: string, kind: "ok" | "bad" | "info") {
+      if (!msg) return;
+      msg.textContent = text;
+      msg.className = `ctf-msg ${kind}`;
+    }
+    async function sha256(text: string) {
+      const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+      return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const value = input.value.trim();
+      if (!value) return tell(say("empty"), "info");
+      const hash = await sha256(value);
+      const card = cards.find((c) => c.dataset.hash === hash);
+      if (!card) return tell(say("wrong"), "bad");
+      const id = card.dataset.id ?? "";
+      const title = card.dataset.title ?? "";
+      if (found.has(id)) return tell(say("again", { title }), "info");
+      found.add(id);
+      save();
+      paint();
+      input.value = "";
+      tell(found.size === cards.length ? `${say("ok", { title })} ${say("done")}` : say("ok", { title }), "ok");
+    });
+    reset?.addEventListener("click", () => {
+      if (!window.confirm(say("reset_ask"))) return;
+      found.clear();
+      save();
+      paint();
+      tell(say("cleared"), "info");
+    });
+    paint();
+    root.classList.add("is-live");
+  }
+</script>

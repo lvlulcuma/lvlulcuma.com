@@ -50,6 +50,13 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     - "rm: it is dangerous to operate recursively on '/'"
     - "rm: use --no-preserve-root to override this failsafe"
   exit: "There's nowhere to log out to. Type ls to look around."
+  not_dir: "{cmd}: {name}: Not a directory"
+  ctf_dir: "8 flags hidden on this site. Find them all"   # ls -a: the hidden .ctf/ folder (opens the CTF hunt)
+  ctf_file: "you weren't supposed to see this"   # ls -a: the hidden .flag file (cat .flag prints a CTF flag)
+  console:   # printed to the browser console (a CTF flag): {flag} = the flag, {ctf} = the CTF page's address
+    - "You opened the console. Good instinct: sites often log more than they show."
+    - "Here's your flag: {flag}"
+    - "7 more are hidden on this site: {ctf}"
 year:   # "{year} in articles", the last block: one card per month of this year and the days until the next article
   heading: "{year} in articles"
   intro: "One article a month, out on the last Monday. Each card is a month with its article."
@@ -100,6 +107,10 @@ changes:
 #   text:   optional: one short sentence, shown under the title
 #   link:   optional: a page on this site without the language, like "/guides/", or a full https:// address
 announcements:
+  - date: 2026-12-19
+    title: "New: a capture-the-flag hunt"
+    text: "Eight flags are hidden on this site, each behind a real recon skill. Hints included."
+    link: "/ctf/"
   - date: 2026-12-19
     title: "The home page menu takes commands"
     text: "Type help in the terminal on the home page: ls, cd, whoami and a few surprises."

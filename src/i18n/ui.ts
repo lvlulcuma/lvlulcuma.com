@@ -27,7 +27,7 @@ export const LANG_NAME: Record<Lang, string> = { en: "English", pl: "Polski", ua
 
 /** The menu, in the owner's order (16 Dec 2026). The home page's `ls` menu lists the sections in the same order. */
 export const NAV = ["news", "roadmap", "bug-bounty", "forensics", "articles", "guides", "research", "lab", "cwe", "about", "contact"] as const;
-export type NavKey = (typeof NAV)[number] | "colophon" | "home";
+export type NavKey = (typeof NAV)[number] | "colophon" | "home" | "ctf";
 
 export const TOPICS = ["research", "api", "lab"] as const;
 export type Topic = (typeof TOPICS)[number];

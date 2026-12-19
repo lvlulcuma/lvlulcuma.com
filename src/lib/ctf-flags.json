@@ -1,0 +1,13 @@
+{
+  "_": "The CTF hunt's flags (/<lang>/ctf/), in the order of the page's cards. Each `where` says where the flag hides. The build writes some of them itself (home page, 404 page); the rest are written into their files by hand (where: file). scripts/check-ctf.mjs checks after every build that each flag is really there, and that the CTF page itself shows only their SHA-256 hashes. Change a flag here and in its file together.",
+  "flags": [
+    { "id": "source", "flag": "lvl{v13w_s0urc3_f1rst}", "where": "an HTML comment in the home page (src/pages/[lang]/index.astro)" },
+    { "id": "console", "flag": "lvl{th3_c0ns0l3_t4lks_b4ck}", "where": "printed to the browser console by the home page's script (Base64 in the page)" },
+    { "id": "dotfile", "flag": "lvl{d0tf1l3s_h1d3_1n_pl41n_s1ght}", "where": "the home terminal: ls -a shows .flag, cat .flag prints it (Base64 in the page)" },
+    { "id": "robots", "flag": "lvl{r0b0ts_txt_1s_n0t_4_l0ck}", "where": "file: public/backstage.txt, named in a Disallow line of public/robots.txt" },
+    { "id": "css", "flag": "lvl{styl3sh33ts_k33p_s3cr3ts}", "where": "file: src/styles/global.css, the --ctf-flag custom property on :root" },
+    { "id": "header", "flag": "lvl{h34d3rs_t3ll_st0r13s}", "where": "file: public/_headers, an X-CTF-Flag header on /:lang/colophon/" },
+    { "id": "image", "flag": "lvl{m3t4d4t4_n3v3r_f0rg3ts}", "where": "file: public/ctf/flag.png, a PNG text chunk (Comment)" },
+    { "id": "base64", "flag": "lvl{b4s364_1s_n0t_3ncrypt10n}", "where": "the 404 page, Base64 after trace: (src/pages/404.astro)" }
+  ]
+}

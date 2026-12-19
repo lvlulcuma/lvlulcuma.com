@@ -20,6 +20,9 @@ import { getIncidents, getWeeks, weekHref, weekSpan } from "../../lib/news";
 import { getCwes } from "../../lib/cwe";
 import { getWriteups } from "../../lib/forensics";
 import { getSteps } from "../../lib/bug-bounty";
+// The CTF hunt (/<lang>/ctf/) hides three of its flags on this page: an HTML comment, a console message and a hidden
+// file in the terminal (`ls -a`). The last two are Base64 in the page, so reading the source finds only the first.
+import ctf from "../../lib/ctf-flags.json";
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -69,7 +72,7 @@ for (const r of LS) if (!ls[r.key]) throw new Error(`${file}: ls → ${r.key} is
 // ---- The menu's command line: every word it prints comes from `terminal:` in the home text, written into a
 // <template> the script reads (nothing is written in the script itself). A list (like `rm_root`) prints one line each.
 const tm = home.terminal ?? {};
-const TERM_KEYS = ["label", "placeholder", "placeholder_next", "try", "examples", "intro", "commands", "not_found", "opening", "no_such", "is_dir", "cat_what", "cat_open", "home", "whoami", "pwd", "sudo", "rm", "rm_root", "exit"];
+const TERM_KEYS = ["label", "placeholder", "placeholder_next", "try", "examples", "intro", "commands", "not_found", "opening", "no_such", "is_dir", "not_dir", "cat_what", "cat_open", "home", "whoami", "pwd", "sudo", "rm", "rm_root", "exit", "ctf_dir", "ctf_file", "console"];
 for (const k of TERM_KEYS) if (!tm[k]) throw new Error(`${file}: terminal → ${k} is missing.`);
 const TERM_CMDS = ["help", "ls", "cd", "cat", "whoami", "pwd", "date", "echo", "history", "clear"];
 for (const k of TERM_CMDS) if (!tm.commands[k]) throw new Error(`${file}: terminal → commands → ${k} is missing.`);
@@ -79,6 +82,10 @@ for (const [k, v] of Object.entries(tm)) {
   if (k === "commands") for (const c of TERM_CMDS) termWords.push([`cmd:${c}`, String(tm.commands[c])]);
   else for (const line of [v].flat()) termWords.push([k, String(line)]);
 }
+const ctfFlag = (id: string) => ctf.flags.find((f) => f.id === id)!.flag;
+const b64 = (s: string) => Buffer.from(s, "utf8").toString("base64");
+termWords.push(["ctf:href", `/${lang}/ctf/`], ["ctf:console", b64(ctfFlag("console"))], ["ctf:dotfile", b64(ctfFlag("dotfile"))]);
+const sourceComment = `<!-- ${ctfFlag("source")} · Comments like this one travel with the page: anyone who views the source can read them. -->`;
 
 // ---- Job spotlight: one job from the Roadmap, a different one each week. Picked by folder name,
 // so every language shows the same job. Jobs with a "what to learn" list come first: the card then
@@ -157,6 +164,7 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
   </section>
   <Announcements lang={lang} where="inline" />
 
+  <Fragment set:html={sourceComment} />
   <nav class="lsmenu-wrap" aria-label={home.ls_label ?? t.onSite}>
     <figure class="code shell-sh lsmenu">
       <figcaption>{t.codeTerminal}</figcaption>
@@ -318,9 +326,16 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
     const norm = (s: string) =>
       s.trim().toLowerCase().replace(/^["']+|["']+$/g, "").replace(/[\u2019\u02bc`]/g, "'").replace(/\s+/g, " ")
         .replace(/^~\/lvlulcuma\/?/, "").replace(/^\.\//, "").replace(/\/+$/, "").replace(/\.md$/, "");
+    // Hidden entries, shown only by `ls -a`: the CTF hunt's page and a file with one of its flags.
+    const unb64 = (k: string) => { try { return atob(say(k)[0] ?? ""); } catch { return ""; } };
+    const ctfHref = say("ctf:href")[0] ?? "";
+    const hidden = ctfHref ? [
+      { key: ".ctf", name: ".ctf/", dir: true, href: ctfHref, desc: say("ctf_dir")[0] ?? "" },
+      { key: ".flag", name: ".flag", dir: false, href: "", desc: say("ctf_file")[0] ?? "" },
+    ] : [];
     const find = (arg: string) => {
       const n = norm(arg);
-      return n ? sections.find((s) => norm(s.name) === n || s.key === n) : undefined;
+      return n ? [...sections, ...hidden].find((s) => norm(s.name) === n || s.key === n) : undefined;
     };
     const COMMANDS = ["help", "ls", "cd", "cat", "whoami", "pwd", "date", "echo", "history", "clear"];
     const EXTRA = ["open", "sudo", "rm", "exit", "logout"]; // work, but aren't in help: little surprises
@@ -362,9 +377,9 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       add(box);
     }
     function sectionRow(s: (typeof sections)[number]): [HTMLElement, string] {
-      const a = document.createElement("a");
+      const a = document.createElement(s.href ? "a" : "span");
       a.className = s.dir ? "dir" : "file";
-      a.href = s.href;
+      if (a instanceof HTMLAnchorElement) a.href = s.href;
       a.textContent = s.name;
       return [a, s.desc];
     }
@@ -401,7 +416,8 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
             return [name, say(`cmd:${c}`)[0] ?? ""];
           }));
         case "ls": {
-          if (!target) return table(sections.map(sectionRow));
+          const all = /(^|\s)-\w*a/.test(arg); // ls -a, -la, -al: hidden names too
+          if (!target) return table((all ? [...hidden, ...sections] : sections).map(sectionRow));
           const s = find(target);
           return s ? table([sectionRow(s)]) : lines("no_such", { cmd: "ls", arg: target });
         }
@@ -409,6 +425,7 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
         case "open": {
           if (!target || ["~", "..", "/", ".", "~/lvlulcuma", "-"].includes(target)) return lines("home");
           const s = find(target);
+          if (s && !s.href) return lines("not_dir", { cmd, name: s.name });
           return s ? go(s) : lines("no_such", { cmd, arg: target });
         }
         case "cat":
@@ -418,6 +435,7 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
           const s = find(target);
           if (!s) return lines("no_such", { cmd, arg: target });
           if (s.dir) return lines("is_dir", { name: s.name });
+          if (s.key === ".flag") return print([unb64("ctf:dotfile")]);
           print([s.desc]);
           return lines("cat_open", { name: s.name }, "muted");
         }
@@ -439,7 +457,7 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
         case "logout": return lines("exit");
       }
       const s = find(text); // a section's name on its own opens it
-      if (s) return go(s);
+      if (s?.href) return go(s);
       lines("not_found", { cmd: first });
     }
 
@@ -448,7 +466,8 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       const space = value.search(/\s/);
       const head = space < 0 ? "" : value.slice(0, space + 1).replace(/\s+$/, " ");
       const part = space < 0 ? value : value.slice(space + 1).trimStart();
-      const pool = space < 0 ? [...COMMANDS, ...sections.map((s) => s.name)] : sections.map((s) => s.name);
+      const names = [...sections, ...(part.startsWith(".") ? hidden : [])].map((s) => s.name);
+      const pool = space < 0 ? [...COMMANDS, ...names] : names;
       const hits = pool.filter((n) => n.toLowerCase().startsWith(part.toLowerCase()));
       if (!hits.length) return;
       if (hits.length === 1) {
@@ -506,6 +525,9 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       if (t.closest("a, button, input") || !window.getSelection()?.isCollapsed) return;
       input.focus({ preventScroll: true });
     });
+    // One of the CTF hunt's flags waits in the browser console, for readers who open the developer tools.
+    const consoleFlag = unb64("ctf:console");
+    if (consoleFlag && ctfHref) for (const l of say("console", { flag: consoleFlag, ctf: new URL(ctfHref, window.location.href).href })) console.log(l);
     root.classList.add("is-live");
   }
 </script>

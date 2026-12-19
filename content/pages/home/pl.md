@@ -50,6 +50,13 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     - "rm: rekurencyjne działanie na '/' jest niebezpieczne"
     - "rm: aby obejść to zabezpieczenie, użyj --no-preserve-root"
   exit: "Nie ma dokąd się wylogować. Wpisz ls, żeby się rozejrzeć."
+  not_dir: "{cmd}: {name}: Nie jest katalogiem"
+  ctf_dir: "8 flag ukrytych na tej stronie. Znajdź wszystkie"   # ls -a: the hidden .ctf/ folder (opens the CTF hunt)
+  ctf_file: "tego pliku nie miało być widać"   # ls -a: the hidden .flag file (cat .flag prints a CTF flag)
+  console:   # printed to the browser console (a CTF flag): {flag} = the flag, {ctf} = the CTF page's address
+    - "Konsola otwarta. Dobry instynkt: strony często zapisują tu więcej, niż pokazują."
+    - "Twoja flaga: {flag}"
+    - "Kolejnych 7 jest ukrytych na tej stronie: {ctf}"
 year:   # "{year} in articles", the last block: one card per month of this year and the days until the next article
   heading: "Artykuły w {year}"
   intro: "Jeden artykuł w miesiącu, zawsze w ostatni poniedziałek. Każda karta to miesiąc z jego artykułem."
@@ -101,6 +108,10 @@ changes:
 #   text:   optional: one short sentence, shown under the title
 #   link:   optional: a page on this site without the language, like "/guides/", or a full https:// address
 announcements:
+  - date: 2026-12-19
+    title: "Nowość: gra Capture the flag"
+    text: "Na stronie ukryto osiem flag, a za każdą stoi prawdziwa umiejętność rozpoznania. Z podpowiedziami."
+    link: "/ctf/"
   - date: 2026-12-19
     title: "Menu na stronie głównej przyjmuje polecenia"
     text: "Wpisz help w terminalu na stronie głównej: ls, cd, whoami i kilka niespodzianek."
