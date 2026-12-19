@@ -57,7 +57,7 @@ waits for its own pull request.
 
 ## 5. Saved state
 
-- Only when the feature needs it (a score, progress, found flags). Use `localStorage` with keys `lvl:<feature>`,
+- Only when the feature needs it (a score, progress, found flags, the terminal's history). Use `localStorage` with keys `lvl:<feature>`,
   every read and write inside `try { … } catch {}` (it can be off, full or blocked), and a visible way to reset it.
 - Nothing personal, nothing sent anywhere, no cookies. The site's privacy line stays true.
 - **Save codes** (`src/scripts/saves.ts`, Dec 2026) carry progress to another browser or device, or back after the
@@ -123,7 +123,9 @@ blocks out step by step (`.is-old`: the one before the newest at half, the rest 
 or under a mouse that has really moved there: `.is-pointing`, so a long answer that grew under a still pointer stays
 faded) and gives their links `tabindex="-1"`, so Tab reaches only the newest results; they stay clickable. An
 animation on these blocks must not hold its end state (`backwards`, not `both`), or it overrides the fade. The
-drop-down grows with its output down to the window's bottom (on phones, about half the screen, above the keyboard),
+terminals share what was typed: the last 100 commands under `lvl:history`, so ↑/↓ and `history` carry on from page
+to page (read again before each new line, so two tabs don't overwrite each other); `history -c` empties it. Save codes
+leave it out. The drop-down grows with its output down to the window's bottom (on phones, about half the screen, above the keyboard),
 then scrolls inside with the top edge fading out (`.is-scrolled`); `clear` takes it back to one line. In it, Tab goes
 round the newest results and the prompt (Shift+Tab backwards, Tab with text still completes), typing on a result goes
 back to the prompt, and an answer taller than the window opens at its first line. The home terminal is part of the

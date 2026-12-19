@@ -254,8 +254,26 @@ export function createTerminal(o: Options) {
   const homePage: Page = { name: "~/lvlulcuma", href: base };
 
   // ---- Commands
-  const history: string[] = [];
-  let pos = 0;
+  // What was typed, kept in this browser (localStorage, lvl:history) so ↑/↓ and `history` carry on from page to page and
+  // between the home terminal and the drop-down one: the last 100 commands; `history -c` empties it. Read again before
+  // each new line, so two open tabs don't overwrite each other. Without storage it simply lasts for the page.
+  const HIST = "lvl:history", KEEP = 100;
+  function stored(): string[] {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(HIST) ?? "[]");
+      return Array.isArray(saved) ? saved.filter((h): h is string => typeof h === "string").slice(-KEEP) : [];
+    } catch {
+      return [];
+    }
+  }
+  function keep() {
+    try {
+      if (history.length) localStorage.setItem(HIST, JSON.stringify(history));
+      else localStorage.removeItem(HIST);
+    } catch {}
+  }
+  const history: string[] = stored();
+  let pos = history.length;
   // cd and open: a section, any page by its path (absolute, relative, `..`), a section of a page (#…), or the top.
   function cd(cmd: string, target: string) {
     // A section of a page: cd guides/check-hash#…, or #… alone for one on this page (search shows these).
@@ -289,7 +307,13 @@ export function createTerminal(o: Options) {
     echo(raw);
     const text = raw.trim();
     if (!text) return;
-    if (history[history.length - 1] !== text) history.push(text);
+    if (text.length <= 500) { // a pasted page of text isn't worth keeping
+      const now = stored();
+      if (now.length) history.splice(0, history.length, ...now);
+      if (history[history.length - 1] !== text) history.push(text);
+      history.splice(0, Math.max(0, history.length - KEEP));
+      keep();
+    }
     pos = history.length;
     const first = text.split(/\s+/)[0];
     const cmd = first.toLowerCase();
@@ -409,7 +433,15 @@ export function createTerminal(o: Options) {
         return print([when]);
       }
       case "echo": return print([arg]);
-      case "history": return history.forEach((h, n) => print([["d", String(n + 1).padStart(4) + "  "], h]));
+      case "history": {
+        if (/^-\w*c/.test(arg)) { // history -c, like bash: forget everything typed
+          history.length = 0;
+          pos = 0;
+          keep();
+          return lines("history_cleared", {}, "muted");
+        }
+        return history.forEach((h, n) => print([["d", String(n + 1).padStart(4) + "  "], h]));
+      }
       case "clear": return out.replaceChildren();
       case "sudo": return lines("sudo");
       case "rm": {

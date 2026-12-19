@@ -40,7 +40,7 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     pwd: "gdzie teraz jesteś"
     date: "dzisiejsza data i godzina"
     echo: "powtórz wpisany tekst"
-    history: "wpisane dotąd polecenia"
+    history: "wpisane polecenia, na każdej stronie (history -c czyści)"
     clear: "wyczyść ekran (Ctrl+L)"
   not_found: "{cmd}: nie znaleziono polecenia. Lista poleceń: help."
   opening: "Otwieranie: {name} …"
@@ -86,6 +86,7 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
   load_newer: "load: ten kod pochodzi z nowszej wersji strony. Odśwież stronę i spróbuj ponownie."
   load_blocked: "load: ta przeglądarka nie pozwala stronie niczego przechowywać (okno prywatne albo wyłączone dane witryn)."
   load_ok: "Wczytano. Teraz w tej przeglądarce: {what}."
+  history_cleared: "Wyczyszczono historię."   # history -c
 year:   # "{year} in articles", the last block: one card per month of this year and the days until the next article
   heading: "Artykuły w {year}"
   intro: "Jeden artykuł w miesiącu, zawsze w ostatni poniedziałek. Każda karta to miesiąc z jego artykułem."

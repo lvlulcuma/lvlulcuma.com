@@ -11,7 +11,7 @@ const TERM_KEYS = ["label", "placeholder", "placeholder_next", "try", "examples"
   "no_such", "is_dir", "not_dir", "no_page", "cat_what", "cat_open", "home", "whoami", "pwd", "sudo", "rm", "rm_root", "exit",
   "search_what", "search_none", "search_more", "toc_none", "goto_what", "goto_none", "lang_list", "lang_none", "quick_hint",
   "quick_open", "ctf_dir", "ctf_file", "console", "save_none", "save_code", "save_holds", "save_copied", "save_how", "save_ctf",
-  "load_what", "load_bad", "load_newer", "load_blocked", "load_ok"];
+  "load_what", "load_bad", "load_newer", "load_blocked", "load_ok", "history_cleared"];
 /** Words that aren't printed by the shared commands (the home page's input line and buttons, the drop-down's labels,
  *  and the CTF's lines, which only the home page has). */
 const OWN = ["label", "placeholder", "try", "examples", "quick_hint", "quick_open", "ctf_dir", "ctf_file", "console"];
