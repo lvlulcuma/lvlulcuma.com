@@ -381,6 +381,7 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
     }
 
     function run(raw: string) {
+      input.removeAttribute("placeholder"); // the hint is for the first command only; then it's a plain prompt
       echo(raw);
       const text = raw.trim();
       if (!text) return;
@@ -463,6 +464,10 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       }
     }
 
+    // The block cursor shows on an empty line that isn't being typed in (CSS: .term-line.has-text hides it).
+    const line = input.closest(".term-line");
+    const sync = () => line?.classList.toggle("has-text", input.value !== "");
+    input.addEventListener("input", sync);
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -487,6 +492,7 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       } else if (e.key === "Escape") {
         input.blur();
       }
+      sync();
     });
     for (const b of root.querySelectorAll<HTMLButtonElement>(".term-try button")) {
       b.addEventListener("click", () => run(b.dataset.cmd ?? ""));
