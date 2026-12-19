@@ -1,6 +1,6 @@
 ---
 title: "Set up Burp, a test browser and two accounts"
-dek: "The setup every later step uses: Burp Suite, a second browser that goes through it, a journal, a practice lab and two test accounts."
+dek: "The setup every later step uses: Burp Suite, a second browser that goes through it, a practice lab and two test accounts."
 step: 1
 date: 2026-12-17
 week: 1
@@ -145,7 +145,7 @@ revisions:
   - date: 2026-12-18
     note: "Adds the 20 minutes the two test accounts took."
   - date: 2026-12-19
-    note: "Shorter and plainer. The clicks for Burp, the Firefox profile and the journal are in their guides."
+    note: "Shorter and plainer, with the clicks in their guides. The journal is now optional, at the end."
 sources:
   - name: "PortSwigger: Download and install Burp Suite"
     url: "https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install"
@@ -237,24 +237,6 @@ personal logins, no Sync.
 
 **Done when:** HTTPS pages load with no warning and show up in Burp.
 
-### The journal and your weekly blocks
-
-Your notes for every lab, report and idea from now on, in Markdown files or a notes app. Set up the skeleton now;
-later steps fill it in.
-
-<!-- pic: journal -->
-<!-- guide: set-up-hacking-journal -->
-
-1. Make the five folders above.
-2. Make two templates: one for lab notes, one for the weekly log.
-3. Start a class note, "Access control", with an empty five-item checklist. Step 2 fills it in.
-4. Start the reports log: a table with the six columns above.
-5. Add five study blocks a week to your calendar, as repeating events:
-
-   <!-- pic: week -->
-
-**Done when:** the templates are saved, and the blocks repeat in your calendar.
-
 ### The practice lab
 
 The [Web and API hacking lab](/en/lab/web-app-hacking/) runs four apps that are vulnerable on purpose (Juice Shop,
@@ -301,12 +283,26 @@ what one can reach of the other's data.
 
 **Done when:** both accounts' requests show in Burp, and one request was replayed with the other account's token.
 
-### Write it down
+### A journal and a routine
+<!-- optional -->
 
-1. In your weekly log, note how long each part took, the versions you installed, and what broke and how you fixed
-   it.
+The next steps don't need it, but it helps lessons stick: a note for every lab, report and idea, and a fixed time to
+study. Markdown files or a notes app both work.
 
-**Done when:** the notes are saved. They make the next setup much faster.
+<!-- pic: journal -->
+<!-- guide: set-up-hacking-journal -->
+
+1. Make the five folders above.
+2. Make two templates: one for lab notes, one for the weekly log.
+3. Start a class note, "Access control", with an empty five-item checklist. Step 2 fills it in.
+4. Start the reports log: a table with the six columns above.
+5. Add five study blocks a week to your calendar, as repeating events:
+
+   <!-- pic: week -->
+6. In your weekly log, note how long each part of this step took, the versions you installed, and what broke and how
+   you fixed it.
+
+**Done when:** the templates are saved, the blocks repeat in your calendar, and this step's notes are in your log.
 
 ## How it went
 
