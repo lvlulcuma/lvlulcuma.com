@@ -161,7 +161,18 @@ export function createTerminal(o: Options) {
   // A new command fades the older blocks (CSS .is-old) and takes their links out of the Tab order: Tab moves only
   // through the newest results (they stay clickable). The last 40 blocks are kept.
   let block: HTMLElement | null = null;
+  // Pointing at an older answer brings it back to full colour, but only once the mouse really moves over the output
+  // (.is-pointing). A long answer, like help's, that grows or scrolls under a still pointer stays faded; the browser's
+  // own hover would light it up. The next command ends it.
+  let at = "";
+  window.addEventListener("pointermove", (e) => {
+    const now = `${e.screenX},${e.screenY}`;
+    if (now === at) return; // the page moved under a still pointer
+    at = now;
+    if (e.pointerType === "mouse" && out.contains(e.target as Node)) out.classList.add("is-pointing");
+  }, { passive: true });
   function begin() {
+    out.classList.remove("is-pointing");
     for (const old of out.querySelectorAll(".term-block:not(.is-old)")) old.classList.add("is-old");
     for (const a of out.querySelectorAll("a")) a.setAttribute("tabindex", "-1");
     block = document.createElement("div");

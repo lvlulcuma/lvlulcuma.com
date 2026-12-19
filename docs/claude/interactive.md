@@ -107,8 +107,9 @@ and the menu come from `src/lib/terminal.ts`. A new command goes into `terminal.
 (src/lib/terminal.ts) and `terminal: → commands:` in the three home texts.
 
 Each command and its answer form one block (`.term-block`, a dashed line between them). A new command fades the older
-blocks out step by step (`.is-old`: the one before the newest at half, the rest further; full colour again on hover or
-focus) and gives their links `tabindex="-1"`, so Tab reaches only the newest results; they stay clickable. An
+blocks out step by step (`.is-old`: the one before the newest at half, the rest further; full colour again on focus,
+or under a mouse that has really moved there: `.is-pointing`, so a long answer that grew under a still pointer stays
+faded) and gives their links `tabindex="-1"`, so Tab reaches only the newest results; they stay clickable. An
 animation on these blocks must not hold its end state (`backwards`, not `both`), or it overrides the fade. The
 drop-down grows with its output down to the window's bottom (on phones, about half the screen, above the keyboard),
 then scrolls inside with the top edge fading out (`.is-scrolled`); `clear` takes it back to one line. In it, Tab goes
