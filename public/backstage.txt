@@ -1,0 +1,7 @@
+lvl{r0b0ts_txt_1s_n0t_4_l0ck}
+
+robots.txt asks search engines not to visit a page. It can't stop anyone else.
+robots.txt просить пошукові системи не відвідувати сторінку. Нікого іншого він не зупинить.
+robots.txt prosi wyszukiwarki, żeby nie odwiedzały strony. Nikogo innego nie zatrzyma.
+
+More flags: https://lvlulcuma.com/en/ctf/

@@ -50,6 +50,13 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     - "rm: рекурсивно працювати з '/' небезпечно"
     - "rm: щоб вимкнути цей запобіжник, додайте --no-preserve-root"
   exit: "Виходити нікуди. Введіть ls, щоб роззирнутися."
+  not_dir: "{cmd}: {name}: Не є каталогом"
+  ctf_dir: "8 прапорів, схованих на сайті. Знайдіть усі"   # ls -a: the hidden .ctf/ folder (opens the CTF hunt)
+  ctf_file: "цей файл не мав потрапити вам на очі"   # ls -a: the hidden .flag file (cat .flag prints a CTF flag)
+  console:   # printed to the browser console (a CTF flag): {flag} = the flag, {ctf} = the CTF page's address
+    - "Ви відкрили консоль. Добрий інстинкт: сайти часто пишуть сюди більше, ніж показують."
+    - "Ваш прапор: {flag}"
+    - "Ще 7 сховано на цьому сайті: {ctf}"
 year:   # "{year} in articles", the last block: one card per month of this year and the days until the next article
   heading: "Статті {year} року"
   intro: "Одна стаття на місяць, завжди в останній понеділок. Кожна картка — це місяць зі своєю статтею."
@@ -101,6 +108,10 @@ changes:
 #   text:   optional: one short sentence, shown under the title
 #   link:   optional: a page on this site without the language, like "/guides/", or a full https:// address
 announcements:
+  - date: 2026-12-19
+    title: "Нове: гра «Захоплення прапора»"
+    text: "На сайті сховано вісім прапорів, і за кожним стоїть справжня навичка розвідки. З підказками."
+    link: "/ctf/"
   - date: 2026-12-19
     title: "Меню на головній приймає команди"
     text: "Введіть help у терміналі на головній: ls, cd, whoami і кілька сюрпризів."

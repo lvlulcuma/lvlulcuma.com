@@ -124,6 +124,7 @@ public/                          Files served exactly as they are
   .well-known/security.txt       Where to report security problems (a standard file, RFC 9116)
 scripts/                         Small helpers that run during the build
   check-csp.mjs                  Stops the build if a page or script would break the Content Security Policy or the script rules
+  check-ctf.mjs                  Stops the build if a CTF flag is missing from its hiding place, or shows on the CTF page
   redirect-hidden-langs.mjs      Sends the addresses of a switched-off language to the English pages
   drop-noindex-from-sitemap.mjs  Leaves made-up example pages out of the list for search engines
   new-article.mjs                Creates next month's article in all three languages

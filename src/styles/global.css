@@ -20,6 +20,8 @@ body {
 @media (prefers-color-scheme: dark) { body { -webkit-font-smoothing: antialiased; } }
 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
+/* Part of the CTF hunt (/<lang>/ctf/, src/lib/ctf-flags.json): a flag kept where readers of a site's CSS find it. */
+:root { --ctf-flag: "lvl{styl3sh33ts_k33p_s3cr3ts}"; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .mono { font-family: var(--mono); }
 .muted { color: var(--muted); }
@@ -2418,3 +2420,82 @@ footer.site .wrap { display: grid; grid-template-columns: auto 1fr auto; align-i
   .bbstep .bbs-stats li { gap: 2px; padding: 10px 14px 11px; }
   .bbs-stats b { font-size: 24px; }
 }
+
+/* CTF hunt (/<lang>/ctf/, src/pages/[lang]/ctf.astro). The page reads fully without JavaScript: the four steps, the
+   rules box, and a card per flag with its hints and walkthrough folded. The flag box (progress squares, the input,
+   the message) shows only when the script marks the page .is-live. A found flag turns its card green. */
+.ctf-hero { display: flex; align-items: center; gap: 22px; margin-bottom: 8px; }
+.ctf-hero h1 { margin-bottom: 10px; }
+.ctf-hero .lede { margin: 0; }
+.ctf-pic { flex: none; width: 76px; height: 76px; padding: 8px; image-rendering: pixelated; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--panel); box-shadow: 0 0 22px -6px color-mix(in srgb, var(--accent) 55%, transparent); }
+.ctf h2 { margin-top: 48px; }
+.ctf-how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; counter-reset: ctf-how; }
+.ctf-how li { counter-increment: ctf-how; display: flex; flex-direction: column; gap: 6px; padding: 14px 14px 15px; border: 1px solid var(--line); background: var(--panel); font-size: 14.5px; line-height: 1.5; }
+.ctf-how li::before { content: counter(ctf-how, decimal-leading-zero); font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--accent); }
+.ctf-how strong { font-weight: 600; font-size: 15.5px; }
+.ctf-how code, .ctf-card code { overflow-wrap: anywhere; }
+.ctf-rules ul { margin: 0; padding-left: 20px; }
+.ctf-rules li { margin-bottom: 6px; }
+.ctf-rules li:last-child { margin-bottom: 0; }
+.ctf-rules li::marker { color: var(--warn); }
+.ctf-live { display: none; }
+.ctf.is-live .ctf-live { display: block; }
+.ctf-nojs { margin: 0; padding: 12px 16px; border: 1px dashed var(--line); color: var(--muted); }
+.ctf-progress { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 14px; }
+.ctf-sq { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.ctf-sq li { width: 16px; height: 16px; border: 1.5px solid color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.ctf-sq li.on { border-color: var(--tip); background: var(--tip); box-shadow: 0 0 10px -1px color-mix(in srgb, var(--tip) 70%, transparent); }
+.ctf-count { margin: 0; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.ctf-form { display: flex; align-items: stretch; gap: 8px; }
+.ctf-form label { align-self: center; font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--muted); }
+.ctf-form input { flex: 1; min-width: 0; margin: 0; padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 0; background: var(--panel); color: var(--ink); font-family: var(--mono); font-size: 15px; caret-color: var(--cursor); }
+.ctf-form input::placeholder { color: var(--muted); opacity: 1; }
+.ctf-form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctf-form button { flex: none; padding: 9px 18px; border: 1px solid var(--accent); border-radius: 0; background: color-mix(in srgb, var(--accent) 16%, var(--panel)); color: var(--ink); font-family: var(--mono); font-size: 14px; font-weight: 500; cursor: pointer; }
+.ctf-form button:hover { background: color-mix(in srgb, var(--accent) 28%, var(--panel)); }
+.ctf-msg { min-height: 1.6em; margin: 10px 0 0; font-size: 15px; }
+.ctf-msg.ok { color: var(--tip); font-weight: 500; }
+.ctf-msg.bad { color: var(--warn); }
+.ctf-msg.info { color: var(--muted); }
+.ctf-done { margin: 12px 0 0; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--tip) 55%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--tip) 10%, var(--panel)), var(--panel) 70%); }
+.ctf-reset { margin-top: 10px; padding: 0; border: 0; background: none; color: var(--muted); font-family: var(--mono); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ctf-reset:hover { color: var(--accent); }
+.ctf-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ctf-card { display: flex; flex-direction: column; padding: 14px 18px 6px; border: 1px solid var(--line); background: var(--panel); scroll-margin-top: 80px; transition: border-color .3s var(--ease-soft), box-shadow .3s var(--ease-soft); }
+.ctf-card.is-found { border-color: color-mix(in srgb, var(--tip) 60%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--tip) 9%, var(--panel)), var(--panel) 60%); box-shadow: 0 0 18px -8px color-mix(in srgb, var(--tip) 80%, transparent); }
+.ctf-top { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--mono); font-size: 12px; font-weight: 500; }
+.ctf-n { color: var(--muted); }
+.ctf-lvl { padding: 0 7px; border: 1px solid currentColor; line-height: 1.6; }
+.ctf-lvl.easy { color: var(--tip); }
+.ctf-lvl.medium { color: var(--warn); }
+.ctf-got { display: none; margin-left: auto; color: var(--tip); }
+.ctf-got::before { content: "[+] "; content: "[+] " / ""; font-weight: 600; }
+.ctf-card.is-found .ctf-got { display: inline; }
+.ctf-card h3 { margin: 10px 0 8px; font-size: 19px; }
+.ctf-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; margin: 0 0 10px; font-size: 14.5px; line-height: 1.5; }
+.ctf-facts dt { font-family: var(--mono); font-size: 12.5px; line-height: 1.75; color: var(--muted); }
+.ctf-facts dd { margin: 0; }
+.ctf-fold { border-top: 1px solid var(--line); }
+.ctf-fold > summary { position: relative; display: block; list-style: none; cursor: pointer; padding: 8px 24px 9px 0; font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--accent); }
+.ctf-fold > summary::-webkit-details-marker { display: none; }
+.ctf-fold > summary::after { content: ""; position: absolute; right: 4px; top: 13px; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.ctf-fold[open] > summary::after { top: 17px; transform: rotate(-135deg); }
+.ctf-fold > summary:hover { color: var(--ink); }
+.ctf-fold > p, .ctf-walk > ol { margin: 0 0 12px; font-size: 14.5px; line-height: 1.55; }
+.ctf-walk > ol { padding-left: 20px; }
+.ctf-walk > ol li { margin-bottom: 6px; }
+.ctf-walk > ol li::marker { font-family: var(--mono); font-size: 12.5px; color: var(--accent); }
+.ctf-why { margin: 0 0 12px; padding-left: 12px; border-left: 2px solid var(--line); font-size: 14px; line-height: 1.55; color: var(--muted); }
+.ctf-why strong { display: block; color: var(--ink); font-size: 13px; font-weight: 600; }
+@media (max-width: 900px) { .ctf-how { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .ctf-cards { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) {
+  .ctf-hero { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .ctf-pic { width: 60px; height: 60px; padding: 6px; }
+  .ctf-how { grid-template-columns: minmax(0, 1fr); }
+  .ctf-form { flex-wrap: wrap; }
+  .ctf-form label { flex-basis: 100%; }
+  .ctf-form input { font-size: 16px; }
+}
+/* The 404 page's "trace" line: one of the CTF flags, in Base64. */
+.plain .trace { margin-top: 36px; font-size: 12px; overflow-wrap: anywhere; }

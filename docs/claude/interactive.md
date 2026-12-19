@@ -95,3 +95,7 @@ needs the owner's yes first, and then rewrites them in three languages.
 are `terminal:` in `content/pages/home/<lang>.md`, written into a `<template class="term-words">` the script reads,
 the script reads the sections from the menu's own links, and CSS shows the command line only under `.is-live`
 ("Home: the menu's command line" in `global.css`).
+
+The CTF hunt (`src/pages/[lang]/ctf.astro`, Dec 2026) is the example for a feature that keeps the reader's progress:
+found flags are card ids in `localStorage` under `lvl:ctf`, read inside `try`, with a "Start over" button; flags are
+checked by their SHA-256 hash (`crypto.subtle`), so the page never holds a flag in the open.

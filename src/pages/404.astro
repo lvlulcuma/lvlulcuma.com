@@ -2,6 +2,9 @@
 import "../styles/global.css";
 import SiteIcons from "../components/SiteIcons.astro";
 import { HTML_LANG, LANGS, LANG_LABEL, ui } from "../i18n/ui";
+// Part of the CTF hunt (/<lang>/ctf/): one flag sits here as Base64, dressed up as an error trace.
+import ctf from "../lib/ctf-flags.json";
+const trace = Buffer.from(ctf.flags.find((f) => f.id === "base64")!.flag, "utf8").toString("base64");
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -18,6 +21,7 @@ import { HTML_LANG, LANGS, LANG_LABEL, ui } from "../i18n/ui";
       <h1>{ui.en.notFoundTitle}</h1>
       {LANGS.filter((l) => l !== "en").map((l) => <p lang={HTML_LANG[l]}>{ui[l].notFoundTitle}</p>)}
       <ul>{LANGS.map((l) => <li><a href={`/${l}/`} hreflang={HTML_LANG[l]} lang={HTML_LANG[l]}>lvlulcuma.com/{l}/<span>{LANG_LABEL[l]}</span></a></li>)}</ul>
+      <p class="mono muted trace" aria-hidden="true">trace: {trace}</p>
     </main>
   </body>
 </html>
