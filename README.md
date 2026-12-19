@@ -123,7 +123,7 @@ public/                          Files served exactly as they are
   favicon.svg, favicon.ico, favicon.png, apple-touch-icon.png   The tab and home-screen icon
   .well-known/security.txt       Where to report security problems (a standard file, RFC 9116)
 scripts/                         Small helpers that run during the build
-  check-csp.mjs                  Stops the build if a page would break the Content Security Policy
+  check-csp.mjs                  Stops the build if a page or script would break the Content Security Policy or the script rules
   redirect-hidden-langs.mjs      Sends the addresses of a switched-off language to the English pages
   drop-noindex-from-sitemap.mjs  Leaves made-up example pages out of the list for search engines
   new-article.mjs                Creates next month's article in all three languages

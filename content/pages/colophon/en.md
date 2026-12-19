@@ -1,7 +1,7 @@
 ---
 # How this site is secured → lvlulcuma.com/en/colophon/
 # Keep every sentence true. The header list is filled in from public/_headers automatically.
-updated: 2026-10-26
+updated: 2026-12-19
 intro: "A security professional's own site should pass the checks they'd run on a client's. These are the controls in place, and you're welcome to verify them."
 key:   # the big fact at the top of the box beside the page
   label: "JavaScript files"
@@ -18,7 +18,7 @@ No cookies, analytics or third-party requests. Fonts are self-hosted, so your br
 
 ## Response headers
 
-Every page is sent with these headers. The Content-Security-Policy blocks all scripts, and the build fails if a page ever includes one.
+Every page is sent with these headers. The Content-Security-Policy lets a page run only script files from this domain: no code written into the page itself and nothing from anywhere else. Trusted Types (`require-trusted-types-for`) go one step further: a script can't hand plain text to the browser features that turn it into HTML or code (`innerHTML`, `eval` and the like), which is where DOM-based cross-site scripting happens. The build fails if a page or script breaks any of this.
 
 <!-- response-headers -->
 

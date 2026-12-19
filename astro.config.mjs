@@ -16,6 +16,8 @@ export default defineConfig({
   vite: {
     build: {
       // Never paste small files (fonts, icons) into the CSS as text ("data:" addresses), for the same reason.
+      // It also keeps every <script> in a component a separate file in /_astro/, however small, so none is
+      // ever written into a page (the policy allows only the site's own script files).
       assetsInlineLimit: 0,
     },
   },

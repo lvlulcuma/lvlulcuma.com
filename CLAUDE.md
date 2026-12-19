@@ -3,9 +3,10 @@
 A static cybersecurity site: weekly news digests and incident breakdowns, monthly articles, step-by-step guides,
 a career Roadmap (fields → jobs → what to learn), research, home lab ideas built step by step, a Forensics hub that
 gathers the digital forensics material with worked write-ups, and a Bug bounty section that records one way into bug
-bounty as an ordered path of steps. Astro, fully static, **no JavaScript**,
-hosted on Cloudflare (every merge into `main` deploys). README.md explains the site for people; this file and
-`docs/claude/` are the working rules for Claude, including scheduled runs that nobody is watching.
+bounty as an ordered path of steps. Astro, fully static, **every page works without JavaScript** (small scripts
+are optional extras, under the rules in "Scripts" below), hosted on Cloudflare (every merge into `main` deploys).
+README.md explains the site for people; this file and `docs/claude/` are the working rules for Claude, including
+scheduled runs that nobody is watching.
 
 ## How changes reach the site
 
@@ -67,8 +68,32 @@ Don't commit `dist/`, `node_modules/`, temporary files or screenshots. `content/
 - **Code and data in code blocks look the way developers see them:** JSON (and YAML, HTTP bodies and the like) on
   several lines, one key or item per line, two spaces per level. The build lays out a one-line ```json block by
   itself, but write it laid out anyway. A short piece quoted inside a sentence (`"accountId": 57`) is fine inline.
-- Keep the design as it is: use the existing CSS variables and components, don't add JavaScript or inline styles
-  (the CSP check fails on them).
+- Keep the design as it is: use the existing CSS variables and components, and don't add inline styles (the CSP
+  check fails on them). JavaScript only under the rules in "Scripts" below.
+
+## Scripts: small extras only
+
+The owner's decision (19 Dec 2026): interactive extras such as a terminal, a quiz or a game may use JavaScript, under
+rules strict enough for a security site. How to build one: `docs/claude/interactive.md`. `npm run build` enforces the
+rules marked (checked).
+
+- **Reading never needs a script.** Every page is complete with JavaScript off, blocked or broken: all text, links,
+  menus and answers are in the HTML. A script only adds something on top (typing, tapping, a score).
+- **Only the site's own files** (checked): a `<script>` in an Astro component, which the build turns into a file in
+  `/_astro/`. No code inside a page, no `onclick=""`, no third-party scripts, CDNs, frameworks or browser packages.
+- **No network** (checked): a script never fetches, sends or loads anything. What a feature needs is in the page.
+- **No HTML from text** (checked; Trusted Types block it in browsers too): build the page with `textContent`,
+  `createElement` and `classList`. Never `innerHTML`, `insertAdjacentHTML`, `document.write`, `eval` or `new
+  Function`, and no inline styles from a script (toggle a class).
+- **No cookies, analytics or tracking** (checked for cookies). A feature may keep the reader's own progress or score
+  in `localStorage`, in their browser only, with a way to reset it.
+- **For everyone:** works by keyboard alone, says what changed to screen readers, respects reduced motion, fits a
+  360 px phone, light and dark.
+- **Three languages:** every word a script shows comes from the page or `content/ui/<lang>.yml`, never from
+  English written inside the script.
+- **One feature per pull request**, tested with JavaScript on and off.
+- **Keep the site's claims true.** The README, SECURITY.md, the About page, the footer and "How this site is
+  secured" say the site runs no JavaScript; the pull request that ships the first script updates them.
 
 ## Overview pages and step-by-step guides
 
@@ -112,6 +137,7 @@ The owner's rule for every section of the site:
 | One forensics write-up (a worked case for the Forensics hub) | `docs/claude/forensics-writeup.md` |
 | One step of the Bug bounty path, or one disclosed finding | `docs/claude/bug-bounty-step.md` |
 | One step-by-step guide (the next one is first in `content/guides/planned.yml`) | `docs/claude/guide.md` |
+| An interactive extra (a script: terminal, quiz, game) | `docs/claude/interactive.md` |
 | Monthly site check | `docs/claude/site-check.md` |
 | Words and style in Ukrainian and Polish | `docs/claude/translation.md` |
 
@@ -124,6 +150,7 @@ The owner's rule for every section of the site:
   `content/pages/bug-bounty/` with its path in `content/bug-bounty/path.yml`, steps in `content/bug-bounty/steps/` and
   findings in `content/bug-bounty/findings/`, the Roadmap in `content/roadmap/{fields,jobs,topics}/`, the CWE write-ups in `content/cwe/<id>/`
   (the categories and CWE names are in `content/cwe/owasp-2025.yml`). `content/README.md` maps pages to files.
-- `src/`: Astro pages, components, `src/lib/*.ts` helpers, `src/styles/global.css`. Content schemas: `src/content.config.ts`.
+- `src/`: Astro pages, components (with their `<script>`, if they have one), `src/lib/*.ts` helpers,
+  `src/styles/global.css`. Content schemas: `src/content.config.ts`.
 - `scripts/`: build steps (`check-csp.mjs`, …), `check-links.mjs`, `build-all-langs.mjs`, and `scripts/roadmap/`
   (`next_job.py`, `next_topic.py`, `topic_inventory.py`, `write_job.py`).

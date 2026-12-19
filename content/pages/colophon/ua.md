@@ -1,7 +1,7 @@
 ---
 # How this site is secured → lvlulcuma.com/ua/colophon/
 # Keep every sentence true. The header list is filled in from public/_headers automatically.
-updated: 2026-10-27
+updated: 2026-12-19
 intro: "Сайт фахівця з безпеки має проходити ті самі перевірки, які він сам провів би для клієнта. Нижче — засоби захисту, які тут працюють, і ви можете перевірити їх самостійно."
 key:   # the big fact at the top of the box beside the page
   label: "Файли JavaScript"
@@ -18,7 +18,7 @@ key:   # the big fact at the top of the box beside the page
 
 ## Заголовки відповіді
 
-Кожна сторінка надсилається з цими заголовками. Content-Security-Policy блокує всі скрипти, а збирання завершується помилкою, якщо будь-яка сторінка їх містить.
+Кожна сторінка надсилається з цими заголовками. Content-Security-Policy дозволяє сторінці виконувати лише файли скриптів із цього домену: жодного коду, вписаного просто в сторінку, і нічого з інших сайтів. Trusted Types (`require-trusted-types-for`) ідуть ще далі: скрипт не може передати звичайний текст функціям браузера, які перетворюють його на HTML або код (`innerHTML`, `eval` тощо), а саме там виникає міжсайтовий скриптинг на основі DOM. Збирання завершується помилкою, якщо сторінка чи скрипт порушує будь-що з цього.
 
 <!-- response-headers -->
 
