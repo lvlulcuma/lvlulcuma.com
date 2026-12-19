@@ -143,6 +143,7 @@ the build stops on a step without exactly the six `##` sections above, in that o
 - **How it went:** `went:` draws the numbers above the text: up to four `stats` (a big number and a short label), the
   `hours` per part (in quarter hours, drawn as squares) and `snags` (what broke beside its fix). Real numbers from his
   notes only. The text under it then says only what the numbers can't: why something took long, what to watch for.
+  On wide screens (from 1340px) the numbers sit in the right column beside the text, so keep the text short.
 - **Your checklist:** the numbered list is drawn as squares to tick.
 - **Reports worth reading:** one or two sentences in the text on why these three, then `reports:` draws a card per
   report: `title` (in the page's language), `url`, `where` (program · platform), `year`, `paid` (as the program paid
