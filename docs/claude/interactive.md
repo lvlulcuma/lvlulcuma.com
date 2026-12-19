@@ -73,7 +73,7 @@ waits for its own pull request.
   prevention); nobody else sees it (the owner's call, 19 Dec 2026).
 - **The hub's progress box** (`.bb-mine`, `src/pages/[lang]/bug-bounty/index.astro`): steps done with a square each,
   the save code with Copy, the reminder, the Safari line, a form that loads a code, Start over. Above the path on
-  smaller screens; from 1340px in the right column, following the reader down the page like the box on the left.
+  smaller screens; from 1340px in the right column beside the title, where it stays (not sticky: the owner's pick).
 - Progress that's a set of things (flags found, steps done, topics read) joins save codes this way: store the item ids
   as a JSON list under `lvl:<feature>` with `readItems`/`writeItems`; add the feature's items to `src/lib/save-ids.json`
   and an entry to `FEATURES` in `saves.ts` with an unused letter; add `save_<feature>` ("Capture the flag, {n} of {total}
