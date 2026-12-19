@@ -285,6 +285,17 @@ const near = [
       if (fin) fin.hidden = !all;
       fin?.closest(".bbs-finish")?.classList.toggle("is-done", all);
     }
+    // The whole "Done when" box marks the part done, not only its checkbox (the owner's ask: easier to hit). A click on a
+    // link in the box, on the checkbox and its label (they handle it themselves), the second click of a double click, or
+    // one that ends a text selection is left alone. The checkbox stays the control for the keyboard and screen readers.
+    for (const b of boxes) {
+      const box = b.closest<HTMLElement>(".bbs-done");
+      box?.classList.add("is-clickable");
+      box?.addEventListener("click", (e) => {
+        if (e.detail > 1 || (e.target as Element).closest("a, input, label, button") || !window.getSelection()?.isCollapsed) return;
+        b.click();
+      });
+    }
     for (const b of boxes) {
       b.closest("label")?.removeAttribute("hidden");
       b.addEventListener("change", () => {
