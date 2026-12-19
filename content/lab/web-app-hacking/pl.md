@@ -90,7 +90,7 @@ files: [compose.yaml]
 
 ## Podglądaj ruch w Burp Suite
 
-1. Zainstaluj [Burp Suite Community Edition](https://portswigger.net/burp/communitydownload) i uruchom go
+1. Zainstaluj [Burp Suite Community Edition](/pl/guides/install-burp-suite/) i uruchom go
    z ustawieniami domyślnymi.
 2. Przejdź do **Proxy > Intercept** i kliknij **Open browser**. Ta przeglądarka wysyła wszystko przez Burpa, także
    ruch do `127.0.0.1`, więc nie trzeba niczego ustawiać.
