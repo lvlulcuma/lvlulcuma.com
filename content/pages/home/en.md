@@ -40,7 +40,7 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     pwd: "where you are"
     date: "today's date and time"
     echo: "say something back"
-    history: "what you typed so far"
+    history: "what you typed, on every page (history -c clears it)"
     clear: "clear the screen (Ctrl+L)"
   not_found: "{cmd}: command not found. Type help for the list."
   opening: "Opening {name} …"
@@ -86,6 +86,7 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
   load_newer: "load: this code is from a newer version of the site. Reload the page and try again."
   load_blocked: "load: this browser doesn't let the site keep anything (a private window, or site data turned off)."
   load_ok: "Loaded. Now in this browser: {what}."
+  history_cleared: "History cleared."   # history -c
 year:   # "{year} in articles", the last block: one card per month of this year and the days until the next article
   heading: "{year} in articles"
   intro: "One article a month, out on the last Monday. Each card is a month with its article."

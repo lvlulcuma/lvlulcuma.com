@@ -40,7 +40,7 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     pwd: "де ви зараз"
     date: "сьогоднішня дата й час"
     echo: "повторити введене"
-    history: "уже введені команди"
+    history: "уже введені команди, на всіх сторінках (history -c очищає)"
     clear: "очистити екран (Ctrl+L)"
   not_found: "{cmd}: команду не знайдено. Список команд: help."
   opening: "Відкривається {name} …"
@@ -86,6 +86,7 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
   load_newer: "load: цей код — із новішої версії сайту. Оновіть сторінку й спробуйте ще раз."
   load_blocked: "load: цей браузер не дозволяє сайту нічого зберігати (приватне вікно або вимкнені дані сайтів)."
   load_ok: "Завантажено. Тепер у цьому браузері: {what}."
+  history_cleared: "Історію очищено."   # history -c
 year:   # "{year} in articles", the last block: one card per month of this year and the days until the next article
   heading: "Статті {year} року"
   intro: "Одна стаття на місяць, завжди в останній понеділок. Кожна картка — це місяць зі своєю статтею."

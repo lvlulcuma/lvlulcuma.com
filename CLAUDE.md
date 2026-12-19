@@ -85,10 +85,10 @@ rules marked (checked).
 - **No HTML from text** (checked; Trusted Types block it in browsers too): build the page with `textContent`,
   `createElement` and `classList`. Never `innerHTML`, `insertAdjacentHTML`, `document.write`, `eval` or `new
   Function`, and no inline styles from a script (toggle a class).
-- **No cookies, analytics or tracking** (checked for cookies). A feature may keep the reader's own progress or score
-  in `localStorage`, in their browser only, with a way to reset it. Progress also goes into the reader's **save code**
-  (`src/scripts/saves.ts`: `save` and `load` in the terminal, the CTF page's save box), which they copy and load in
-  another browser themselves; nothing is sent anywhere.
+- **No cookies, analytics or tracking** (checked for cookies). A feature may keep the reader's own progress or score,
+  or what they typed into it (the terminal's history), in `localStorage`, in their browser only, with a way to reset
+  it. Progress also goes into the reader's **save code** (`src/scripts/saves.ts`: `save` and `load` in the terminal,
+  the CTF page's save box), which they copy and load in another browser themselves; nothing is sent anywhere.
 - **For everyone:** works by keyboard alone, says what changed to screen readers, respects reduced motion, fits a
   360 px phone, light and dark.
 - **Three languages:** every word a script shows comes from the page or `content/ui/<lang>.yml`, never from
