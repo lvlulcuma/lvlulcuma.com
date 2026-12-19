@@ -29,6 +29,7 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     ls: "the sections, or what's inside one, like ls guides"
     cd: "open a section or any page in it, like cd guides/check-hash"
     cat: "what a page is about, like cat about.md"
+    search: "find pages by their title, like search burp"
     whoami: "who you are here"
     pwd: "where you are"
     date: "today's date and time"
@@ -50,6 +51,9 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     - "rm: it is dangerous to operate recursively on '/'"
     - "rm: use --no-preserve-root to override this failsafe"
   exit: "There's nowhere to log out to. Type ls to look around."
+  search_what: "search: what for? Try search burp"
+  search_none: "search: nothing found for “{q}”. Try another word"
+  search_more: "…and {n} more. Add a word to narrow it down"
   not_dir: "{cmd}: {name}: Not a directory"
   no_page: "{cmd}: {name}: no page here, only what's inside. Try ls {name}"   # a folder with no page of its own
   ctf_dir: "8 flags hidden on this site. Find them all"   # ls -a: the hidden .ctf/ folder (opens the CTF hunt)

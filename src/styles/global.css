@@ -843,6 +843,10 @@ figure.lsmenu { margin: 0; }
 .term-out a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .term-out .term-rows { display: grid; grid-template-columns: minmax(9ch, max-content) minmax(0, 1fr); column-gap: 2ch; }
 .term-out .term-rows > p { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+/* `search` results: the title as a link, its path under it in grey. */
+.term-out .term-hits > p { margin-bottom: 5px; }
+.term-out .term-hits a { color: var(--term-accent); font-weight: 500; }
+.term-out .term-hits .d { display: block; font-size: .92em; }
 .term-line::before { white-space: pre; }
 .term-line .cur { flex: none; margin-right: 1ch; align-self: center; }
 .term-line:focus-within .cur, .term-line.has-text .cur { display: none; }

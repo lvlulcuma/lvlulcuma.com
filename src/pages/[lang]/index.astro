@@ -72,9 +72,9 @@ for (const r of LS) if (!ls[r.key]) throw new Error(`${file}: ls → ${r.key} is
 // ---- The menu's command line: every word it prints comes from `terminal:` in the home text, written into a
 // <template> the script reads (nothing is written in the script itself). A list (like `rm_root`) prints one line each.
 const tm = home.terminal ?? {};
-const TERM_KEYS = ["label", "placeholder", "placeholder_next", "try", "examples", "intro", "commands", "not_found", "opening", "no_such", "is_dir", "not_dir", "no_page", "cat_what", "cat_open", "home", "whoami", "pwd", "sudo", "rm", "rm_root", "exit", "ctf_dir", "ctf_file", "console"];
+const TERM_KEYS = ["label", "placeholder", "placeholder_next", "try", "examples", "intro", "commands", "not_found", "opening", "no_such", "is_dir", "not_dir", "no_page", "cat_what", "cat_open", "home", "whoami", "pwd", "sudo", "rm", "rm_root", "exit", "search_what", "search_none", "search_more", "ctf_dir", "ctf_file", "console"];
 for (const k of TERM_KEYS) if (!tm[k]) throw new Error(`${file}: terminal → ${k} is missing.`);
-const TERM_CMDS = ["help", "ls", "cd", "cat", "whoami", "pwd", "date", "echo", "history", "clear"];
+const TERM_CMDS = ["help", "ls", "cd", "cat", "search", "whoami", "pwd", "date", "echo", "history", "clear"];
 for (const k of TERM_CMDS) if (!tm.commands[k]) throw new Error(`${file}: terminal → commands → ${k} is missing.`);
 const termWords: [string, string][] = [];
 for (const [k, v] of Object.entries(tm)) {
@@ -382,7 +382,23 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
         : rank(a) === 1 ? Number(a.name) - Number(b.name) : a.name.localeCompare(b.name)));
     }
     const pageOf = (n: Node) => ({ name: label(n), href: `${base}${n.path}/` });
-    const COMMANDS = ["help", "ls", "cd", "cat", "whoami", "pwd", "date", "echo", "history", "clear"];
+    // `search`: pages whose title or path holds every word typed, best first: words in the title count most, a title
+    // word that starts with one counts a bit more, shorter paths win ties. Case and accents don't matter (ą = a).
+    const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+    function search(q: string) {
+      const words = fold(q).split(/\s+/).filter(Boolean);
+      const found: { n: Node; score: number }[] = [];
+      for (const n of nodes.values()) {
+        if (!n.page) continue;
+        const title = fold(n.title), path = fold(label(n));
+        if (!words.every((w) => title.includes(w) || path.includes(w))) continue;
+        const starts = title.split(/[^\p{L}\p{N}]+/u);
+        const score = words.reduce((s, w) => s + (title.includes(w) ? 2 : 0) + (starts.some((t) => t.startsWith(w)) ? 1 : 0), 0);
+        found.push({ n, score: score - n.path.split("/").length / 10 });
+      }
+      return found.sort((a, b) => b.score - a.score || a.n.path.localeCompare(b.n.path)).map((f) => f.n);
+    }
+    const COMMANDS = ["help", "ls", "cd", "cat", "search", "whoami", "pwd", "date", "echo", "history", "clear"];
     const EXTRA = ["open", "sudo", "rm", "exit", "logout"]; // work, but aren't in help: little surprises
     const history: string[] = [];
     let pos = 0;
@@ -519,6 +535,29 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
         }
         case "exit":
         case "logout": return lines("exit");
+        case "search": {
+          if (!arg) return lines("search_what");
+          const hits = search(arg);
+          if (!hits.length) return lines("search_none", { q: arg });
+          // One result per line pair, like a search engine: the title (a link), its path under it.
+          const SHOW = 12;
+          const box = document.createElement("div");
+          box.className = "term-o term-hits";
+          for (const n of hits.slice(0, SHOW)) {
+            const p = document.createElement("p");
+            const a = document.createElement("a");
+            a.href = pageOf(n).href;
+            a.textContent = n.title;
+            const d = document.createElement("span");
+            d.className = "d";
+            d.textContent = label(n);
+            p.append(a, d);
+            box.append(p);
+          }
+          add(box);
+          if (hits.length > SHOW) lines("search_more", { n: String(hits.length - SHOW) }, "muted");
+          return;
+        }
       }
       const s = find(text); // a section's name, or any page's path, on its own opens it
       if (s?.href) return go(s);
