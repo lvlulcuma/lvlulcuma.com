@@ -17,6 +17,38 @@ ls:   # the terminal menu under the headline: one short line per section, shown 
   about: "що це за сайт і хто його пише"
   contact: "пошта з готовими шаблонами листів"
 tree_summary: "{dirs} каталогів, {files} файли"   # last line of the menu on phones (it turns into `tree` output there)
+terminal:   # the menu's command line: a reader types help, ls, cd news… (only with JavaScript on; without it the menu is plain links). {cmd}, {arg} and {name} are filled in; a list prints one line each
+  label: "Команда"   # screen readers: the name of the input line
+  placeholder: "введіть help і натисніть Enter"
+  try: "спробуйте"   # before the buttons that run a command with one tap
+  examples: ["help", "whoami", "sudo su"]
+  intro: "Введіть команду й натисніть Enter. Tab доповнює назву, ↑ і ↓ повертають уже введене, Esc — вихід із терміналу."
+  commands:   # help's list, one line per command
+    help: "цей список"
+    ls: "розділи сайту"
+    cd: "відкрити розділ, наприклад cd Новини"
+    cat: "про що сторінка, наприклад cat Про сайт.md"
+    whoami: "хто ви тут"
+    pwd: "де ви зараз"
+    date: "сьогоднішня дата й час"
+    echo: "повторити введене"
+    history: "уже введені команди"
+    clear: "очистити екран (Ctrl+L)"
+  not_found: "{cmd}: команду не знайдено. Список команд: help."
+  opening: "Відкривається {name} …"
+  no_such: "{cmd}: {arg}: Немає такого файлу або каталогу"
+  is_dir: "cat: {name}: Це каталог. Відкрити: cd {name}"
+  cat_what: "cat: яку сторінку? Спробуйте cat Про сайт.md"
+  cat_open: "Відкрити: cd {name}"
+  home: "Ви вже в домашньому каталозі: ~/lvlulcuma. Спробуйте cd Новини."
+  whoami: "guest: без облікового запису й без cookies, просто читаєте."
+  pwd: "/home/guest/lvlulcuma"
+  sudo: "guest немає у файлі sudoers. Про цей випадок буде повідомлено."
+  rm: "rm: неможливо вилучити '{arg}': Файлова система лише для читання"
+  rm_root:
+    - "rm: рекурсивно працювати з '/' небезпечно"
+    - "rm: щоб вимкнути цей запобіжник, додайте --no-preserve-root"
+  exit: "Виходити нікуди. Введіть ls, щоб роззирнутися."
 year:   # "{year} in articles", the last block: one card per month of this year and the days until the next article
   heading: "Статті {year} року"
   intro: "Одна стаття на місяць, завжди в останній понеділок. Кожна картка — це місяць зі своєю статтею."
@@ -68,6 +100,9 @@ changes:
 #   text:   optional: one short sentence, shown under the title
 #   link:   optional: a page on this site without the language, like "/guides/", or a full https:// address
 announcements:
+  - date: 2026-12-19
+    title: "Меню на головній приймає команди"
+    text: "Введіть help у терміналі на головній: ls, cd, whoami і кілька сюрпризів."
   - date: 2026-12-12
     title: "Новий розділ: «Bug bounty»"
     text: "Шлях у bug bounty, описаний крок за кроком, починаючи із січня."

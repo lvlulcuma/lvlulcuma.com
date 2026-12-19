@@ -16,7 +16,7 @@ Questions or corrections: lvlulcuma@outlook.com. Security problems: see [SECURIT
 
 ## How it's built
 
-- **Ready-made pages.** [Astro](https://astro.build) turns the text files in `content/` into plain HTML and CSS pages before anything goes online. Nothing runs on a server, and **no JavaScript runs in your browser**: no cookies, no trackers, no analytics.
+- **Ready-made pages.** [Astro](https://astro.build) turns the text files in `content/` into plain HTML and CSS pages before anything goes online. Nothing runs on a server, and **every page works without JavaScript**: the few small scripts (the home page's terminal, for one) are the site's own files and only add interactive extras. No cookies, no trackers, no analytics.
 - **Locked down.** Every page is sent with strict security headers (`public/_headers`). One of them, the Content Security Policy, tells browsers to load only this site's own files. A check runs on every build and stops it if a page would break that rule. The full list is on the site: [How this site is secured](https://lvlulcuma.com/en/colophon/).
 - **Hosted on Cloudflare.** Every push to GitHub makes Cloudflare build the pages and put them online:
 

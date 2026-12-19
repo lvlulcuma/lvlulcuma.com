@@ -82,9 +82,16 @@ npm run check:links       # 0 broken
 
 ## 7. Keep the site's words true
 
-The README ("no JavaScript runs in your browser"), SECURITY.md, the About page ("No cookies, no analytics, no
-JavaScript"), the footer (`noTrack` in `content/ui/<lang>.yml`) and "How this site is secured" (its "Hosting"
-paragraph and the "JavaScript files" number beside the page) describe the site as script-free. The pull request that
-ships the first script rewrites them, in three languages, to what is then true: small, optional scripts from this
-domain only, no cookies, no trackers, no analytics. Later features update the "JavaScript files" number if it
-changes.
+Since the home page's terminal (the first script, Dec 2026), these say what's true about scripts: the README ("How
+it's built"), SECURITY.md ("Good to know"), the About page ("Nothing tracks you"), the footer (`noTrack` in
+`content/ui/<lang>.yml`) and "How this site is secured" ("Hosting", and "Third-party scripts: 0" beside the page).
+Every page works without JavaScript; scripts are the site's own files, only add interactive extras and send nothing
+anywhere; no third-party scripts, cookies, analytics or trackers. A feature that would make any of these untrue
+needs the owner's yes first, and then rewrites them in three languages.
+
+## 8. The first one: the home page's terminal
+
+`src/pages/[lang]/index.astro` is the example to copy: the menu's links stay plain HTML, the command line's words
+are `terminal:` in `content/pages/home/<lang>.md`, written into a `<template class="term-words">` the script reads,
+the script reads the sections from the menu's own links, and CSS shows the command line only under `.is-live`
+("Home: the menu's command line" in `global.css`).

@@ -2,7 +2,7 @@
 # About → lvlulcuma.com/ua/about/
 # The first paragraph under the dashes (at the bottom of this file) is the big intro line.
 # Links to this site's pages leave out the language: "/roadmap/" opens /ua/roadmap/ here.
-updated: 2026-12-12
+updated: 2026-12-19
 
 # The big fact at the top of the box beside the page is the next article's date.
 # To show something else there instead, add:
@@ -88,7 +88,7 @@ how:
     - title: "Помилки виправляю відкрито"
       text: "Якщо тут щось не так, напишіть мені — я виправлю. Коли стаття чи дослідження змінюється після публікації, у блоці поруч видно, що змінилося і коли."
     - title: "Жодного стеження"
-      text: "Без cookies, аналітики та JavaScript. Як захищено сайт, можна перевірити самостійно."
+      text: "Без cookies, аналітики та трекерів. Як захищено сайт, можна перевірити самостійно."
       link: "/colophon/"
       link_text: "Як захищено сайт"
 
