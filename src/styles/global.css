@@ -119,10 +119,13 @@ nav.lang a[hreflang="uk"][aria-current="true"] {
      and a light tint;
    - stages and the facts at the bottom (ending with "Updated" and the day of the latest change) are not links
      and don't react.
-   Each link is a whole row reaching the box's edges, so there are no dead gaps between links. On hover or
-   keyboard focus the row lights up at once (a light blue tint, strongest at the box's edge), a bar in the
-   glow's blues grows along the edge, the text turns blue and the arrow steps forward; pressing deepens the
-   tint. Long titles stop after two lines (the full title is in the tooltip and on the page itself). */
+   Each link is a whole row reaching the box's edges, so there are no dead gaps between links. The rows answer
+   like a terminal prompt, in the spirit of the ~/lvlulcuma logo and its cursor (his pick of three, 18 Dec 2026):
+   on hover or keyboard focus the row lights up (a light blue tint, strongest at the box's edge), a > caret in the
+   glow's blue appears at the edge, the title steps aside for it and turns blue, a block cursor blinks after the
+   title and the arrow steps forward; pressing deepens the tint. In Contents, the part of the page on screen keeps
+   its caret ("you are here"). The motion is under "Side box: hover motion", below. Long titles stop after two
+   lines (the full title is in the tooltip and on the page itself). */
 .tb, .tb-more { --tb-pad: 16px; }
 .tb-sec { border-top: 1px solid var(--line); padding: calc(12px + var(--tb-y, 0px)) var(--tb-pad) calc(10px + var(--tb-y, 0px)); }
 .tb-h { display: flex; align-items: center; gap: 8px; margin-bottom: calc(6px + var(--tb-y, 0px) / 2); font-family: var(--mono); font-size: 11px; font-weight: 500; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -133,23 +136,52 @@ nav.lang a[hreflang="uk"][aria-current="true"] {
 .tb-stages li.done { color: var(--ink); }
 .tb-stages li.now { color: var(--accent); font-weight: 500; }
 .tb-stages .mark { color: inherit; font-size: 12px; }
-/* The rows: lists of links reach the box's edges; the light and the bar are layers on the row (li) behind its
-   link, so the link keeps its own ::before for the Contents numbers. */
+/* The rows: lists of links reach the box's edges; the light and the caret are layers on the row (li) around its
+   link, so the link keeps its own ::before for the Contents numbers and its ::after for the cursor.
+   To make room for the caret, the title slides --tb-nudge (12px) to the right. So that the row stays a link from
+   edge to edge while it moves, the links in Contents, Go to and filters reach that far past the box's left edge
+   (hidden by the list's own clip) and only slide back over it. The Now list (About) doesn't slide: its link covers
+   the row through its ::after, which a moving link would take with it, so its caret sits closer to the edge. */
+.tb, .tb-more { --tb-nudge: 12px; }
 .tb-toc, .tb-go, .tb-filter, .tb-now { list-style: none; margin: 0 calc(-1 * var(--tb-pad)); padding: 0; display: grid; }
+.tb-toc, .tb-go, .tb-filter { overflow-x: clip; }
 :is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li { position: relative; isolation: isolate; }
 :is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a)::before,
 :is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a)::after { content: ""; position: absolute; pointer-events: none; }
 :is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a)::before {
-  inset: 0; z-index: -1; opacity: 0; transition: opacity .1s linear;
+  inset: 0; z-index: -1; opacity: 0; transform-origin: left center;
   background: linear-gradient(90deg, color-mix(in srgb, var(--glow-b) 15%, var(--panel)), color-mix(in srgb, var(--glow-b) 5%, var(--panel)) 65%, color-mix(in srgb, var(--glow-b) 2%, var(--panel)));
 }
-:is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a)::after { left: 0; top: 2px; bottom: 2px; width: 2px; background: linear-gradient(180deg, var(--glow-a), var(--glow-b) 50%, var(--glow-c)); transform: scaleY(0); transition: transform .18s var(--ease-soft); }
-:is(.tb-toc, .tb-go, .tb-filter, .tb-now) a { color: var(--ink); text-decoration: none; transition: color .1s linear; }
+:is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a)::after {
+  content: ">"; left: 7px; top: 50%; translate: -6px -50%; opacity: 0;
+  font-family: var(--mono); font-size: 12.5px; font-weight: 600; line-height: 1; color: var(--accent);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--glow-b) 80%, transparent);
+}
+.tb-now > li:has(> a)::after { left: 3px; }
+:is(.tb-toc, .tb-go, .tb-filter, .tb-now) a { color: var(--ink); text-decoration: none; }
+:is(.tb-toc, .tb-go, .tb-filter) a { margin-left: calc(-1 * var(--tb-nudge)); }
+/* The cursor after the title: the site's block cursor, as in the logo. */
+:is(.tb-toc a, .tb-go a > .tb-clamp, .tb-filter a > span:first-child)::after { content: ""; display: inline-block; width: .5em; height: 1.05em; margin-left: 4px; vertical-align: -.16em; background: var(--accent); opacity: 0; }
+/* Lit: a row under keyboard focus, and on screens with a pointer, a row under it (a tap on a phone only tints it,
+   so nothing stays stepped aside afterwards). */
 :is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a:is(:hover, :focus-visible))::before { opacity: 1; }
-:is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a:is(:hover, :focus-visible))::after { transform: none; }
-:is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a:active)::before { opacity: 1; background: color-mix(in srgb, var(--glow-b) 22%, var(--panel)); }
 :is(.tb-toc, .tb-go, .tb-filter, .tb-now) a:is(:hover, :focus-visible) { color: var(--accent); }
-:is(.tb-toc, .tb-go, .tb-filter, .tb-now) a:focus-visible { outline-offset: -2px; }
+:is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a:focus-visible)::after { opacity: 1; translate: 0 -50%; }
+:is(.tb-toc, .tb-go, .tb-filter) a:focus-visible { translate: var(--tb-nudge) 0; }
+:is(.tb-toc a:focus-visible, .tb-go a:focus-visible > .tb-clamp, .tb-filter a:focus-visible > span:first-child)::after { opacity: 1; }
+/* What sits at the right edge (the arrow, a count) stays where it is; only the title steps aside. */
+:is(.tb-go a:focus-visible .arr, .tb-filter a:focus-visible .n) { translate: calc(-1 * var(--tb-nudge)) 0; }
+@media (hover: hover) {
+  :is(.tb-go a:hover .arr, .tb-filter a:hover .n) { translate: calc(-1 * var(--tb-nudge)) 0; }
+  :is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a:hover)::after { opacity: 1; translate: 0 -50%; }
+  :is(.tb-toc, .tb-go, .tb-filter) a:hover { translate: var(--tb-nudge) 0; }
+  :is(.tb-toc a:hover, .tb-go a:hover > .tb-clamp, .tb-filter a:hover > span:first-child)::after { opacity: 1; }
+  .tb:has(:is(.tb-toc, .tb-go, .tb-filter, .tb-now) a:hover) { box-shadow: 0 12px 32px -14px color-mix(in srgb, var(--glow-b) 50%, transparent); }
+}
+:is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a:active)::before { opacity: 1; background: color-mix(in srgb, var(--glow-b) 22%, var(--panel)); }
+/* Keyboard focus: the ring sits on the row, so a link that slides doesn't carry it past the box's edge. */
+:is(.tb-toc, .tb-go, .tb-filter, .tb-now) a:focus-visible { outline: none; }
+:is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* Contents: the numbers are drawn here rather than by the list itself, because Safari (and so every browser on an
    iPhone) leaves out a list's own numbers when the item trims itself to two lines (.tb-clamp hides the overflow).
    The number sits on the title's first line; a second line lines up under the title, not under the number. */
@@ -157,28 +189,29 @@ nav.lang a[hreflang="uk"][aria-current="true"] {
 .tb-toc li { counter-increment: toc; }
 /* The space above and below each title is a see-through border, not padding: a title trimmed to two lines would
    otherwise show the top of its third line in the padding. */
-.tb-toc a { border-block: calc(5px + var(--tb-y, 0px)) solid transparent; padding: 0 var(--tb-pad) 0 calc(var(--tb-pad) + 20px); text-indent: -20px; }
+.tb-toc a { border-block: calc(5px + var(--tb-y, 0px)) solid transparent; padding: 0 var(--tb-pad) 0 calc(var(--tb-pad) + 20px + var(--tb-nudge, 0px)); text-indent: -20px; }
 .tb-toc a::before { content: counter(toc) "."; display: inline-block; width: 20px; text-indent: 0; font-family: var(--mono); font-size: 11px; color: color-mix(in srgb, var(--accent) 70%, var(--muted)); transition: color .1s linear; }
 /* From 10 items, "10." needs a little more room: the whole list moves over so the titles still line up. */
-.tb-toc:has(> li:nth-child(10)) a { padding-left: calc(var(--tb-pad) + 26px); text-indent: -26px; }
+.tb-toc:has(> li:nth-child(10)) a { padding-left: calc(var(--tb-pad) + 26px + var(--tb-nudge, 0px)); text-indent: -26px; }
 .tb-toc:has(> li:nth-child(10)) a::before { width: 26px; }
 .tb-toc a:is(:hover, :focus-visible)::before { color: var(--accent); }
 /* You are here: the part of the page on screen. */
 .tb-toc a:target-current, .tb-toc a:target-current::before { color: var(--accent); }
 .tb-toc a:target-current { font-weight: 500; }
-.tb-toc > li:has(> a:target-current)::after { transform: none; }
+.tb-toc > li:has(> a:target-current)::after { opacity: 1; translate: 0 -50%; }
+.tb-toc a:target-current { translate: var(--tb-nudge) 0; }
 /* Filter: topics or categories with counts, like a short table of contents. The one shown is bold, with the
    site's small square cursor beside it and a light tint on its row. */
-.tb-filter a { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: calc(4px + var(--tb-y, 0px)) var(--tb-pad) calc(4px + var(--tb-y, 0px)) calc(var(--tb-pad) + 14px); }
+.tb-filter a { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: calc(4px + var(--tb-y, 0px)) var(--tb-pad) calc(4px + var(--tb-y, 0px)) calc(var(--tb-pad) + 14px + var(--tb-nudge, 0px)); }
 .tb-filter a[aria-current="page"] { font-weight: 600; }
-.tb-filter a[aria-current="page"]::before { content: ""; position: absolute; left: var(--tb-pad); top: calc(4px + var(--tb-y, 0px) + .62em); width: 6px; height: 6px; background: var(--accent); }
+.tb-filter a[aria-current="page"]::before { content: ""; position: absolute; left: calc(var(--tb-pad) + var(--tb-nudge, 0px)); top: calc(4px + var(--tb-y, 0px) + .62em); width: 6px; height: 6px; background: var(--accent); }
 .tb-filter > li:has(> a[aria-current="page"])::before { opacity: .6; }
 .tb-filter .n { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; }
 .tb-filter a.empty > span:first-child { color: var(--muted); }
 /* Go to: where to head next. A small grey line says what each link is (left out when it's the same as the
    one above), then the title, and the arrow on the right says it opens another page. */
 .tb-h-d { margin-left: -4px; font-weight: 400; letter-spacing: .02em; text-transform: none; }
-.tb-go a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: calc(6px + var(--tb-y, 0px)) var(--tb-pad); }
+.tb-go a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: calc(6px + var(--tb-y, 0px)) var(--tb-pad) calc(6px + var(--tb-y, 0px)) calc(var(--tb-pad) + var(--tb-nudge, 0px)); }
 .tb-go small { grid-column: 1; margin-bottom: 1px; font-size: 11.5px; line-height: 1.3; color: var(--muted); }
 .tb-go a > span:not(.arr) { grid-column: 1; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
 .tb-go .arr { grid-column: 2; grid-row: 1 / span 2; align-self: end; padding-bottom: 1px; color: var(--muted); transition: color .1s linear; }
@@ -191,6 +224,28 @@ nav.lang a[hreflang="uk"][aria-current="true"] {
 .tb-now .arr { grid-column: 2; grid-row: 1 / span 2; align-self: end; padding-bottom: 1px; color: var(--muted); transition: color .1s linear; }
 .tb-now li:has(> a:is(:hover, :focus-visible)) .arr { --go: 1; color: var(--accent); }
 /* Bottom band: small facts (reading time, published, updated…) */
+/* Side box: hover motion, never with reduced motion (then the row simply lights up, as above). Everything starts
+   the moment the pointer arrives and settles fast (--ease-out), and lets go a little slower (--ease-soft), so moving
+   down a list feels like the caret follows the pointer:
+   - the row's light spreads out from the edge (from a third of the row to all of it) as it fades in;
+   - the caret slides in from the edge and the title steps aside for it in the same movement;
+   - the cursor after the title blinks like the logo's;
+   - the box glows a little brighter while a link in it is under the pointer;
+   - in Contents, the "you are here" caret glides from one part to the next as you read. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a)::before { transform: scaleX(.35); transition: opacity .2s var(--ease-soft), transform .2s var(--ease-soft); }
+  :is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a:is(:hover, :focus-visible))::before { transform: none; transition: opacity .12s var(--ease-out), transform .38s var(--ease-out); }
+  :is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a)::after { transition: opacity .16s var(--ease-soft), translate .22s var(--ease-soft); }
+  :is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li:has(> a:is(:hover, :focus-visible, :target-current))::after { transition: opacity .1s var(--ease-out), translate .32s var(--ease-out); }
+  :is(.tb-toc, .tb-go, .tb-filter, .tb-now) a { transition: color .2s var(--ease-soft), translate .24s var(--ease-soft); }
+  :is(.tb-toc, .tb-go, .tb-filter, .tb-now) a:is(:hover, :focus-visible, :target-current) { transition: color .1s var(--ease-out), translate .32s var(--ease-out); }
+  :is(.tb-go .arr, .tb-filter .n) { transition: color .2s var(--ease-soft), translate .24s var(--ease-soft); }
+  :is(.tb-go a:is(:hover, :focus-visible) .arr, .tb-filter a:is(:hover, :focus-visible) .n) { transition: color .1s var(--ease-out), translate .32s var(--ease-out); }
+  :is(.tb-toc a:is(:hover, :focus-visible), .tb-go a:is(:hover, :focus-visible) > .tb-clamp, .tb-filter a:is(:hover, :focus-visible) > span:first-child)::after { animation: tb-blink 1.05s steps(1) infinite; }
+  .tb { transition: box-shadow .35s var(--ease-soft); }
+  .tb:has(:is(.tb-toc, .tb-go, .tb-filter, .tb-now) a:hover) { transition: box-shadow .25s var(--ease-out); }
+}
+@keyframes tb-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
 .tb-foot { display: grid; gap: calc(5px + var(--tb-y) / 2); margin: 0; padding: calc(11px + var(--tb-y)) 16px calc(12px + var(--tb-y)); border-top: 1px solid var(--line); background: var(--paper); font-size: 13px; }
 .tb-foot .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .tb-foot dt { color: var(--muted); }
@@ -1165,7 +1220,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
    Arrows: CSS draws them in an empty <span class="arr" aria-hidden="true"></span>: (-> for "go there", and with
    arr-back <-) for "go back". On hover the arrow steps half a space away from its bracket (.3em; a full space in the
    mono font is .6em, which felt like too big a jump). A page that wants it on another hover sets --go: 1 on the .arr. */
-:root { --ease: .16s ease; --ease-soft: cubic-bezier(.22, .61, .36, 1); --tint: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
+:root { --ease: .16s ease; --ease-soft: cubic-bezier(.22, .61, .36, 1); --ease-out: cubic-bezier(.16, 1, .3, 1); --tint: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
 .arr { --go: 0; font-family: var(--mono); font-size: .92em; font-weight: 400; font-style: normal; letter-spacing: 0; white-space: nowrap; }
 .arr::before { content: "("; }
 .arr::after { content: "->"; display: inline-block; transform: translateX(calc(var(--go) * .3em)); transition: transform var(--ease); }
@@ -1286,8 +1341,8 @@ a.related:focus-visible { outline-offset: 3px; }
   .bbs-map a:is(:hover, :focus-visible), .bbs-reports a:is(:hover, :focus-visible) { transform: none; }
   /* The boxes with links still light up, but at once; the Related box doesn't rise and the bar doesn't grow. */
   .prereq, .prereq .prereq-h, .prereq a::before, .prereq a::after, a.related::before, a.related small { transition: none; }
-  /* Side box rows light up at once; the bar is there without growing. */
-  :is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li::before, :is(.tb-toc, .tb-go, .tb-filter, .tb-now) > li::after, :is(.tb-toc, .tb-go, .tb-filter, .tb-now) a, .tb-toc a::before, .tb-go .arr, .tb-now .arr { transition: none; }
+  /* Side box rows light up at once: no transitions are set for them outside "Side box: hover motion". */
+  .tb-toc a::before, .tb-go .arr, .tb-now .arr { transition: none; }
   a.related:is(:hover, :focus-visible) { transform: none; }
 }
 
