@@ -669,7 +669,7 @@ figure.lsmenu { margin: 0; }
   .ls li:nth-child(6) { animation-delay: 1.25s; } .ls li:nth-child(7) { animation-delay: 1.33s; }
   .ls li:nth-child(8) { animation-delay: 1.41s; } .ls li:nth-child(n+9) { animation-delay: 1.49s; }
   .ls-body .tree-sum, .ls-body .term { animation: appear .45s var(--ease-soft) 1.6s both; }
-  .term-out > * { animation: appear .2s var(--ease-soft) both; }
+  .term-out > * { animation: appear .2s var(--ease-soft) backwards; } /* not "both": a held end would undo the fade below */
   @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   @keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }
@@ -850,11 +850,13 @@ figure.lsmenu { margin: 0; }
   .term-out .term-rows:not(.tight) > p { display: block; margin-bottom: 3px; }
   .term-out .term-rows:not(.tight) .d { display: block; padding-left: 2ch; }
 }
-/* One block per command: a dashed line between them, and the older ones faded so the newest answer stands out
-   (full colour again on hover or when a link in it has focus). */
+/* One block per command: a dashed line between them. Older answers fade out step by step (the one before the newest
+   to half, the rest further), so the newest stands out; full colour again on hover or when a link in it has focus.
+   Each new block rises in (the appear animation on .term-out > *). */
 .term-out .term-block + .term-block { margin-top: 10px; padding-top: 9px; border-top: 1px dashed color-mix(in srgb, var(--term-muted) 40%, transparent); }
-.term-out .term-block.is-old { opacity: .6; transition: opacity .2s var(--ease-soft); }
-.term-out .term-block.is-old:is(:hover, :focus-within) { opacity: 1; }
+.term-out > .term-block.is-old { opacity: .5; transition: opacity .25s var(--ease-soft); }
+.term-out > .term-block.is-old:nth-last-child(n+3) { opacity: .28; }
+.term-out > .term-block.is-old:is(:hover, :focus-within) { opacity: 1; }
 .term-out .term-block:not(.is-old) .term-cmd { font-weight: 600; }
 .term-out a:focus-visible { outline: 2px solid var(--term-accent); outline-offset: 2px; }
 .qterm-body { position: relative; }
@@ -1429,10 +1431,14 @@ footer.site .wrap { display: grid; grid-template-columns: auto 1fr auto; align-i
    bottom. It opens only from its script, so without JavaScript it never shows. */
 dialog.qterm { position: fixed; inset: 0 0 auto; margin: 0 auto; padding: 0; width: min(880px, calc(100% - 24px)); max-width: none; max-height: none; border: 0; background: transparent; color: var(--term-ink); overflow: visible; }
 dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transparent); backdrop-filter: blur(2px); }
-.qterm figure.code { margin: 14px 0 0; box-shadow: 0 22px 60px -18px rgb(0 0 0 / .55), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 34px -10px color-mix(in srgb, var(--accent) 60%, transparent); }
+/* The drop-down grows with its output until it reaches the bottom of the window (14 px short of it, like the top),
+   then scrolls inside; after clear it's back to one line. On phones it stops at about half the screen, above the
+   keyboard. Scrolled down, the top edge fades the older output out (.is-scrolled, set by the script). */
+.qterm figure.code { display: flex; flex-direction: column; max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); margin: 14px 0 0; box-shadow: 0 22px 60px -18px rgb(0 0 0 / .55), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 34px -10px color-mix(in srgb, var(--accent) 60%, transparent); }
 .qterm figcaption { display: flex; justify-content: space-between; gap: 16px; }
 .qterm-hint { text-align: right; }
-.qterm-body { max-height: min(62vh, 560px); overflow-y: auto; overscroll-behavior: contain; }
+.qterm-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.qterm-body.is-scrolled { mask-image: linear-gradient(to bottom, transparent, #000 40px); }
 .qterm .term-out:not(:empty) { display: block; margin: 0 0 6px; }
 .qterm .term-line { display: flex; align-items: baseline; }
 .qterm .term-line:focus-within { outline: none; }
