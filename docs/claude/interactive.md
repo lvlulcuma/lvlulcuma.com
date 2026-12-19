@@ -60,6 +60,18 @@ waits for its own pull request.
 - Only when the feature needs it (a score, progress, found flags). Use `localStorage` with keys `lvl:<feature>`,
   every read and write inside `try { … } catch {}` (it can be off, full or blocked), and a visible way to reset it.
 - Nothing personal, nothing sent anywhere, no cookies. The site's privacy line stays true.
+- **Save codes** (`src/scripts/saves.ts`, Dec 2026) carry progress to another browser or device, or back after the
+  browser cleared it (private windows, Safari's 7-day rule for script storage): the terminal's `save` prints a code like
+  `lvl1-c25-8e01` and `load <code>` brings it back; the CTF page has the same as a box. A code is `lvl` + version, one
+  part per feature (a letter, then the items done as a hex bit mask over the feature's list in `src/lib/save-ids.json`),
+  and four check characters for typos. Loading only adds items, only to listed features, only items from their lists.
+- Progress that's a set of things (flags found, steps done, topics read) joins save codes this way: store the item ids
+  as a JSON list under `lvl:<feature>` with `readItems`/`writeItems`; add the feature's items to `src/lib/save-ids.json`
+  and an entry to `FEATURES` in `saves.ts` with an unused letter; add `save_<feature>` ("Capture the flag, {n} of {total}
+  flags") to `terminal:` in the three home texts and to `TERM_KEYS` (`src/lib/terminal.ts`); and listen for the
+  `lvl:loaded` event (and `storage`, for other tabs) to repaint, as the CTF page does. **Lists only grow at the end:**
+  never remove, rename or reorder an item, or codes readers already have would bring back the wrong ones. Anything
+  else (a score, a setting) needs a new code version: say so in the pull request.
 
 ## 6. Checks before the pull request
 
@@ -119,4 +131,5 @@ page, so Tab there still leaves it as usual.
 
 The CTF hunt (`src/pages/[lang]/ctf.astro`, Dec 2026) is the example for a feature that keeps the reader's progress:
 found flags are card ids in `localStorage` under `lvl:ctf`, read inside `try`, with a "Start over" button; flags are
-checked by their SHA-256 hash (`crypto.subtle`), so the page never holds a flag in the open.
+checked by their SHA-256 hash (`crypto.subtle`), so the page never holds a flag in the open. Its save box (code, Copy,
+a form that loads a code) is the example for save codes; its words are `save:` in `content/pages/ctf/<lang>.md`.

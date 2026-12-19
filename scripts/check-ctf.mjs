@@ -1,5 +1,6 @@
 // Fails the build if the CTF hunt (/<lang>/ctf/) is broken: a flag missing from where src/lib/ctf-flags.json says it
-// hides, or a flag showing in the open on the CTF page itself (it may only carry their SHA-256 hashes).
+// hides, a flag showing in the open on the CTF page itself (it may only carry their SHA-256 hashes), or a flag with no
+// place in save codes (src/lib/save-ids.json).
 // Run automatically by `npm run build`, after the CSP check.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -39,6 +40,11 @@ expect(new RegExp(`^/:lang/colophon/\\n  X-CTF-Flag: ${flag("header").replace(/[
 const png = existsSync(join(root, "ctf", "flag.png")) ? readFileSync(join(root, "ctf", "flag.png")) : Buffer.alloc(0);
 expect(png.includes(Buffer.from(`Comment\0${flag("image")}`)), "ctf/flag.png: the \"image\" flag isn't in its Comment text chunk");
 expect((read("404.html") ?? "").includes(`trace: ${b64(flag("base64"))}`), "404 page: the \"base64\" flag (trace:) is missing");
+// Save codes (src/scripts/saves.ts) keep one bit per flag, in the order of the "ctf" list in src/lib/save-ids.json.
+const saveIds = JSON.parse(readFileSync("src/lib/save-ids.json", "utf8")).ctf ?? [];
+const noPlace = flags.filter((f) => !saveIds.includes(f.id)).map((f) => f.id);
+expect(!noPlace.length, `src/lib/save-ids.json: no place in "ctf" for ${noPlace.join(", ")} (add new ids at the end of the list, never in between)`);
+expect(new Set(saveIds).size === saveIds.length, "src/lib/save-ids.json: an id appears twice in \"ctf\"");
 
 if (problems.length) {
   console.error(problems.map((p) => `CTF check: ${p}`).join("\n"));

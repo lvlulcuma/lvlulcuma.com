@@ -50,6 +50,21 @@ check:
   reset_ask: "Wyczyścić flagi znalezione w tej przeglądarce?"
   cleared: "Wyczyszczone. Wszystkie flagi ({total}) znów są ukryte."
   nojs: "Sprawdzanie flag wymaga JavaScriptu, który jest tu wyłączony albo zablokowany. Wszystkie flagi da się jednak znaleźć: wyglądają tak: lvl{…}."
+save:   # the save code box under the flag box (only with JavaScript on): the found flags as one short code that brings them back in another browser or on another device (src/scripts/saves.ts). `backticks` show as code; {n} and {total} are filled in
+  heading: "Kod zapisu"
+  intro: "Znalezione flagi zostają tylko w tej przeglądarce, a okna prywatne i niektóre przeglądarki po czasie je usuwają. Ten kod przywraca je w dowolnej przeglądarce, na dowolnym urządzeniu. Terminal strony też go zna: `save` i `load`."
+  empty: "Znajdź flagę, a tu pojawi się kod."
+  copy: "Kopiuj"
+  copied: "Skopiowano."
+  select: "Zaznaczono: naciśnij Ctrl+C (⌘C na Macu), żeby skopiować."   # when the browser doesn't allow copying from the button
+  label: "Masz kod?"
+  placeholder: "lvl1-…"
+  button: "Wczytaj"
+  empty_in: "Najpierw wklej kod zapisu."
+  bad: "To nie jest kod zapisu. Sprawdź, czy nie ma literówek."
+  newer: "Ten kod pochodzi z nowszej wersji strony. Odśwież stronę i spróbuj ponownie."
+  blocked: "Ta przeglądarka nie pozwala stronie niczego przechowywać (okno prywatne albo wyłączone dane witryn)."
+  loaded: "Wczytano. Znalezione w tej przeglądarce: {n} z {total}."
 labels:
   easy: "Łatwa"
   medium: "Średnia"

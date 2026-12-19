@@ -34,6 +34,8 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     goto: "перейти до одного з них, наприклад goto 2"
     top: "назад на початок сторінки"
     lang: "ця сторінка іншою мовою, наприклад lang en"
+    save: "код із вашим прогресом — для іншого браузера чи пристрою"
+    load: "повернути прогрес із коду, наприклад load lvl1-…"
     whoami: "хто ви тут"
     pwd: "де ви зараз"
     date: "сьогоднішня дата й час"
@@ -73,6 +75,17 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     - "Ви відкрили консоль. Добрий інстинкт: сайти часто пишуть сюди більше, ніж показують."
     - "Ваш прапор: {flag}"
     - "Ще 7 сховано на цьому сайті: {ctf}"
+  save_none: "save: зберігати поки нічого. У код потрапляють прапори, знайдені в «Захопленні прапора»."   # save: progress lives in this browser only; a save code carries it to another browser or device (src/scripts/saves.ts)
+  save_code: "Ваш код збереження:"   # printed above the code
+  save_holds: "У ньому: {what}."   # {what} = save_ctf, filled in
+  save_ctf: "«Захоплення прапора», {n} з {total} прапорів"
+  save_copied: "Скопійовано. В іншому браузері чи на іншому пристрої введіть load і вставте код."
+  save_how: "В іншому браузері чи на іншому пристрої введіть load і цей код."   # when the browser doesn't allow copying
+  load_what: "load: який код? Введіть save там, де ваш прогрес, а тоді тут — load і код."
+  load_bad: "load: {arg}: це не код збереження. Перевірте, чи немає помилок."
+  load_newer: "load: цей код — із новішої версії сайту. Оновіть сторінку й спробуйте ще раз."
+  load_blocked: "load: цей браузер не дозволяє сайту нічого зберігати (приватне вікно або вимкнені дані сайтів)."
+  load_ok: "Завантажено. Тепер у цьому браузері: {what}."
 year:   # "{year} in articles", the last block: one card per month of this year and the days until the next article
   heading: "Статті {year} року"
   intro: "Одна стаття на місяць, завжди в останній понеділок. Кожна картка — це місяць зі своєю статтею."

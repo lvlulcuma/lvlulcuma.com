@@ -50,6 +50,21 @@ check:
   reset_ask: "Clear the flags found in this browser?"
   cleared: "Cleared. All {total} flags are hidden again."
   nojs: "Checking flags needs JavaScript, which is off or blocked here. You can still find every flag: they look like lvl{…}."
+save:   # the save code box under the flag box (only with JavaScript on): the found flags as one short code that brings them back in another browser or on another device (src/scripts/saves.ts). `backticks` show as code; {n} and {total} are filled in
+  heading: "Save code"
+  intro: "Found flags stay in this browser only, and private windows or some browsers clear them after a while. This code brings them back in any browser, on any device. The site's terminal knows it too: `save` and `load`."
+  empty: "Find a flag and your code shows up here."
+  copy: "Copy"
+  copied: "Copied."
+  select: "Selected: press Ctrl+C (⌘C on a Mac) to copy it."   # when the browser doesn't allow copying from the button
+  label: "Have a code?"
+  placeholder: "lvl1-…"
+  button: "Load"
+  empty_in: "Paste a save code first."
+  bad: "That's not a save code. Check it for typos."
+  newer: "This code is from a newer version of the site. Reload the page and try again."
+  blocked: "This browser doesn't let the site keep anything (a private window, or site data turned off)."
+  loaded: "Loaded. Found in this browser now: {n} of {total}."
 labels:
   easy: "Easy"
   medium: "Medium"

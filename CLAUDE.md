@@ -86,7 +86,9 @@ rules marked (checked).
   `createElement` and `classList`. Never `innerHTML`, `insertAdjacentHTML`, `document.write`, `eval` or `new
   Function`, and no inline styles from a script (toggle a class).
 - **No cookies, analytics or tracking** (checked for cookies). A feature may keep the reader's own progress or score
-  in `localStorage`, in their browser only, with a way to reset it.
+  in `localStorage`, in their browser only, with a way to reset it. Progress also goes into the reader's **save code**
+  (`src/scripts/saves.ts`: `save` and `load` in the terminal, the CTF page's save box), which they copy and load in
+  another browser themselves; nothing is sent anywhere.
 - **For everyone:** works by keyboard alone, says what changed to screen readers, respects reduced motion, fits a
   360 px phone, light and dark.
 - **Three languages:** every word a script shows comes from the page or `content/ui/<lang>.yml`, never from
@@ -154,6 +156,7 @@ The owner's rule for every section of the site:
 - `src/`: Astro pages, components (with their `<script>`, if they have one), `src/lib/*.ts` helpers,
   `src/styles/global.css`. The site's terminal (home page and the drop-down one on every other page): commands in
 `src/scripts/terminal.ts`, words and menu in `src/lib/terminal.ts`. The CTF hunt's flags and where each one hides: `src/lib/ctf-flags.json` (the build checks
-  them with `scripts/check-ctf.mjs`; change a flag there and in its hiding place together). Content schemas: `src/content.config.ts`.
+  them with `scripts/check-ctf.mjs`; change a flag there and in its hiding place together). Save codes: `src/scripts/saves.ts`,
+  with each feature's items in `src/lib/save-ids.json` (new items only ever go at the end of a list). Content schemas: `src/content.config.ts`.
 - `scripts/`: build steps (`check-csp.mjs`, …), `check-links.mjs`, `build-all-langs.mjs`, and `scripts/roadmap/`
   (`next_job.py`, `next_topic.py`, `topic_inventory.py`, `write_job.py`).

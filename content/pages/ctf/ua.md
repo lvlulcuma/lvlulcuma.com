@@ -50,6 +50,21 @@ check:
   reset_ask: "Стерти прапори, знайдені в цьому браузері?"
   cleared: "Стерто. Усі {total} прапорів знову сховано."
   nojs: "Для перевірки прапорів потрібен JavaScript, а тут він вимкнений або заблокований. Знайти всі прапори все одно можна: вони мають вигляд lvl{…}."
+save:   # the save code box under the flag box (only with JavaScript on): the found flags as one short code that brings them back in another browser or on another device (src/scripts/saves.ts). `backticks` show as code; {n} and {total} are filled in
+  heading: "Код збереження"
+  intro: "Знайдені прапори зберігаються лише в цьому браузері, а приватні вікна й деякі браузери з часом їх стирають. Цей код повертає їх у будь-якому браузері, на будь-якому пристрої. Термінал сайту теж його знає: `save` і `load`."
+  empty: "Знайдіть прапор — і тут з'явиться ваш код."
+  copy: "Копіювати"
+  copied: "Скопійовано."
+  select: "Код виділено: натисніть Ctrl+C (⌘C на Mac), щоб скопіювати."   # when the browser doesn't allow copying from the button
+  label: "Маєте код?"
+  placeholder: "lvl1-…"
+  button: "Завантажити"
+  empty_in: "Спершу вставте код збереження."
+  bad: "Це не код збереження. Перевірте, чи немає помилок."
+  newer: "Цей код — із новішої версії сайту. Оновіть сторінку й спробуйте ще раз."
+  blocked: "Цей браузер не дозволяє сайту нічого зберігати (приватне вікно або вимкнені дані сайтів)."
+  loaded: "Завантажено. Тепер у цьому браузері знайдено {n} з {total}."
 labels:
   easy: "Легкий"
   medium: "Середній"
