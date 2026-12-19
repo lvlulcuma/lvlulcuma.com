@@ -19,7 +19,8 @@ ls:   # the terminal menu under the headline: one short line per section, shown 
 tree_summary: "{dirs} katalogów, {files} pliki"   # last line of the menu on phones (it turns into `tree` output there)
 terminal:   # the menu's command line: a reader types help, ls, cd news… (only with JavaScript on; without it the menu is plain links). {cmd}, {arg} and {name} are filled in; a list prints one line each
   label: "Polecenie"   # screen readers: the name of the input line
-  placeholder: "wpisz help i naciśnij Enter"
+  placeholder: "wpisz help i naciśnij Enter"   # the hint until the first command has run
+  placeholder_next: "wpisz polecenie i naciśnij Enter"   # the hint from then on (after the first command, typed or from a "try" button)
   try: "spróbuj"   # before the buttons that run a command with one tap
   examples: ["help", "whoami", "sudo su"]
   intro: "Wpisz polecenie i naciśnij Enter. Tab uzupełnia nazwę, ↑ i ↓ przywracają to, co już wpisano, Esc opuszcza terminal."

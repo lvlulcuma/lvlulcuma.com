@@ -843,7 +843,7 @@ figure.lsmenu { margin: 0; }
 .term-out .term-rows > p { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
 .term-line::before { white-space: pre; }
 .term-line .cur { flex: none; margin-right: 1ch; align-self: center; }
-.term-line:focus-within .cur, .term-line:has(.term-in:not(:placeholder-shown)) .cur { display: none; }
+.term-line:focus-within .cur, .term-line.has-text .cur { display: none; }
 .term-field { flex: 1; min-width: 0; overflow: hidden; }
 .term-in { display: block; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--term-ink); font: inherit; line-height: inherit; caret-color: var(--cursor); }
 .term-in::placeholder { color: var(--term-muted); opacity: 1; }
