@@ -7,9 +7,9 @@
 # `jobs: list:`. Everything on the page is in this front matter, short, because the page is built to be read at a
 # glance; "What bug bounty is" (`what:` and `basics:`) stays high level, like every overview page: the details belong on
 # the steps and the topic pages. Words under `basics:` may hold <b> and <a>.
-updated: 2026-12-16
+updated: 2026-12-19
 title: "Bug bounty"
-intro: "Organizacje zapraszają zewnętrznych badaczy do szukania błędów bezpieczeństwa w swoich systemach według opublikowanych zasad, a wiele z nich płaci za każdy potwierdzony raport. Ten dział to jedna droga do tej pracy, opisana krok po kroku, więc możesz przejść te same kroki samodzielnie."
+intro: "Organizacje zapraszają badaczy do szukania błędów bezpieczeństwa w swoich systemach według opublikowanych zasad, a wiele z nich płaci za potwierdzone raporty. Ten dział to jedna droga do tej pracy, krok po kroku, więc możesz przejść ją samodzielnie."
 start:
   here: "Zacznij tutaj"
   latest: "Najnowszy krok"           # shown once more than one step is written up
@@ -24,25 +24,25 @@ basics:
       text: "Organizacja zaprasza do testowania części swoich systemów według swoich zasad. Za prawidłowy raport przysługuje nagroda, a poważniejsze błędy są zwykle wyceniane wyżej."
     - title: "Program ujawniania podatności (VDP)"
       text: "To samo zaproszenie, ale za prawidłowy raport zwykle przysługuje podziękowanie i uznanie, a nie pieniądze."
-  more: 'Program jest <b>publiczny</b>, gdy może w nim wziąć udział każdy, i <b>prywatny</b>, gdy tylko zaproszeni badacze (<a href="https://www.hackerone.com/blog/understanding-public-and-private-bug-bounties-and-vulnerability-disclosure-programs">HackerOne</a>). Wiele programów działa na platformach takich jak HackerOne, Bugcrowd, Intigriti czy YesWeHack, gdzie publikuje się politykę i wysyła raporty.'
+  more: 'Program jest <b>publiczny</b>, gdy może dołączyć każdy, i <b>prywatny</b>, gdy tylko zaproszeni badacze (<a href="https://www.hackerone.com/blog/understanding-public-and-private-bug-bounties-and-vulnerability-disclosure-programs">HackerOne</a>). Wiele programów działa na platformach takich jak HackerOne, Bugcrowd, Intigriti czy YesWeHack.'
   permission:
     label: "Najpierw zgoda"
-    text: 'Testowanie systemu bez zgody właściciela jest nielegalne, nawet w najlepszych intencjach (<a href="https://kb.intigriti.com/en/articles/5247238-community-code-of-conduct">kodeks postępowania Intigriti</a>). Polityka programu jest właśnie tą zgodą: obejmuje tylko wymieniony w niej zakres (scope) — domeny, aplikacje i API, które wolno testować — i tylko własne systemy organizacji.'
-    safe: 'Wiele polityk zawiera też <b>bezpieczną przystań</b> (safe harbor): obietnicę, że badania prowadzone w dobrej wierze i zgodnie z zasadami będą traktowane jako autoryzowane i nie spotkają się z krokami prawnymi. Nigdy nie obejmuje ona działań w złej wierze, takich jak badania prowadzone w celu wymuszenia (<a href="https://docs.hackerone.com/en/articles/8494502-safe-harbor-overview-faq">HackerOne</a>).'
+    text: 'Testowanie systemu bez zgody właściciela jest nielegalne, nawet w dobrych intencjach (<a href="https://kb.intigriti.com/en/articles/5247238-community-code-of-conduct">Intigriti</a>). Polityka programu daje tę zgodę, ale tylko na systemy, które wymienia (zakres, scope), i nigdy na usługi innych firm.'
+    safe: 'Wiele polityk zawiera też <b>bezpieczną przystań</b> (safe harbor): obietnicę, że badania w dobrej wierze, zgodne z zasadami, nie spotkają się z krokami prawnymi. Nigdy nie obejmuje ona działań w złej wierze, takich jak wymuszenie (<a href="https://docs.hackerone.com/en/articles/8494502-safe-harbor-overview-faq">HackerOne</a>).'
   rules:
     heading: "Sześć zasad z niemal każdej polityki"
     intro: "Każda polityka jest inna, więc przeczytaj ją w całości, zanim zaczniesz."
     items:
-      - '<b>Testuj tylko to, co jest w zakresie.</b> Jeśli masz wątpliwości, zapytaj program, zanim zaczniesz.'
+      - '<b>Testuj tylko to, co jest w zakresie.</b> Masz wątpliwości? Najpierw zapytaj program.'
       - '<b>Używaj własnych kont testowych</b>, nigdy cudzych.'
       - '<b>Oglądaj jak najmniej danych osobowych</b> — tyle, ile trzeba, by udowodnić błąd — i nigdy ich nie pobieraj ani nie przechowuj.'
       - '<b>Uruchamiaj narzędzia automatyczne ostrożnie</b> i w granicach limitu żądań programu.'
       - '<b>Wysyłaj raporty przez platformę</b> i nie kontaktuj się z firmą w inny sposób.'
-      - '<b>Nie publikuj niczego o raporcie, dopóki nie dostaniesz zgody.</b> Intigriti wymaga pisemnej zgody zarówno swojej, jak i firmy; w HackerOne zależy to od ustawień ujawniania w danym programie (<a href="https://hackerone.com/guidelines">HackerOne</a>).'
+      - '<b>Nie publikuj niczego, dopóki program na to nie pozwoli.</b>'
   report:
     heading: "Co dzieje się z raportem"
     send: "Wysyłasz raport."
-    check: "Ktoś po stronie programu albo zespół triażu platformy sprawdza, czy błąd jest prawdziwy i da się go odtworzyć."
+    check: "Zespół programu albo zespół triażu platformy sprawdza, czy błąd jest prawdziwy i da się go odtworzyć."
     accepted: "Przyjęty"
     closed: "Zamknięty"
     # The accepted outcome first, then the ways a report is closed.
@@ -59,7 +59,7 @@ basics:
     lesson: "Dlatego dwie umiejętności liczą się tak samo jak samo znajdowanie błędów: szukanie tam, gdzie inni nie zaglądali, i pisanie raportów, które łatwo potwierdzić."
 path:
   heading: "Ścieżka"
-  intro: "Cztery etapy: dwa pierwsze budują umiejętności w laboratoriach ćwiczeniowych, trzeci skupia się na jednym prawdziwym programie, a czwarty przechodzi do programów, które płacą. Każdy etap kończy się punktem kontrolnym — wynikiem, który musi zostać osiągnięty, zanim zacznie się kolejny. Przechodź kroki po kolei: krok staje się linkiem, gdy tylko zostanie opisany, ze wszystkimi zadaniami po kolei, więc można przejść go samodzielnie."
+  intro: "Cztery etapy, a każdy kończy się punktem kontrolnym: celem do osiągnięcia przed kolejnym etapem. Przechodź kroki po kolei. Każdy staje się linkiem, gdy tylko zostanie opisany."
   legend:   # the key above the path
     done: "Opisany"
     next: "Następny"
@@ -72,23 +72,23 @@ path:
   coming: "Planowany na {date}"         # a planned step, by the Sunday it's due
   soon: "Wkrótce"                       # a planned step whose day has passed
   published: "Opublikowany {date}"
-  later: "Kroki tego etapu zostaną zaplanowane, gdy ścieżka do niego dotrze, z uwzględnieniem tego, co pokażą wcześniejsze etapy. Kroki na prawdziwych programach nigdy nie podają nazwy programu."
+  later: "Kroki tego etapu zostaną zaplanowane, gdy ścieżka do niego dotrze. Kroki na prawdziwych programach nigdy nie podają nazwy programu."
   phases:
     1:
       name: "Podstawowe klasy podatności i czytanie aplikacji"
-      goal: "Klasy podatności, od których warto zacząć, przećwiczone w laboratoriach, oraz nawyk czytania aplikacji przez jej ruch sieciowy i JavaScript."
+      goal: "Pierwsze klasy podatności, przećwiczone w laboratoriach, i czytanie aplikacji przez jej ruch sieciowy i JavaScript."
       gate: "Ukończone laboratoria PortSwigger na poziomie Practitioner z kontroli dostępu, uwierzytelniania, logiki biznesowej i testowania API."
     2:
       name: "Kolejne klasy podatności, rekonesans i pierwszy program"
-      goal: "Pozostałe popularne klasy podatności, pierwszy skrypt mapujący powierzchnię ataku programu i przemyślany wybór miejsca na prawdziwy start."
+      goal: "Kolejne popularne klasy podatności, pierwszy skrypt, który pokazuje, co program ma w sieci, i wybór pierwszego prawdziwego programu."
       gate: "Skrypt rekonesansu działa samodzielnie i wybrany jest jeden program na cały etap 3."
     3:
       name: "Dogłębna praca nad jednym programem"
-      goal: "Trzy miesiące na jednym prawdziwym programie: dogłębne poznanie jego aplikacji, testowanie rola po roli i wysyłanie raportów."
+      goal: "Trzy miesiące na jednym prawdziwym programie: dogłębne poznanie go, testowanie każdej roli i wysyłanie raportów."
       gate: "Program przyjął pierwszy prawidłowy raport."
     4:
       name: "Płatne programy i trudniejsze klasy"
-      goal: "Przejście do programów, które płacą, i trudniejsze klasy podatności, takie jak request smuggling i cache poisoning (zatruwanie pamięci podręcznej)."
+      goal: "Programy, które płacą, i trudniejsze klasy podatności, takie jak request smuggling i cache poisoning (zatruwanie pamięci podręcznej)."
       gate: "Wypłacona pierwsza nagroda za błąd o poziomie ważności co najmniej średnim."
   steps:
     1:
@@ -141,12 +141,12 @@ path:
       line: "Sprawdź każdą akcję dla każdej roli i pisz raporty, które zespół triażu szybko potwierdzi."
 findings:
   heading: "Znaleziska"
-  intro: "Prawdziwe raporty z tej ścieżki, każdy opublikowany dopiero wtedy, gdy program zgodził się na jego ujawnienie: co znaleziono, jak i co to pokazuje."
+  intro: "Prawdziwe raporty z tej ścieżki, opublikowane dopiero za zgodą programu: co znaleziono i jak."
   empty: "Nie ma jeszcze znalezisk. Prawdziwe programy zaczynają się w etapie 3."
 theory:
   job: bug-bounty-hunter   # the Roadmap job whose learning path this page lists (content/roadmap/jobs/<job>/learn.yml)
   heading: "Teoria, która za tym stoi"
-  intro: "Tematy potrzebne łowcy błędów w programach bug bounty, od pierwszych kroków do poziomu eksperta. Każdy krok ścieżki odsyła do tych, z których korzysta. Temat staje się linkiem, gdy tylko dostanie własną stronę."
+  intro: "Tematy potrzebne łowcy błędów w programach bug bounty, od pierwszych kroków do poziomu eksperta. Każdy staje się linkiem, gdy tylko dostanie własną stronę."
   pages: "Napisano {n} z {total}"   # {n} topics with their own page, out of {total}
   full: "Pełna ścieżka z opisem każdego tematu"
 labs:

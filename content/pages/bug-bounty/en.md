@@ -7,9 +7,9 @@
 # `jobs: list:`. Everything on the page is in this front matter, short, because the page is built to be read at a
 # glance; "What bug bounty is" (`what:` and `basics:`) stays high level, like every overview page: the details belong on
 # the steps and the topic pages. Words under `basics:` may hold <b> and <a>.
-updated: 2026-12-16
+updated: 2026-12-19
 title: "Bug bounty"
-intro: "Organizations invite outside researchers to find security bugs in their systems, under rules they publish, and many pay for each valid report. This section is one way into that work, written up step by step, so you can take the same steps yourself."
+intro: "Organizations invite researchers to find security bugs in their systems, under published rules, and many pay for valid reports. This section is one way into that work, step by step, so you can follow it yourself."
 start:
   here: "Start here"
   latest: "Latest step"            # shown once more than one step is written up
@@ -24,25 +24,25 @@ basics:
       text: "An organization invites you to test parts of its systems under its rules. A valid report earns a reward, and more severe bugs usually earn more."
     - title: "Vulnerability disclosure program (VDP)"
       text: "The same invitation, but a valid report usually earns thanks and recognition instead of money."
-  more: 'A program is <b>public</b> when anyone can take part, and <b>private</b> when only invited researchers can (<a href="https://www.hackerone.com/blog/understanding-public-and-private-bug-bounties-and-vulnerability-disclosure-programs">HackerOne</a>). Many run on a platform such as HackerOne, Bugcrowd, Intigriti or YesWeHack, where the policy is published and the reports are sent.'
+  more: 'A program is <b>public</b> when anyone can join, <b>private</b> when only invited researchers can (<a href="https://www.hackerone.com/blog/understanding-public-and-private-bug-bounties-and-vulnerability-disclosure-programs">HackerOne</a>). Many run on a platform such as HackerOne, Bugcrowd, Intigriti or YesWeHack.'
   permission:
     label: "Permission comes first"
-    text: 'Testing a system without its owner''s permission is illegal, even with the best intentions (<a href="https://kb.intigriti.com/en/articles/5247238-community-code-of-conduct">Intigriti''s code of conduct</a>). The program''s policy is that permission: it covers only the scope it names (the domains, apps and APIs you may test), and only the organization''s own systems.'
-    safe: 'Many policies add a <b>safe harbor</b>: a promise to treat good-faith research that follows the rules as authorized, and not to take legal action over it. It never covers bad faith, such as research done to extort the company (<a href="https://docs.hackerone.com/en/articles/8494502-safe-harbor-overview-faq">HackerOne</a>).'
+    text: 'Testing a system without its owner''s permission is illegal, even with good intentions (<a href="https://kb.intigriti.com/en/articles/5247238-community-code-of-conduct">Intigriti</a>). The program''s policy gives that permission, but only for the systems it lists (its scope), never for other companies'' services.'
+    safe: 'Many policies add a <b>safe harbor</b>: a promise not to take legal action over good-faith research that follows the rules. It never covers bad faith, such as extortion (<a href="https://docs.hackerone.com/en/articles/8494502-safe-harbor-overview-faq">HackerOne</a>).'
   rules:
     heading: "Six rules in almost every policy"
     intro: "Every policy is different, so read it in full before you start."
     items:
-      - '<b>Test only what''s in scope.</b> If you''re unsure, ask the program before you test.'
+      - '<b>Test only what''s in scope.</b> Unsure? Ask the program first.'
       - '<b>Use your own test accounts</b>, never other people''s.'
       - '<b>Look at as little personal data as you can</b> to prove the bug, and never download or keep it.'
       - '<b>Keep automated tools gentle</b> and within the program''s rate limit.'
       - '<b>Send reports through the platform</b>, and don''t contact the company another way.'
-      - '<b>Publish nothing until you''re allowed to.</b> Intigriti needs written approval from itself and the company; on HackerOne it depends on the program''s disclosure setting (<a href="https://hackerone.com/guidelines">HackerOne</a>).'
+      - '<b>Publish nothing until the program allows it.</b>'
   report:
     heading: "What happens to a report"
     send: "You send it."
-    check: "Someone on the program's side, or the platform's triage team, checks that the bug is real and can be reproduced."
+    check: "The program's team, or the platform's triage team, checks that the bug is real and can be reproduced."
     accepted: "Accepted"
     closed: "Closed"
     # The accepted outcome first, then the ways a report is closed.
@@ -59,7 +59,7 @@ basics:
     lesson: "So two skills matter as much as finding bugs: looking where others haven't, and writing a report that's quick to confirm."
 path:
   heading: "The path"
-  intro: "Four phases: two build the skills on practice labs, the third stays with one real program, the fourth moves to programs that pay. A gate closes each phase: a result that has to be true before the next one starts. Take the steps in order; each becomes a link once it's written up, with every task in order, so you can follow it on your own."
+  intro: "Four phases, each closed by a gate: a goal to reach before the next phase starts. Take the steps in order. Each one becomes a link once it's written up."
   legend:   # the key above the path
     done: "Written up"
     next: "Next"
@@ -72,25 +72,25 @@ path:
   coming: "Coming {date}"             # a planned step, by the Sunday it's due
   soon: "Coming soon"                 # a planned step whose day has passed
   published: "Published {date}"
-  later: "Its steps are planned when the path gets there, using what the earlier phases showed. Steps on real programs never name the program."
+  later: "Its steps are planned when the path gets there. Steps on real programs never name the program."
   # One entry per phase in content/bug-bounty/path.yml: its name, its goal (one sentence) and its gate (what has to be
   # true before the next phase starts).
   phases:
     1:
       name: "Core bug classes and reading apps"
-      goal: "The bug classes to learn first, practiced on labs, and the habit of reading an app through its traffic and its JavaScript."
+      goal: "The first bug classes, practiced on labs, and how to read an app through its traffic and JavaScript."
       gate: "PortSwigger's Practitioner labs on access control, authentication, business logic and API testing are done."
     2:
       name: "More bug classes, recon and a first program"
-      goal: "The remaining common bug classes, a first script that maps a program's attack surface, and a careful choice of where to start for real."
+      goal: "More common bug classes, a first script that maps what a program has online, and choosing a first real program."
       gate: "A recon script runs on its own, and one program is chosen to stay with through phase 3."
     3:
       name: "A deep dive on one program"
-      goal: "Three months on one real program: learning its app in depth, testing it role by role and sending reports."
+      goal: "Three months on one real program: learning it in depth, testing each role and sending reports."
       gate: "A first valid report is accepted by a program."
     4:
       name: "Paid programs and advanced classes"
-      goal: "Moving to programs that pay, and adding harder bug classes such as request smuggling and cache poisoning."
+      goal: "Programs that pay, and harder bug classes such as request smuggling and cache poisoning."
       gate: "A first bounty is paid for a bug of medium severity or higher."
   # Planned steps that aren't published yet: a title and one line each. A published step shows its own title and dek
   # instead, so its entry here can stay or go.
@@ -145,12 +145,12 @@ path:
       line: "Check every action against every role, and write reports a triage team can confirm quickly."
 findings:
   heading: "Findings"
-  intro: "Real reports from the path, each published only once the program agreed to its disclosure: what was found, how, and what it shows."
+  intro: "Real reports from the path, published only once the program agreed: what was found, and how."
   empty: "No findings yet. Real programs start in phase 3."
 theory:
   job: bug-bounty-hunter   # the Roadmap job whose learning path this page lists (content/roadmap/jobs/<job>/learn.yml)
   heading: "The theory behind it"
-  intro: "The topics a bug bounty hunter needs, from first steps to expert. Each step of the path points to the ones it uses. A topic becomes a link once its own page is written."
+  intro: "The topics a bug bounty hunter needs, from first steps to expert. Each becomes a link once its page is written."
   pages: "{n} of {total} written"   # {n} topics with their own page, out of {total}
   full: "The full path, with what each topic covers"
 labs:
