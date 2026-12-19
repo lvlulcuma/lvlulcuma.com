@@ -107,10 +107,14 @@ on every other page (`src/components/QuickTerminal.astro`, a `<dialog>` that the
 texts.
 
 Each command and its answer form one block (`.term-block`, a dashed line between them). A new command fades the older
-blocks (`.is-old`, full colour again on hover or focus) and gives their links `tabindex="-1"`, so Tab reaches only the
-newest results; they stay clickable. In the drop-down, Tab goes round the newest results and the prompt (Shift+Tab
-backwards, Tab with text still completes), typing on a result goes back to the prompt, and an answer taller than the
-window opens at its first line. The home terminal is part of the page, so Tab there still leaves it as usual.
+blocks out step by step (`.is-old`: the one before the newest at half, the rest further; full colour again on hover or
+focus) and gives their links `tabindex="-1"`, so Tab reaches only the newest results; they stay clickable. An
+animation on these blocks must not hold its end state (`backwards`, not `both`), or it overrides the fade. The
+drop-down grows with its output down to the window's bottom (on phones, about half the screen, above the keyboard),
+then scrolls inside with the top edge fading out (`.is-scrolled`); `clear` takes it back to one line. In it, Tab goes
+round the newest results and the prompt (Shift+Tab backwards, Tab with text still completes), typing on a result goes
+back to the prompt, and an answer taller than the window opens at its first line. The home terminal is part of the
+page, so Tab there still leaves it as usual.
 
 The CTF hunt (`src/pages/[lang]/ctf.astro`, Dec 2026) is the example for a feature that keeps the reader's progress:
 found flags are card ids in `localStorage` under `lvl:ctf`, read inside `try`, with a "Start over" button; flags are

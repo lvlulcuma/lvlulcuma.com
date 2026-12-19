@@ -49,14 +49,18 @@ const { tm, menu, words } = await terminalText(lang);
     const term = createTerminal({
       out, input, words, sections, here: dlg.dataset.here ?? "",
       leave: close,
-      // After a command: its answer starts at the top of the window when it's too long to show whole (read from the
-      // start), otherwise the window scrolls to the bottom, like a terminal. After clear, back to the top.
+      // After a command: the window has grown with it (CSS) and shows the bottom, like a terminal. Once it's full, an
+      // answer too long to show whole starts at its first line, with the faded end of the one before above it. After
+      // clear, back to one line.
       after: (cleared) => {
         const b = term.latest();
-        if (cleared || !b) { body.scrollTop = 0; return; }
-        body.scrollTop = b.offsetHeight > body.clientHeight - 40 ? b.offsetTop - 8 : body.scrollHeight;
+        if (cleared || !b) body.scrollTop = 0;
+        else body.scrollTop = b.offsetHeight > body.clientHeight - 40 ? b.offsetTop - 44 : body.scrollHeight;
+        edge();
       },
     });
+    function edge() { body.classList.toggle("is-scrolled", body.scrollTop > 4); }
+    body.addEventListener("scroll", edge, { passive: true });
     // The hint: "type help…" until the first command, then "type a command…".
     const later = words.get("placeholder_next")?.[0];
     input.addEventListener("keydown", (e) => {
