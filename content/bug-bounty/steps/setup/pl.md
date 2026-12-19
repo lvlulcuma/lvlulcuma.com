@@ -6,7 +6,7 @@ date: 2026-12-17
 week: 1
 from: 2026-12-14
 to: 2026-12-16
-hours: 4
+hours: 4.33
 cwe: []
 topics: [web-basics, web-app-testing]
 lab: web-app-hacking
@@ -105,13 +105,14 @@ visuals:
     caption: "Kliknij <strong>Send</strong> i porównaj obie odpowiedzi. Jeśli żądanie ma też ciasteczko <code>token</code>, zamień i je."
 went:
   stats:
-    - { n: "4 godz.", label: "z planowanych 6,75" }
+    - { n: "4 godz. 20 min", label: "z około 7 planowanych" }
     - { n: "2 godz.", label: "na Burpa i samouczki, najdłuższa część" }
     - { n: "1", label: "problem, naprawiony w about:config" }
   hours:
     - { part: "Burp i samouczki", h: 2 }
-    - { part: "Laboratorium ćwiczeniowe", h: 1 }
     - { part: "Dziennik i kalendarz", h: 0.5 }
+    - { part: "Laboratorium ćwiczeniowe", h: 1 }
+    - { part: "Dwa konta", h: 0.33 }
     - { part: "Notatki", h: 0.5 }
   snags:
     - problem: "Ruch Juice Shop z testowego profilu Firefoksa nie pojawiał się w Burpie."
@@ -135,6 +136,9 @@ reports:
     year: 2025
     paid: "1200 USD · P3"
     line: "Zmiana jednego identyfikatora otwiera akcję zarezerwowaną dla administratora."
+revisions:
+  - date: 2026-12-18
+    note: "Dodano 20 minut, które zajęły dwa konta testowe."
 sources:
   - name: "PortSwigger: Download and install Burp Suite"
     url: "https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install"

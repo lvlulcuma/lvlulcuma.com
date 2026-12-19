@@ -84,12 +84,16 @@ secs[1] = intro + (pts.length ? `<div class="bbs-map-w"><p class="bbs-map-h">${f
   partOf.map((p, i) => `<li><a href="#${p.id}"><span class="bbs-m-n">${i + 1}</span><span class="bbs-m-t">${p.title}</span></a></li>`).join("")
 }</ol></div>` : "") + pts.map((p, i) => `<section class="bbs-part"><p class="bbs-tab">${fill(t.bbPartN, { n: i + 1, total: pts.length })}</p>${p}</section>`).join("");
 // How it went: big numbers, the hours as rows of quarter-hour squares, what broke and its fix, then the text.
+// A length of time as the notes give it: 4.33 → "4 h 20 min", 0.5 → "30 min", 2 → "2 h".
+const dur = (h: number) => {
+  const all = Math.round(h * 60), hh = Math.floor(all / 60), mm = all % 60;
+  return [hh ? `${hh} ${t.hoursShort}` : "", mm ? `${mm} ${t.min}` : ""].filter(Boolean).join(" ");
+};
 const w = d.went;
 if (w) {
-  const num = (h: number) => h.toLocaleString(HTML_LANG[lang]);
   const box = (w.stats.length ? `<ul class="bbs-stats">${w.stats.map((x) => `<li><b>${x.n}</b><span>${x.label}</span></li>`).join("")}</ul>` : "")
     + (w.hours.length ? `<div class="bbs-hours"><p class="bbs-sub-h">${t.bbHoursBy}</p><ul>${
-      w.hours.map((x) => `<li><span class="bbs-h-p">${x.part}</span><span class="bbs-h-sq" aria-hidden="true">${"<i></i>".repeat(Math.round(x.h * 4))}</span><span class="bbs-h-n">${num(x.h)} ${t.hoursShort}</span></li>`).join("")
+      w.hours.map((x) => `<li><span class="bbs-h-p">${x.part}</span><span class="bbs-h-sq" aria-hidden="true">${"<i></i>".repeat(Math.round(x.h * 4))}</span><span class="bbs-h-n">${dur(x.h)}</span></li>`).join("")
     }</ul></div>` : "")
     + (w.snags.length ? `<ul class="bbs-snags">${w.snags.map((x) => `<li><div><p class="bbs-sn-k">${t.bbSnag}</p><p>${x.problem}</p></div><div><p class="bbs-sn-k">${t.bbFix}</p><p>${x.fix}</p></div></li>`).join("")}</ul>` : "");
   secs[2] = secs[2].slice(0, headEnd(secs[2])) + `<div class="bbs-went">${box}</div>` + secs[2].slice(headEnd(secs[2]));
@@ -140,7 +144,7 @@ const near = [
     rows: [
       [t.bbWeek, String(d.week)],
       [t.bbWorked, iso(d.from) === iso(d.to) ? dayMonth(d.from, lang) : `${dayMonth(d.from, lang)} – ${dayMonth(d.to, lang)}`],
-      [t.bbTime, `${d.hours} ${t.hoursShort}`],
+      [t.bbTime, dur(d.hours)],
       [t.published, iso(step.date)],
       [t.reading, `${mins} ${t.min}`],
     ],
@@ -155,7 +159,7 @@ const near = [
       { kicker: t.nav["bug-bounty"], text: t.bbPath, href: `${hub}#path` },
     ] },
     changed: lastChange(d.revisions),
-    strip: [`${d.hours} ${t.hoursShort}`, `${mins} ${t.min}`],
+    strip: [dur(d.hours), `${mins} ${t.min}`],
   }}>
   <p class="kicker"><a class="tag" href={`${hub}#path`}>{t.nav["bug-bounty"]}</a><span class="mono">{label} · <a href={`${hub}#phase-${phase.n}`}>{fill(t.bbPhaseN, { n: phase.n })}</a> · {t.bbTypes[step.type]}</span></p>
   <h1>{d.title}</h1>
