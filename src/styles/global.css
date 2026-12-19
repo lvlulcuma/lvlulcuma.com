@@ -884,6 +884,9 @@ figure.lsmenu { margin: 0; }
 .term-out .term-hits > p { margin-bottom: 5px; }
 .term-out .term-hits a { color: var(--term-accent); font-weight: 500; }
 .term-out .term-hits .d { display: block; font-size: .92em; }
+/* `save` prints the reader's save code (src/scripts/saves.ts) on its own line: green like a found flag, and one click
+   selects all of it, for copying by hand where the browser won't copy it. */
+.term-out .save-code { color: var(--tip); font-weight: 600; letter-spacing: .03em; user-select: all; -webkit-user-select: all; }
 .term-line::before { white-space: pre; }
 .term-line .cur { flex: none; margin-right: 1ch; align-self: center; }
 .term-line:focus-within .cur, .term-line.has-text .cur { display: none; }
@@ -2534,8 +2537,8 @@ dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transp
 .ctf-form input { flex: 1; min-width: 0; margin: 0; padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 0; background: var(--panel); color: var(--ink); font-family: var(--mono); font-size: 15px; caret-color: var(--cursor); }
 .ctf-form input::placeholder { color: var(--muted); opacity: 1; }
 .ctf-form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ctf-form button { flex: none; padding: 9px 18px; border: 1px solid var(--accent); border-radius: 0; background: color-mix(in srgb, var(--accent) 16%, var(--panel)); color: var(--ink); font-family: var(--mono); font-size: 14px; font-weight: 500; cursor: pointer; }
-.ctf-form button:hover { background: color-mix(in srgb, var(--accent) 28%, var(--panel)); }
+.ctf-form button, .ctf-copy { flex: none; padding: 9px 18px; border: 1px solid var(--accent); border-radius: 0; background: color-mix(in srgb, var(--accent) 16%, var(--panel)); color: var(--ink); font-family: var(--mono); font-size: 14px; font-weight: 500; cursor: pointer; }
+.ctf-form button:hover, .ctf-copy:hover { background: color-mix(in srgb, var(--accent) 28%, var(--panel)); }
 .ctf-msg { min-height: 1.6em; margin: 10px 0 0; font-size: 15px; }
 .ctf-msg.ok { color: var(--tip); font-weight: 500; }
 .ctf-msg.bad { color: var(--warn); }
@@ -2543,6 +2546,24 @@ dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transp
 .ctf-done { margin: 12px 0 0; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--tip) 55%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--tip) 10%, var(--panel)), var(--panel) 70%); }
 .ctf-reset { margin-top: 10px; padding: 0; border: 0; background: none; color: var(--muted); font-family: var(--mono); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .ctf-reset:hover { color: var(--accent); }
+/* The save box under the flag box: the found flags as a save code (src/scripts/saves.ts, which the terminal's save and
+   load use too), a Copy button, and a form that loads a code. Shown only with the rest of the flag box (.is-live). */
+.ctf-save { margin-top: 22px; padding: 14px 18px 12px; border: 1px solid var(--line); background: var(--panel); }
+.ctf-save [hidden] { display: none; }
+.ctf .ctf-save-head { margin: 0 0 6px; font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--accent); }
+.ctf-save-head::before { content: "$ "; content: "$ " / ""; color: var(--muted); }
+.ctf-save-intro { margin: 0 0 14px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+.ctf-save-intro code { color: var(--ink); }
+.ctf-code-row { display: flex; align-items: stretch; gap: 8px; margin-bottom: 12px; }
+.ctf-code, .ctf-code-empty { flex: 1; min-width: 0; margin: 0; padding: 9px 12px; border: 1px dashed var(--line); }
+.ctf-save .ctf-code:not([hidden]) { display: flex; align-items: center; }
+.ctf-save .ctf-code { border-color: color-mix(in srgb, var(--tip) 60%, var(--line)); background: color-mix(in srgb, var(--tip) 8%, var(--panel)); color: var(--tip); font-size: 16px; font-weight: 600; letter-spacing: .04em; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; box-shadow: 0 0 16px -8px color-mix(in srgb, var(--tip) 80%, transparent); }
+.ctf-code-empty { font-size: 14.5px; color: var(--muted); }
+.ctf-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctf-save-msg { min-height: 1.6em; margin: 8px 0 0; font-size: 14.5px; }
+.ctf-save-msg.ok { color: var(--tip); font-weight: 500; }
+.ctf-save-msg.bad { color: var(--warn); }
+.ctf-save-msg.info { color: var(--muted); }
 .ctf-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .ctf-card { display: flex; flex-direction: column; padding: 14px 18px 6px; border: 1px solid var(--line); background: var(--panel); scroll-margin-top: 80px; transition: border-color .3s var(--ease-soft), box-shadow .3s var(--ease-soft); }
 .ctf-card.is-found { border-color: color-mix(in srgb, var(--tip) 60%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--tip) 9%, var(--panel)), var(--panel) 60%); box-shadow: 0 0 18px -8px color-mix(in srgb, var(--tip) 80%, transparent); }

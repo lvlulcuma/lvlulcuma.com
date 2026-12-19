@@ -1,0 +1,95 @@
+// Save codes: the reader's progress on this site as one short code they keep themselves, so it can come back in
+// another browser, on another device, or after the browser has cleared what the site kept. Used by the terminal
+// (`save`, `load <code>`, src/scripts/terminal.ts) and the CTF page's save box (src/pages/[lang]/ctf.astro).
+// Nothing leaves the browser: the reader copies the code and pastes or types it in themselves.
+//
+// A code looks like lvl1-c25-8e01: "lvl" and the format's version, then one part per feature that has progress (a
+// letter, then the items done as a hexadecimal bit mask over that feature's list in src/lib/save-ids.json), then four
+// characters that catch typos. A code only ever adds items (it never clears any), only to the features listed here,
+// and only items from their lists, so a made-up code can do no more than tick boxes in its own reader's browser.
+import { ctf as ctfItems } from "../lib/save-ids.json";
+
+/** A feature that keeps progress: its letter in codes, its localStorage key, and its items in code order. */
+export interface Feature { name: string; tag: string; key: string; items: readonly string[] }
+export const FEATURES: readonly Feature[] = [
+  { name: "ctf", tag: "c", key: "lvl:ctf", items: ctfItems },
+];
+/** Fired on window after a code is loaded, so a page showing that progress (the CTF page) can update. */
+export const LOADED = "lvl:loaded";
+const VERSION = "1";
+
+/** What a feature keeps in this browser: the items it lists, nothing else. Empty if storage is off or blocked. */
+export function readItems(f: Feature): Set<string> {
+  const got = new Set<string>();
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(f.key) ?? "[]");
+    if (Array.isArray(saved)) for (const id of saved) if (typeof id === "string" && f.items.includes(id)) got.add(id);
+  } catch {}
+  return got;
+}
+/** Keep a feature's items in this browser; false when the browser won't let the site keep anything. */
+export function writeItems(f: Feature, items: Set<string>) {
+  try {
+    localStorage.setItem(f.key, JSON.stringify(f.items.filter((id) => items.has(id))));
+    return localStorage.getItem(f.key) !== null;
+  } catch {
+    return false;
+  }
+}
+
+// FNV-1a, cut to 16 bits: enough to catch a mistyped or missing character, not meant to keep anyone out.
+function check(body: string) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < body.length; i++) {
+    h ^= body.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0").slice(-4);
+}
+
+/** Done / all, per feature with any progress, in FEATURES order. */
+export type Tally = { name: string; n: number; total: number };
+export function tally(): Tally[] {
+  return FEATURES.map((f) => ({ name: f.name, n: readItems(f).size, total: f.items.length })).filter((t) => t.n > 0);
+}
+
+/** This browser's progress as a code, or "" when there's nothing to keep yet. */
+export function makeCode() {
+  const parts: string[] = [];
+  for (const f of FEATURES) {
+    const got = readItems(f);
+    if (!got.size) continue;
+    let mask = 0n;
+    f.items.forEach((id, i) => { if (got.has(id)) mask |= 1n << BigInt(i); });
+    parts.push(f.tag + mask.toString(16));
+  }
+  if (!parts.length) return "";
+  const body = `lvl${VERSION}-${parts.join("-")}`;
+  return `${body}-${check(body)}`;
+}
+
+/** Bring progress back from a code. "bad": not a code (or a typo); "newer": a code from a newer version of the site;
+ *  "blocked": the browser keeps nothing; otherwise what each feature holds now. Items already here stay. */
+export function loadCode(raw: string): "bad" | "newer" | "blocked" | Tally[] {
+  const text = raw.trim().toLowerCase().replace(/\s+/g, "");
+  const m = text.match(/^lvl(\d+)((?:-[a-z][0-9a-f]+)+)-([0-9a-f]{4})$/);
+  if (!m || check(`lvl${m[1]}${m[2]}`) !== m[3]) return "bad";
+  if (m[1] !== VERSION) return "newer";
+  const found: [Feature, Set<string>][] = [];
+  for (const part of m[2].slice(1).split("-")) {
+    const f = FEATURES.find((x) => x.tag === part[0]);
+    if (!f) continue; // a feature this page doesn't know yet
+    const mask = BigInt(`0x${part.slice(1)}`);
+    const got = new Set<string>();
+    f.items.forEach((id, i) => { if ((mask >> BigInt(i)) & 1n) got.add(id); });
+    found.push([f, got]);
+  }
+  if (!found.length) return "newer";
+  for (const [f, got] of found) {
+    const now = readItems(f);
+    for (const id of got) now.add(id);
+    if (!writeItems(f, now)) return "blocked";
+  }
+  window.dispatchEvent(new Event(LOADED));
+  return found.map(([f]) => ({ name: f.name, n: readItems(f).size, total: f.items.length }));
+}

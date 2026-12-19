@@ -3,7 +3,8 @@
 // Rules (checked by the build): no HTML from text (createElement and textContent only), no network, no cookies, no
 // inline styles. Every word comes from the page (a <template> of words, from `terminal:` in the home text); the list
 // of pages comes from /_astro/term-tree-<lang>.<hash>.js, which scripts/term-tree.mjs writes after the build and
-// every page loads (it sets window.lvlTree).
+// every page loads (it sets window.lvlTree). `save` and `load` use the save codes in src/scripts/saves.ts.
+import { loadCode, makeCode, tally, type Tally } from "./saves";
 
 /** A menu entry: a section (news/, about.md) or a hidden one (.ctf/, .flag on the home page). */
 export type Entry = { key: string; name: string; dir: boolean; href: string; desc: string };
@@ -38,7 +39,7 @@ export function readWords(tpl: HTMLTemplateElement | null) {
   return words;
 }
 
-export const COMMANDS = ["help", "ls", "cd", "cat", "search", "toc", "goto", "top", "lang", "whoami", "pwd", "date", "echo", "history", "clear"];
+export const COMMANDS = ["help", "ls", "cd", "cat", "search", "toc", "goto", "top", "lang", "save", "load", "whoami", "pwd", "date", "echo", "history", "clear"];
 
 export function createTerminal(o: Options) {
   const { out, input, words, sections } = o;
@@ -239,6 +240,14 @@ export function createTerminal(o: Options) {
     lines("opening", { name: s.name }, "muted");
     window.setTimeout(() => window.location.assign(s.href), 250);
   }
+  // save and load: what a code holds, in words ("CTF hunt, 3 of 8 flags"), and copying it where the browser allows.
+  const holds = (ts: Tally[]) =>
+    ts.map((t) => say(`save_${t.name}`, { n: String(t.n), total: String(t.total) })[0] ?? "").filter(Boolean).join("; ");
+  function copy(code: string) {
+    const then = (ok: boolean) => { lines(ok ? "save_copied" : "save_how", {}, "muted"); o.after?.(false); };
+    if (!navigator.clipboard?.writeText) return then(false);
+    navigator.clipboard.writeText(code).then(() => then(true), () => then(false));
+  }
   // Ways to say "the top": `cd` alone, ~, /, and `..` that climbs all the way up.
   const HOME = ["~", "/", "~/", "~/lvlulcuma", "/home/guest/lvlulcuma", "-"];
   const toTop = (t: string) => !t || HOME.includes(t) || (/^\.\.(\/|$)/.test(t) && join(o.here, t) === "");
@@ -373,6 +382,22 @@ export function createTerminal(o: Options) {
         const a = links.find((l) => (l.textContent ?? "").toLowerCase() === target.toLowerCase());
         if (!a) return lines("lang_none", { arg: target, langs: names });
         return go({ name: a.textContent ?? "", href: a.getAttribute("href") ?? base });
+      }
+      case "save": {
+        // The code shows in full on its own line (CSS lets one click select all of it) and goes to the clipboard.
+        const code = makeCode();
+        if (!code) return lines("save_none");
+        lines("save_code", {}, "muted");
+        print([["save-code", code]]);
+        lines("save_holds", { what: holds(tally()) });
+        return copy(code);
+      }
+      case "load": {
+        if (!arg) return lines("load_what");
+        const got = loadCode(arg);
+        if (got === "bad") return lines("load_bad", { arg });
+        if (got === "newer" || got === "blocked") return lines(`load_${got}`);
+        return lines("load_ok", { what: holds(got) });
       }
       case "whoami": return lines("whoami");
       case "pwd": {

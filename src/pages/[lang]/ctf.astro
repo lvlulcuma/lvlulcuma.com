@@ -4,7 +4,8 @@
 // Text: content/pages/ctf/<lang>.md. The flags and where they hide: src/lib/ctf-flags.json. This page carries only
 // each flag's SHA-256 hash; scripts/check-ctf.mjs makes sure no flag ever shows up here in the open.
 // Everything a reader needs (where to start, hints, walkthroughs) is plain HTML in <details> folds. The script at the
-// end only adds the flag box: it hashes what's pasted in, marks the card and keeps found flags in localStorage.
+// end only adds the flag box: it hashes what's pasted in, marks the card and keeps found flags in localStorage. Under
+// it, the save box shows the found flags as a save code and loads one (src/scripts/saves.ts, shared with the terminal).
 import { createHash } from "node:crypto";
 import Base from "../../layouts/Base.astro";
 import { langPaths, ui, type Lang } from "../../i18n/ui";
@@ -25,6 +26,8 @@ for (const k of ["title", "intro", "key", "picture_alt", "how", "rules", "check"
 need(d.rules.label, "rules → label");
 for (const k of ["heading", "label", "placeholder", "button", "progress", "ok", "again", "wrong", "empty", "done", "done_link", "done_link_text", "reset", "reset_ask", "cleared", "nojs"]) need(d.check[k], `check → ${k}`);
 for (const k of ["easy", "medium", "skill", "start", "hint", "walk", "why", "found"]) need(d.labels[k], `labels → ${k}`);
+need(d.save, "save");
+for (const k of ["heading", "intro", "empty", "copy", "copied", "select", "label", "placeholder", "button", "empty_in", "bad", "newer", "blocked", "loaded"]) need(d.save[k], `save → ${k}`);
 
 // The cards follow src/lib/ctf-flags.json, so the text and the flags can't drift apart.
 const sha = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
@@ -47,6 +50,7 @@ const fill = (s: string, v: Record<string, string>) => String(s).replace(/\{(\w+
 // Words the script shows, written into the page (the script has none of its own).
 const words: [string, string][] = [
   ...["ok", "again", "wrong", "empty", "done", "reset_ask", "cleared", "progress"].map((k) => [k, fill(d.check[k], { total })] as [string, string]),
+  ...["copied", "select", "empty_in", "bad", "newer", "blocked", "loaded"].map((k) => [`save:${k}`, fill(d.save[k], { total })] as [string, string]),
 ];
 const sections = [
   { slug: "how", text: d.how.heading },
@@ -103,6 +107,21 @@ const sections = [
         <p class="ctf-msg" aria-live="polite"></p>
         <p class="ctf-done" hidden>{fill(d.check.done, { total })} <a href={href(d.check.done_link)}>{d.check.done_link_text}&nbsp;<span class="arr" aria-hidden="true"></span></a></p>
         <button type="button" class="ctf-reset" hidden>{d.check.reset}</button>
+        <div class="ctf-save">
+          <h3 class="ctf-save-head">{d.save.heading}</h3>
+          <p class="ctf-save-intro">{bits(d.save.intro).map((b) => (b.code ? <code>{b.text}</code> : b.text))}</p>
+          <div class="ctf-code-row">
+            <code class="ctf-code" hidden></code>
+            <p class="ctf-code-empty">{d.save.empty}</p>
+            <button type="button" class="ctf-copy" hidden>{d.save.copy}</button>
+          </div>
+          <form class="ctf-form ctf-load">
+            <label for="ctf-load-in">{d.save.label}</label>
+            <input id="ctf-load-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={d.save.placeholder} />
+            <button type="submit">{d.save.button}</button>
+          </form>
+          <p class="ctf-save-msg" aria-live="polite"></p>
+        </div>
       </div>
       <template class="ctf-words">{words.map(([k, v]) => <p data-k={k}>{v}</p>)}</template>
     </section>
@@ -134,6 +153,8 @@ const sections = [
 <script>
   // The flag box. Without it the page still has everything; this only checks flags and remembers the found ones.
   // Rules (checked by the build): no HTML from text, no network, no cookies, no inline styles; words come from the page.
+  import { FEATURES, LOADED, loadCode, makeCode, readItems, writeItems } from "../../scripts/saves";
+
   const root = document.querySelector<HTMLElement>(".ctf");
   const form = root?.querySelector<HTMLFormElement>(".ctf-form");
   const input = root?.querySelector<HTMLInputElement>("#ctf-in");
@@ -152,15 +173,17 @@ const sections = [
     const done = root.querySelector<HTMLElement>(".ctf-done");
     const reset = root.querySelector<HTMLButtonElement>(".ctf-reset");
 
-    // Found flags: their card ids only (never the flags), in this browser.
-    const KEY = "lvl:ctf";
-    const ids = new Set(cards.map((c) => c.dataset.id ?? ""));
-    const found = new Set<string>();
-    try {
-      const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-      if (Array.isArray(saved)) for (const id of saved) if (typeof id === "string" && ids.has(id)) found.add(id);
-    } catch {}
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...found])); } catch {} };
+    // Found flags: their card ids only (never the flags), in this browser, under lvl:ctf (src/scripts/saves.ts).
+    const ctf = FEATURES.find((f) => f.name === "ctf")!;
+    const found = readItems(ctf);
+    const save = () => writeItems(ctf, found);
+    // The save box: the code for what's found, Copy, and a form that loads a code.
+    const code = root.querySelector<HTMLElement>(".ctf-code");
+    const codeEmpty = root.querySelector<HTMLElement>(".ctf-code-empty");
+    const copy = root.querySelector<HTMLButtonElement>(".ctf-copy");
+    const load = root.querySelector<HTMLFormElement>(".ctf-load");
+    const loadIn = root.querySelector<HTMLInputElement>("#ctf-load-in");
+    const saveMsg = root.querySelector<HTMLElement>(".ctf-save-msg");
 
     function paint() {
       for (const c of cards) c.classList.toggle("is-found", found.has(c.dataset.id ?? ""));
@@ -168,7 +191,24 @@ const sections = [
       if (count) count.textContent = say("progress", { n: String(found.size) });
       if (done) done.hidden = found.size < cards.length;
       if (reset) reset.hidden = found.size === 0;
+      const now = makeCode();
+      if (code) { code.textContent = now; code.hidden = !now; }
+      if (copy) copy.hidden = !now;
+      if (codeEmpty) codeEmpty.hidden = !!now;
     }
+    function note(text: string, kind: "ok" | "bad" | "info") {
+      if (!saveMsg) return;
+      saveMsg.textContent = text;
+      saveMsg.className = `ctf-save-msg ${kind}`;
+    }
+    // A code loaded here, in the terminal, or in another tab: read the flags again.
+    function reload() {
+      found.clear();
+      for (const id of readItems(ctf)) found.add(id);
+      paint();
+    }
+    window.addEventListener(LOADED, reload);
+    window.addEventListener("storage", (e) => { if (e.key === ctf.key || e.key === null) reload(); });
     function tell(text: string, kind: "ok" | "bad" | "info") {
       if (!msg) return;
       msg.textContent = text;
@@ -201,6 +241,29 @@ const sections = [
       save();
       paint();
       tell(say("cleared"), "info");
+      note("", "info");
+    });
+    copy?.addEventListener("click", () => {
+      const text = code?.textContent ?? "";
+      // Where the browser won't copy from a button, the code is selected for Ctrl+C instead.
+      const pick = () => {
+        if (code) window.getSelection()?.selectAllChildren(code);
+        note(say("save:select"), "info");
+      };
+      if (!text) return;
+      if (!navigator.clipboard?.writeText) return pick();
+      navigator.clipboard.writeText(text).then(() => note(say("save:copied"), "ok"), pick);
+    });
+    load?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const value = loadIn?.value.trim() ?? "";
+      if (!value) return note(say("save:empty_in"), "info");
+      const got = loadCode(value); // fires LOADED, which repaints the cards
+      if (got === "bad") return note(say("save:bad"), "bad");
+      if (got === "newer" || got === "blocked") return note(say(`save:${got}`), "bad");
+      if (loadIn) loadIn.value = "";
+      tell("", "info");
+      note(say("save:loaded", { n: String(found.size) }), "ok");
     });
     paint();
     root.classList.add("is-live");

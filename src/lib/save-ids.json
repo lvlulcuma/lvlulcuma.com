@@ -1,0 +1,4 @@
+{
+  "_": "Save codes (src/scripts/saves.ts): each feature that keeps progress lists its items here, and a code stores one bit per item in this order. Only ever add new items at the end of a list. Never remove, rename or reorder one, or codes readers already wrote down would bring back the wrong items. scripts/check-ctf.mjs makes sure every CTF flag has a place.",
+  "ctf": ["source", "console", "dotfile", "robots", "css", "header", "image", "base64"]
+}

@@ -34,6 +34,8 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     goto: "jump to one of them, like goto 2"
     top: "back to the top of the page"
     lang: "this page in another language, like lang ua"
+    save: "a code that keeps your progress, for another browser or device"
+    load: "bring progress back from a code, like load lvl1-…"
     whoami: "who you are here"
     pwd: "where you are"
     date: "today's date and time"
@@ -73,6 +75,17 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     - "You opened the console. Good instinct: sites often log more than they show."
     - "Here's your flag: {flag}"
     - "7 more are hidden on this site: {ctf}"
+  save_none: "save: nothing to save yet. Flags you find in Capture the flag go into the code."   # save: progress lives in this browser only; a save code carries it to another browser or device (src/scripts/saves.ts)
+  save_code: "Your save code:"   # printed above the code
+  save_holds: "It holds: {what}."   # {what} = save_ctf, filled in
+  save_ctf: "Capture the flag, {n} of {total} flags"
+  save_copied: "Copied. In another browser or on another device, type load and paste the code."
+  save_how: "In another browser or on another device, type load and the code."   # when the browser doesn't allow copying
+  load_what: "load: which code? Type save where your progress is, then load and the code here."
+  load_bad: "load: {arg}: not a save code. Check it for typos."
+  load_newer: "load: this code is from a newer version of the site. Reload the page and try again."
+  load_blocked: "load: this browser doesn't let the site keep anything (a private window, or site data turned off)."
+  load_ok: "Loaded. Now in this browser: {what}."
 year:   # "{year} in articles", the last block: one card per month of this year and the days until the next article
   heading: "{year} in articles"
   intro: "One article a month, out on the last Monday. Each card is a month with its article."

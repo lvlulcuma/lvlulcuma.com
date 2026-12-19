@@ -34,6 +34,8 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     goto: "przejdź do jednej z nich, np. goto 2"
     top: "z powrotem na górę strony"
     lang: "ta strona w innym języku, np. lang en"
+    save: "kod z zapisanym postępem, na inną przeglądarkę lub urządzenie"
+    load: "przywróć postęp z kodu, np. load lvl1-…"
     whoami: "kim tu jesteś"
     pwd: "gdzie teraz jesteś"
     date: "dzisiejsza data i godzina"
@@ -73,6 +75,17 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     - "Konsola otwarta. Dobry instynkt: strony często zapisują tu więcej, niż pokazują."
     - "Twoja flaga: {flag}"
     - "Kolejnych 7 jest ukrytych na tej stronie: {ctf}"
+  save_none: "save: na razie nie ma czego zapisać. Do kodu trafiają flagi znalezione w Capture the flag."   # save: progress lives in this browser only; a save code carries it to another browser or device (src/scripts/saves.ts)
+  save_code: "Kod zapisu:"   # printed above the code
+  save_holds: "Zawiera: {what}."   # {what} = save_ctf, filled in
+  save_ctf: "Capture the flag, {n} z {total} flag"
+  save_copied: "Skopiowano. W innej przeglądarce lub na innym urządzeniu wpisz load i wklej kod."
+  save_how: "W innej przeglądarce lub na innym urządzeniu wpisz load i ten kod."   # when the browser doesn't allow copying
+  load_what: "load: jaki kod? Wpisz save tam, gdzie jest postęp, a potem tutaj load i kod."
+  load_bad: "load: {arg}: to nie jest kod zapisu. Sprawdź, czy nie ma literówek."
+  load_newer: "load: ten kod pochodzi z nowszej wersji strony. Odśwież stronę i spróbuj ponownie."
+  load_blocked: "load: ta przeglądarka nie pozwala stronie niczego przechowywać (okno prywatne albo wyłączone dane witryn)."
+  load_ok: "Wczytano. Teraz w tej przeglądarce: {what}."
 year:   # "{year} in articles", the last block: one card per month of this year and the days until the next article
   heading: "Artykuły w {year}"
   intro: "Jeden artykuł w miesiącu, zawsze w ostatni poniedziałek. Każda karta to miesiąc z jego artykułem."
