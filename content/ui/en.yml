@@ -147,6 +147,9 @@ bbAllFindings: "All findings"
 bbPartN: "Part {n} of {total}"      # the tab on each part of a step's "What to do"
 bbParts: "The step in {n} parts"   # above the tiles that link to each part
 bbOptional: "Optional"          # the tab and tile of an optional part of a step (the journal), counted apart from the others
+bbMarkDone: "Mark as done"   # a checkbox in each part of a step (only with JavaScript on); progress stays in the browser and in save codes
+bbPartsDone: "{n} of {total} done"   # beside The step in N parts, once a part is marked done
+bbStepDone: "Every part of this step is done. On to the next one."   # in the finish box, once every part but the optional one is marked done
 bbDoneWhen: "Done when:"            # a part's last line starts with these words in the text; drawn as a green box
 bbHoursBy: "Hours by part"         # in "How it went": one square per quarter hour
 bbSnag: "What broke"

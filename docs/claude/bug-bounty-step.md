@@ -118,6 +118,14 @@ the build stops on a step without exactly the six `##` sections above, in that o
 
 - **What to do:** its `###` parts become framed panels with "Part n of N" on a tab, and tiles above them link to each.
   The optional part (`<!-- optional -->`, always last) isn't counted: a dashed frame, an "Optional" tab, a "+" tile.
+- **Marking parts done** (19 Dec 2026, with JavaScript on): each part's **Done when** box gets a checkbox; a part
+  marked done turns its panel and tile green, and the finish box says so once every part but the optional one is. The
+  hub shows each reader's own progress on the path. Progress stays in the browser (`lvl:bb`) and goes into save codes
+  (`src/scripts/saves.ts`). So **every part ends with a Done when line** (the build stops otherwise), and each part is
+  an item `<step slug>:<part number>` (`<slug>:+` for the optional one) in `"bb"` in `src/lib/save-ids.json`: add a new
+  step's items at the end of that list (the build names any that are missing). **Never renumber, reorder or remove
+  the parts of a published step**, or readers' ticks and save codes would land on the wrong parts; a new part goes
+  after the others.
   Every line that starts with **Done when:** (`**Готово, коли:**`, `**Gotowe, gdy:**`) becomes a green box with a
   ticked square, so keep those exact words at the start.
 - **Pictures in every part** where something can be shown rather than told (`visuals:`, as in guides): cards for a set

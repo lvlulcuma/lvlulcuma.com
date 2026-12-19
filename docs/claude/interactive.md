@@ -135,3 +135,7 @@ The CTF hunt (`src/pages/[lang]/ctf.astro`, Dec 2026) is the example for a featu
 found flags are card ids in `localStorage` under `lvl:ctf`, read inside `try`, with a "Start over" button; flags are
 checked by their SHA-256 hash (`crypto.subtle`), so the page never holds a flag in the open. Its save box (code, Copy,
 a form that loads a code) is the example for save codes; its words are `save:` in `content/pages/ctf/<lang>.md`.
+
+Bug bounty steps (Dec 2026) are the second: a checkbox in each part's "Done when" box marks it done
+(`src/pages/[lang]/bug-bounty/[slug].astro`, items like `setup:2` under `lvl:bb`), and the hub's path shows the reader's
+own progress with a "Start over" button (`src/pages/[lang]/bug-bounty/index.astro`, words `path: you:`).
