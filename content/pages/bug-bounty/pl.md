@@ -62,7 +62,8 @@ path:
   intro: "Cztery etapy, a każdy kończy się punktem kontrolnym: celem do osiągnięcia przed kolejnym etapem. Przechodź kroki po kolei. Każdy staje się linkiem, gdy tylko zostanie opisany."
   you:   # the reader's own progress (only with JavaScript on, once a part is marked done on a step page): kept in this browser and in save codes. {n} and {total} are filled in
     progress: "Twój postęp: ukończono {n} z {total} kroków."
-    kept: "Zapisany w tej przeglądarce. Aby go przenieść, wpisz save w terminalu."
+    kept: "Zapisany w tej przeglądarce. Safari może go usunąć po 7 dniach bez kliknięcia lub dotknięcia na tej stronie, więc zachowaj kod zapisu: wpisz save w terminalu."
+    new: "Nie wszystko jest jeszcze w kodzie zapisu."
     parts: "{n} z {total} części"
     done: "Ukończony"
     reset: "Zacznij od nowa"

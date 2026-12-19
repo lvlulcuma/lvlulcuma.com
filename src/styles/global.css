@@ -2353,6 +2353,8 @@ dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transp
 .bb-mine[hidden] { display: none; }
 .bb-mine-t { font-weight: 600; color: var(--tip); }
 .bb-mine-k { color: var(--muted); }
+.bb-mine-new { display: block; margin-top: 4px; font-weight: 500; color: var(--warn); }
+.bb-mine-new[hidden] { display: none; }
 .bb-mine-reset { padding: 0; border: 0; background: none; font-family: var(--mono); font-size: 12.5px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .bb-mine-reset:hover, .bb-mine-reset:focus-visible { color: var(--accent); }
 .bb-s.mine .bb-sq { border-color: var(--tip); background: var(--tip); color: var(--panel); }
@@ -2605,6 +2607,7 @@ dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transp
 .ctf-save .ctf-code:not([hidden]) { display: flex; align-items: center; }
 .ctf-save .ctf-code { border-color: color-mix(in srgb, var(--tip) 60%, var(--line)); background: color-mix(in srgb, var(--tip) 8%, var(--panel)); color: var(--tip); font-size: 16px; font-weight: 600; letter-spacing: .04em; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; box-shadow: 0 0 16px -8px color-mix(in srgb, var(--tip) 80%, transparent); }
 .ctf-code-empty { font-size: 14.5px; color: var(--muted); }
+.ctf-save-new { margin: -4px 0 12px; font-size: 14.5px; font-weight: 500; color: var(--warn); }
 .ctf-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ctf-save-msg { min-height: 1.6em; margin: 8px 0 0; font-size: 14.5px; }
 .ctf-save-msg.ok { color: var(--tip); font-weight: 500; }

@@ -4,7 +4,7 @@
 // inline styles. Every word comes from the page (a <template> of words, from `terminal:` in the home text); the list
 // of pages comes from /_astro/term-tree-<lang>.<hash>.js, which scripts/term-tree.mjs writes after the build and
 // every page loads (it sets window.lvlTree). `save` and `load` use the save codes in src/scripts/saves.ts.
-import { loadCode, makeCode, tally, type Tally } from "./saves";
+import { loadCode, makeCode, markSaved, tally, type Tally } from "./saves";
 
 /** A menu entry: a section (news/, about.md) or a hidden one (.ctf/, .flag on the home page). */
 export type Entry = { key: string; name: string; dir: boolean; href: string; desc: string };
@@ -413,6 +413,7 @@ export function createTerminal(o: Options) {
         if (!code) return lines("save_none");
         lines("save_code", {}, "muted");
         print([["save-code", code]]);
+        markSaved(code);
         lines("save_holds", { what: holds(tally()) });
         return copy(code);
       }

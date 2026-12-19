@@ -65,6 +65,11 @@ waits for its own pull request.
   `lvl1-c25-8e01` and `load <code>` brings it back; the CTF page has the same as a box. A code is `lvl` + version, one
   part per feature (a letter, then the items done as a hex bit mask over the feature's list in `src/lib/save-ids.json`),
   and four check characters for typos. Loading only adds items, only to listed features, only items from their lists.
+- **"Not in a save code yet":** `lvl:saved` keeps the last code the reader took (printed by `save`, copied on the CTF
+  page, or loaded). `unsaved(feature)` in `saves.ts` says whether there's progress it doesn't hold; the hub and the CTF
+  page then show a short warning line, and listen for the `lvl:saved` event to hide it. Browsers don't say when they'll
+  delete a site's data, so pages never show a countdown; they say plainly that Safari can clear it after 7 days without
+  a click or tap on the site (WebKit's tracking prevention).
 - Progress that's a set of things (flags found, steps done, topics read) joins save codes this way: store the item ids
   as a JSON list under `lvl:<feature>` with `readItems`/`writeItems`; add the feature's items to `src/lib/save-ids.json`
   and an entry to `FEATURES` in `saves.ts` with an unused letter; add `save_<feature>` ("Capture the flag, {n} of {total}

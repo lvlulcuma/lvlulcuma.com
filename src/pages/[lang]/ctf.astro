@@ -27,7 +27,7 @@ need(d.rules.label, "rules → label");
 for (const k of ["heading", "label", "placeholder", "button", "progress", "ok", "again", "wrong", "empty", "done", "done_link", "done_link_text", "reset", "reset_ask", "cleared", "nojs"]) need(d.check[k], `check → ${k}`);
 for (const k of ["easy", "medium", "skill", "start", "hint", "walk", "why", "found"]) need(d.labels[k], `labels → ${k}`);
 need(d.save, "save");
-for (const k of ["heading", "intro", "empty", "copy", "copied", "select", "label", "placeholder", "button", "empty_in", "bad", "newer", "blocked", "loaded"]) need(d.save[k], `save → ${k}`);
+for (const k of ["heading", "intro", "new", "empty", "copy", "copied", "select", "label", "placeholder", "button", "empty_in", "bad", "newer", "blocked", "loaded"]) need(d.save[k], `save → ${k}`);
 
 // The cards follow src/lib/ctf-flags.json, so the text and the flags can't drift apart.
 const sha = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
@@ -115,6 +115,7 @@ const sections = [
             <p class="ctf-code-empty">{d.save.empty}</p>
             <button type="button" class="ctf-copy" hidden>{d.save.copy}</button>
           </div>
+          <p class="ctf-save-new" hidden>{d.save.new}</p>
           <form class="ctf-form ctf-load">
             <label for="ctf-load-in">{d.save.label}</label>
             <input id="ctf-load-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={d.save.placeholder} />
@@ -153,7 +154,7 @@ const sections = [
 <script>
   // The flag box. Without it the page still has everything; this only checks flags and remembers the found ones.
   // Rules (checked by the build): no HTML from text, no network, no cookies, no inline styles; words come from the page.
-  import { FEATURES, LOADED, loadCode, makeCode, readItems, writeItems } from "../../scripts/saves";
+  import { FEATURES, LOADED, SAVED, SAVED_KEY, loadCode, makeCode, markSaved, readItems, unsaved, writeItems } from "../../scripts/saves";
 
   const root = document.querySelector<HTMLElement>(".ctf");
   const form = root?.querySelector<HTMLFormElement>(".ctf-form");
@@ -184,6 +185,7 @@ const sections = [
     const load = root.querySelector<HTMLFormElement>(".ctf-load");
     const loadIn = root.querySelector<HTMLInputElement>("#ctf-load-in");
     const saveMsg = root.querySelector<HTMLElement>(".ctf-save-msg");
+    const saveNew = root.querySelector<HTMLElement>(".ctf-save-new");
 
     function paint() {
       for (const c of cards) c.classList.toggle("is-found", found.has(c.dataset.id ?? ""));
@@ -195,6 +197,7 @@ const sections = [
       if (code) { code.textContent = now; code.hidden = !now; }
       if (copy) copy.hidden = !now;
       if (codeEmpty) codeEmpty.hidden = !!now;
+      if (saveNew) saveNew.hidden = !unsaved(ctf); // flags found since the last code was taken
     }
     function note(text: string, kind: "ok" | "bad" | "info") {
       if (!saveMsg) return;
@@ -208,7 +211,8 @@ const sections = [
       paint();
     }
     window.addEventListener(LOADED, reload);
-    window.addEventListener("storage", (e) => { if (e.key === ctf.key || e.key === null) reload(); });
+    window.addEventListener(SAVED, paint);
+    window.addEventListener("storage", (e) => { if (e.key === ctf.key || e.key === SAVED_KEY || e.key === null) reload(); });
     function tell(text: string, kind: "ok" | "bad" | "info") {
       if (!msg) return;
       msg.textContent = text;
@@ -246,13 +250,15 @@ const sections = [
     copy?.addEventListener("click", () => {
       const text = code?.textContent ?? "";
       // Where the browser won't copy from a button, the code is selected for Ctrl+C instead.
+      // Either way the reader now has the code, so the "not in a save code yet" line goes.
       const pick = () => {
         if (code) window.getSelection()?.selectAllChildren(code);
         note(say("save:select"), "info");
+        markSaved(text);
       };
       if (!text) return;
       if (!navigator.clipboard?.writeText) return pick();
-      navigator.clipboard.writeText(text).then(() => note(say("save:copied"), "ok"), pick);
+      navigator.clipboard.writeText(text).then(() => { note(say("save:copied"), "ok"); markSaved(text); }, pick);
     });
     load?.addEventListener("submit", (e) => {
       e.preventDefault();
