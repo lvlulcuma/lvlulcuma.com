@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/redirect-hidden-langs.mjs && node scripts/drop-noindex-from-sitemap.mjs && node scripts/check-csp.mjs && node scripts/check-ctf.mjs",
+    "build": "astro build && node scripts/redirect-hidden-langs.mjs && node scripts/term-tree.mjs && node scripts/drop-noindex-from-sitemap.mjs && node scripts/check-csp.mjs && node scripts/check-ctf.mjs",
     "preview": "astro preview",
     "check:links": "node scripts/check-links.mjs dist",
     "build:all-langs": "node scripts/build-all-langs.mjs",
