@@ -152,7 +152,8 @@ The owner's rule for every section of the site:
   findings in `content/bug-bounty/findings/`, the Roadmap in `content/roadmap/{fields,jobs,topics}/`, the CWE write-ups in `content/cwe/<id>/`
   (the categories and CWE names are in `content/cwe/owasp-2025.yml`). `content/README.md` maps pages to files.
 - `src/`: Astro pages, components (with their `<script>`, if they have one), `src/lib/*.ts` helpers,
-  `src/styles/global.css`. The CTF hunt's flags and where each one hides: `src/lib/ctf-flags.json` (the build checks
+  `src/styles/global.css`. The site's terminal (home page and the drop-down one on every other page): commands in
+`src/scripts/terminal.ts`, words and menu in `src/lib/terminal.ts`. The CTF hunt's flags and where each one hides: `src/lib/ctf-flags.json` (the build checks
   them with `scripts/check-ctf.mjs`; change a flag there and in its hiding place together). Content schemas: `src/content.config.ts`.
 - `scripts/`: build steps (`check-csp.mjs`, …), `check-links.mjs`, `build-all-langs.mjs`, and `scripts/roadmap/`
   (`next_job.py`, `next_topic.py`, `topic_inventory.py`, `write_job.py`).

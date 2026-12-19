@@ -1,14 +1,19 @@
-// Gives the home page's terminal the whole site, so `cd news/2026-w50`, `ls guides` and Tab can reach every page, not
-// only the sections. Runs after `astro build` (part of `npm run build`): for each built language, it lists every page
-// under dist/<lang>/ with its title and writes them into the home page's empty <template class="term-tree">, one
-// <p data-p="news/2026-w50">Title</p> per page. The terminal's script reads them from there (scripts never fetch).
-// Left out: the home page itself, pages marked noindex (made-up examples, other views of a page) and the CTF hunt,
-// which `ls -a` reveals on purpose.
+// Gives the site's terminals (the home page's and the drop-down one on every other page) the whole site, so
+// `cd news/2026-w50`, `ls guides`, `search` and Tab reach every page. Runs after `astro build` (part of
+// `npm run build`), because it needs the finished pages. For each built language it:
+//   1. lists every page under dist/<lang>/ with its title, as [path, title] pairs;
+//   2. writes them to dist/_astro/term-tree-<lang>.<hash>.js as `window.lvlTree=[…];` (the hash in the name lets
+//      browsers keep it for a year, like Astro's own files: /_astro/* is cached as immutable in public/_headers);
+//   3. adds <script type="module" src="/_astro/term-tree-<lang>.<hash>.js"></script> to every page of that language.
+// Scripts never fetch anything (CLAUDE.md → "Scripts"), so the list arrives as a script file the page loads.
+// scripts/check-csp.mjs checks the file is nothing but that one assignment of plain data.
+// Left out: pages marked noindex (made-up examples, other views of a page) and the CTF hunt, which `ls -a` on the
+// home page reveals on purpose.
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = "dist";
-const SLOT = '<template class="term-tree"></template>';
 const SKIP = ["ctf"];
 
 function* pages(dir, rel = "") {
@@ -21,16 +26,24 @@ function* pages(dir, rel = "") {
     yield* pages(p, path);
   }
 }
-
-let total = 0;
-const langs = readdirSync(root).filter((l) => /^[a-z]{2}$/.test(l) && existsSync(join(root, l, "index.html")));
-for (const lang of langs) {
-  const home = join(root, lang, "index.html");
-  const html = readFileSync(home, "utf8");
-  if (!html.includes(SLOT)) {
-    console.error(`Terminal tree: ${home} has no ${SLOT} to fill.`);
-    process.exit(1);
+function* html(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) yield* html(p);
+    else if (name.endsWith(".html")) yield p;
   }
+}
+const unescape = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (m, e) => {
+  if (e[0] === "#") return String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : Number(e.slice(1)));
+  return { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }[e.toLowerCase()];
+});
+
+const langs = readdirSync(root).filter((l) => /^[a-z]{2}$/.test(l) && existsSync(join(root, l, "index.html")));
+if (!langs.length) {
+  console.error("Terminal tree: no home page was built.");
+  process.exit(1);
+}
+for (const lang of langs) {
   const rows = [];
   for (const { path, file } of pages(join(root, lang))) {
     const page = readFileSync(file, "utf8");
@@ -39,16 +52,20 @@ for (const lang of langs) {
       console.error(`Terminal tree: ${file}: an address with characters the tree can't hold (${path}).`);
       process.exit(1);
     }
-    // The title as the page shows it in the tab, without the site's name ("Title · lvlulcuma"). It's already
-    // HTML-escaped in <title>, so it goes into the <p> as it is.
-    const title = (page.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "").replace(/\s*·\s*lvlulcuma$/, "").trim();
-    rows.push(`<p data-p="${path}">${title}</p>`);
+    // The title as the page shows it in the tab, without the site's name ("Title · lvlulcuma").
+    const title = unescape((page.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "").replace(/\s*·\s*lvlulcuma$/, "").trim());
+    rows.push([path, title]);
   }
-  writeFileSync(home, html.replace(SLOT, `<template class="term-tree">${rows.join("")}</template>`));
-  total += rows.length;
-  console.log(`Terminal tree: ${rows.length} pages in the ${lang} home page's terminal.`);
-}
-if (!langs.length) {
-  console.error("Terminal tree: no home page was built.");
-  process.exit(1);
+  const js = `window.lvlTree=${JSON.stringify(rows)};\n`;
+  const name = `term-tree-${lang}.${createHash("sha256").update(js).digest("hex").slice(0, 10)}.js`;
+  writeFileSync(join(root, "_astro", name), js);
+  const tag = `<script type="module" src="/_astro/${name}"></script>`;
+  let n = 0;
+  for (const file of html(join(root, lang))) {
+    const page = readFileSync(file, "utf8");
+    if (!page.includes("</head>") || page.includes("/_astro/term-tree-")) continue;
+    writeFileSync(file, page.replace("</head>", `${tag}</head>`));
+    n++;
+  }
+  console.log(`Terminal tree: ${rows.length} pages listed for ${lang} (${(js.length / 1024).toFixed(0)} KB), loaded by ${n} pages.`);
 }

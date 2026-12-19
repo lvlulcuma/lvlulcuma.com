@@ -17,7 +17,7 @@ ls:   # the terminal menu under the headline: one short line per section, shown 
   about: "що це за сайт і хто його пише"
   contact: "пошта з готовими шаблонами листів"
 tree_summary: "{dirs} каталогів, {files} файли"   # last line of the menu on phones (it turns into `tree` output there)
-terminal:   # the menu's command line: a reader types help, ls, cd news… (only with JavaScript on; without it the menu is plain links). {cmd}, {arg} and {name} are filled in; a list prints one line each
+terminal:   # the site's terminal: the home page's menu takes commands, and every other page has a drop-down one (the key under Esc, or the footer's button). Words for both (src/lib/terminal.ts); only with JavaScript on, without it the menu is plain links. {cmd}, {arg} and {name} are filled in; a list prints one line each
   label: "Команда"   # screen readers: the name of the input line
   placeholder: "введіть help і натисніть Enter"   # the hint until the first command has run
   placeholder_next: "введіть команду й натисніть Enter"   # the hint from then on (after the first command, typed or from a "try" button)
@@ -30,6 +30,10 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     cd: "відкрити розділ чи будь-яку сторінку в ньому, наприклад cd Інструкції/check-hash"
     cat: "про що сторінка, наприклад cat Про сайт.md"
     search: "знайти сторінки за назвою, наприклад search burp"
+    toc: "розділи цієї сторінки"
+    goto: "перейти до одного з них, наприклад goto 2"
+    top: "назад на початок сторінки"
+    lang: "ця сторінка іншою мовою, наприклад lang en"
     whoami: "хто ви тут"
     pwd: "де ви зараз"
     date: "сьогоднішня дата й час"
@@ -54,6 +58,13 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
   search_what: "search: що шукати? Спробуйте search burp"
   search_none: "search: за запитом «{q}» нічого не знайдено. Спробуйте інше слово"
   search_more: "…і ще {n}. Додайте слово, щоб звузити пошук"
+  toc_none: "toc: на цій сторінці немає розділів"
+  goto_what: "goto: до якого розділу? Список: toc"
+  goto_none: "goto: {arg}: такого розділу немає. Список: toc"
+  lang_list: "lang: {langs}"   # the site's languages, the current one in [brackets]
+  lang_none: "lang: {arg}: цієї мови на сайті немає. Спробуйте {langs}"
+  quick_hint: "Список команд: help. Закрити: ` або Esc."   # the drop-down terminal on every other page (opened with the key under Esc)
+  quick_open: "Термінал"   # the button that opens it, in the footer
   not_dir: "{cmd}: {name}: Не є каталогом"
   no_page: "{cmd}: {name}: тут немає сторінки, лише вміст. Спробуйте ls {name}"   # a folder with no page of its own
   ctf_dir: "8 прапорів, схованих на сайті. Знайдіть усі"   # ls -a: the hidden .ctf/ folder (opens the CTF hunt)

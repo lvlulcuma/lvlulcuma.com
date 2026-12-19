@@ -17,7 +17,7 @@ ls:   # the terminal menu under the headline: one short line per section, shown 
   about: "czym jest ta strona i kto ją pisze"
   contact: "e-mail z gotowymi szablonami"
 tree_summary: "{dirs} katalogów, {files} pliki"   # last line of the menu on phones (it turns into `tree` output there)
-terminal:   # the menu's command line: a reader types help, ls, cd news… (only with JavaScript on; without it the menu is plain links). {cmd}, {arg} and {name} are filled in; a list prints one line each
+terminal:   # the site's terminal: the home page's menu takes commands, and every other page has a drop-down one (the key under Esc, or the footer's button). Words for both (src/lib/terminal.ts); only with JavaScript on, without it the menu is plain links. {cmd}, {arg} and {name} are filled in; a list prints one line each
   label: "Polecenie"   # screen readers: the name of the input line
   placeholder: "wpisz help i naciśnij Enter"   # the hint until the first command has run
   placeholder_next: "wpisz polecenie i naciśnij Enter"   # the hint from then on (after the first command, typed or from a "try" button)
@@ -30,6 +30,10 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     cd: "otwórz dział lub dowolną stronę w nim, np. cd Poradniki/check-hash"
     cat: "o czym jest strona, np. cat O stronie.md"
     search: "znajdź strony po tytule, np. search burp"
+    toc: "sekcje tej strony"
+    goto: "przejdź do jednej z nich, np. goto 2"
+    top: "z powrotem na górę strony"
+    lang: "ta strona w innym języku, np. lang en"
     whoami: "kim tu jesteś"
     pwd: "gdzie teraz jesteś"
     date: "dzisiejsza data i godzina"
@@ -54,6 +58,13 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
   search_what: "search: czego szukać? Spróbuj search burp"
   search_none: "search: nic nie znaleziono dla „{q}”. Spróbuj innego słowa"
   search_more: "…i jeszcze {n}. Dodaj słowo, żeby zawęzić wyniki"
+  toc_none: "toc: ta strona nie ma sekcji"
+  goto_what: "goto: do której sekcji? Lista: toc"
+  goto_none: "goto: {arg}: nie ma takiej sekcji. Lista: toc"
+  lang_list: "lang: {langs}"   # the site's languages, the current one in [brackets]
+  lang_none: "lang: {arg}: tego języka nie ma na stronie. Spróbuj {langs}"
+  quick_hint: "Lista poleceń: help. Zamknij: ` lub Esc."   # the drop-down terminal on every other page (opened with the key under Esc)
+  quick_open: "Terminal"   # the button that opens it, in the footer
   not_dir: "{cmd}: {name}: Nie jest katalogiem"
   no_page: "{cmd}: {name}: tu nie ma strony, tylko zawartość. Spróbuj ls {name}"   # a folder with no page of its own
   ctf_dir: "8 flag ukrytych na tej stronie. Znajdź wszystkie"   # ls -a: the hidden .ctf/ folder (opens the CTF hunt)

@@ -843,6 +843,13 @@ figure.lsmenu { margin: 0; }
 .term-out a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .term-out .term-rows { display: grid; grid-template-columns: minmax(9ch, max-content) minmax(0, 1fr); column-gap: 2ch; }
 .term-out .term-rows > p { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+.term-out .term-rows.tight { grid-template-columns: max-content minmax(0, 1fr); }
+/* Narrow screens: a name and its line can't share a row, so the line goes under the name, a little indented. */
+@media (max-width: 640px) {
+  .term-out .term-rows:not(.tight) { display: block; }
+  .term-out .term-rows:not(.tight) > p { display: block; margin-bottom: 3px; }
+  .term-out .term-rows:not(.tight) .d { display: block; padding-left: 2ch; }
+}
 /* `search` results: the title as a link, its path under it in grey. */
 .term-out .term-hits > p { margin-bottom: 5px; }
 .term-out .term-hits a { color: var(--term-accent); font-weight: 500; }
@@ -1399,6 +1406,33 @@ footer.site .wrap { display: grid; grid-template-columns: auto 1fr auto; align-i
 .foot-links { display: flex; gap: 8px 22px; flex-wrap: wrap; }
 .foot-links a { color: var(--ink); }
 .foot-links a span { display: none; }
+
+/* The footer's "Terminal" button (shown by the drop-down terminal's script; hidden without JavaScript). */
+.foot-term { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.foot-term:hover { color: var(--accent); }
+.foot-term kbd { font-size: 11px; }
+.foot-term[hidden] { display: none; }
+@media (max-width: 860px) {
+  .foot-term { justify-content: space-between; min-height: 46px; border-bottom: 1px solid var(--line); font-size: 13px; text-align: left; }
+}
+
+/* The drop-down terminal (src/components/QuickTerminal.astro): a modal <dialog> that slides down from the top of the
+   window over a dimmed page, in the site's terminal frame. The output scrolls inside it; the prompt stays at the
+   bottom. It opens only from its script, so without JavaScript it never shows. */
+dialog.qterm { position: fixed; inset: 0 0 auto; margin: 0 auto; padding: 0; width: min(880px, calc(100% - 24px)); max-width: none; max-height: none; border: 0; background: transparent; color: var(--term-ink); overflow: visible; }
+dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transparent); backdrop-filter: blur(2px); }
+.qterm figure.code { margin: 14px 0 0; box-shadow: 0 22px 60px -18px rgb(0 0 0 / .55), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 34px -10px color-mix(in srgb, var(--accent) 60%, transparent); }
+.qterm figcaption { display: flex; justify-content: space-between; gap: 16px; }
+.qterm-hint { text-align: right; }
+.qterm-body { max-height: min(62vh, 560px); overflow-y: auto; overscroll-behavior: contain; }
+.qterm .term-out:not(:empty) { display: block; margin: 0 0 6px; }
+.qterm .term-line { display: flex; align-items: baseline; }
+.qterm .term-line:focus-within { outline: none; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.qterm[open] figure.code { animation: qterm-down .24s var(--ease-out) both; }
+  @keyframes qterm-down { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: none; } }
+}
+@media (max-width: 640px) { .qterm-hint { display: none; } .qterm-body { max-height: 52vh; } }
 
 /* Root language chooser and 404 */
 .plain { width: 100%; max-width: 640px; margin: 0 auto; padding: 72px 24px; flex: 1 0 auto; }

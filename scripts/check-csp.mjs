@@ -69,9 +69,19 @@ for (const file of walk(root, ".html")) {
 // such as a lab's files, aren't run by the site, so they aren't checked here.
 let scripts = 0;
 const bundles = join(root, "_astro");
+// The terminals' list of pages (scripts/term-tree.mjs) is data, not code: it must be exactly one assignment of a JSON
+// list of [path, title] pairs, and then its text (page titles) isn't searched for the patterns below.
+const TREE = /^term-tree-[a-z]{2}\.[0-9a-f]{10}\.js$/;
 for (const file of existsSync(bundles) ? walk(bundles, ".js") : []) {
   scripts++;
   const js = readFileSync(file, "utf8");
+  if (TREE.test(file.split(/[\\/]/).pop())) {
+    const m = js.match(/^window\.lvlTree=(\[[\s\S]*\]);\n$/);
+    let ok = false;
+    try { const rows = m && JSON.parse(m[1]); ok = Array.isArray(rows) && rows.every((r) => Array.isArray(r) && r.length === 2 && r.every((x) => typeof x === "string")); } catch {}
+    if (!ok) { console.error(`Script check: ${file} isn't only the terminal's list of pages`); problems++; }
+    continue;
+  }
   for (const [re, what] of scriptRules) {
     if (re.test(js)) {
       console.error(`Script check: ${file} ${what}`);
