@@ -17,6 +17,38 @@ ls:   # the terminal menu under the headline: one short line per section, shown 
   about: "what this site is and who writes it"
   contact: "email, with ready-made templates"
 tree_summary: "{dirs} directories, {files} files"   # last line of the menu on phones (it turns into `tree` output there)
+terminal:   # the menu's command line: a reader types help, ls, cd news… (only with JavaScript on; without it the menu is plain links). {cmd}, {arg} and {name} are filled in; a list prints one line each
+  label: "Command"   # screen readers: the name of the input line
+  placeholder: "type help and press Enter"
+  try: "try"   # before the buttons that run a command with one tap
+  examples: ["help", "whoami", "sudo su"]
+  intro: "Type a command and press Enter. Tab finishes a name, ↑ and ↓ bring back what you typed, Esc leaves."
+  commands:   # help's list, one line per command
+    help: "this list"
+    ls: "the sections"
+    cd: "open a section, like cd news"
+    cat: "what a page is about, like cat about.md"
+    whoami: "who you are here"
+    pwd: "where you are"
+    date: "today's date and time"
+    echo: "say something back"
+    history: "what you typed so far"
+    clear: "clear the screen (Ctrl+L)"
+  not_found: "{cmd}: command not found. Type help for the list."
+  opening: "Opening {name} …"
+  no_such: "{cmd}: {arg}: No such file or directory"
+  is_dir: "cat: {name}: Is a directory. Open it with cd {name}"
+  cat_what: "cat: which page? Try cat about.md"
+  cat_open: "Open it with cd {name}"
+  home: "You're already home: ~/lvlulcuma. Try cd news."
+  whoami: "guest: no account, no cookies, just reading."
+  pwd: "/home/guest/lvlulcuma"
+  sudo: "guest is not in the sudoers file. This incident will be reported."
+  rm: "rm: cannot remove '{arg}': Read-only file system"
+  rm_root:
+    - "rm: it is dangerous to operate recursively on '/'"
+    - "rm: use --no-preserve-root to override this failsafe"
+  exit: "There's nowhere to log out to. Type ls to look around."
 year:   # "{year} in articles", the last block: one card per month of this year and the days until the next article
   heading: "{year} in articles"
   intro: "One article a month, out on the last Monday. Each card is a month with its article."
@@ -67,6 +99,9 @@ changes:
 #   text:   optional: one short sentence, shown under the title
 #   link:   optional: a page on this site without the language, like "/guides/", or a full https:// address
 announcements:
+  - date: 2026-12-19
+    title: "The home page menu takes commands"
+    text: "Type help in the terminal on the home page: ls, cd, whoami and a few surprises."
   - date: 2026-12-12
     title: "New section: Bug bounty"
     text: "An ordered path into bug bounty, written up step by step from January."

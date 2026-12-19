@@ -3,6 +3,9 @@
 // right margin, a Roadmap "Topic of the week"; then this week's news (once there is a real weekly
 // digest), this month's article, a Job spotlight from the Roadmap with its learning path, and the
 // "{year} in articles" tiles.
+// The `ls` menu also takes commands (help, ls, cd news, whoami…): a small script at the end of this file, the site's
+// first (rules: CLAUDE.md → "Scripts", docs/claude/interactive.md). Without JavaScript the menu is the same list of
+// links with a blinking cursor; the command line, its output and the "try" buttons stay hidden.
 // Text: content/pages/home/<lang>.md. The "New this week" box (what changed on the site in the last 7 days) is
 // src/components/Announcements.astro: in the left column on wide screens, under the headline on phones.
 import Base from "../../layouts/Base.astro";
@@ -62,6 +65,20 @@ const ls = home.ls ?? {};
 const dirs = LS.filter((r) => r.dir).length, filesN = LS.length - dirs;
 const treeSum = String(home.tree_summary ?? "{dirs} directories, {files} files").replace("{dirs}", String(dirs)).replace("{files}", String(filesN));
 for (const r of LS) if (!ls[r.key]) throw new Error(`${file}: ls → ${r.key} is missing.`);
+
+// ---- The menu's command line: every word it prints comes from `terminal:` in the home text, written into a
+// <template> the script reads (nothing is written in the script itself). A list (like `rm_root`) prints one line each.
+const tm = home.terminal ?? {};
+const TERM_KEYS = ["label", "placeholder", "try", "examples", "intro", "commands", "not_found", "opening", "no_such", "is_dir", "cat_what", "cat_open", "home", "whoami", "pwd", "sudo", "rm", "rm_root", "exit"];
+for (const k of TERM_KEYS) if (!tm[k]) throw new Error(`${file}: terminal → ${k} is missing.`);
+const TERM_CMDS = ["help", "ls", "cd", "cat", "whoami", "pwd", "date", "echo", "history", "clear"];
+for (const k of TERM_CMDS) if (!tm.commands[k]) throw new Error(`${file}: terminal → commands → ${k} is missing.`);
+const termWords: [string, string][] = [];
+for (const [k, v] of Object.entries(tm)) {
+  if (k === "label" || k === "placeholder" || k === "try" || k === "examples") continue;
+  if (k === "commands") for (const c of TERM_CMDS) termWords.push([`cmd:${c}`, String(tm.commands[c])]);
+  else for (const line of [v].flat()) termWords.push([k, String(line)]);
+}
 
 // ---- Job spotlight: one job from the Roadmap, a different one each week. Picked by folder name,
 // so every language shows the same job. Jobs with a "what to learn" list come first: the card then
@@ -149,13 +166,19 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
         <ul class="ls">
           {LS.map((r) => (
             <li>
-              <a href={`/${lang}/${r.key}/`} class={r.dir ? "dir" : "file"}>{r.name}</a>
+              <a href={`/${lang}/${r.key}/`} class={r.dir ? "dir" : "file"} data-key={r.key}>{r.name}</a>
               <span class="d"><span class="t">{ls[r.key]}</span>{counts[r.key] && <span class="n"><span class="sep" aria-hidden="true"> · </span>{counts[r.key]}</span>}</span>
             </li>
           ))}
         </ul>
         <p class="tree-sum" aria-hidden="true">{treeSum}</p>
-        <p class="ln" aria-hidden="true"><span class="cur"></span></p>
+        <div class="term">
+          <div class="term-out" aria-live="polite"></div>
+          <p class="ln term-idle" aria-hidden="true"><span class="cur"></span></p>
+          <p class="ln term-line"><label class="vh" for="term-in">{tm.label}</label><span class="cur" aria-hidden="true"></span><span class="term-field"><input id="term-in" class="term-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder={tm.placeholder} /></span></p>
+          <p class="term-try"><span class="term-try-k">{tm.try}</span>{[tm.examples].flat().map((e: string) => <button type="button" data-cmd={e}>{e}</button>)}</p>
+          <template class="term-words">{termWords.map(([k, v]) => <p data-k={k}>{v}</p>)}</template>
+        </div>
       </div>
     </figure>
   </nav>
@@ -264,3 +287,216 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
     </ol>
   </section>
 </Base>
+
+<script>
+  // The home menu's command line. It only adds to the menu above, which works as plain links without it.
+  // Rules (checked by the build): no HTML from text, no network, no cookies, no inline styles; words come from the page.
+  const root = document.querySelector<HTMLElement>(".lsmenu");
+  const input = root?.querySelector<HTMLInputElement>(".term-in");
+  const out = root?.querySelector<HTMLElement>(".term-out");
+  const tpl = root?.querySelector<HTMLTemplateElement>(".term-words");
+  if (root && input && out && tpl) start(root, input, out, tpl);
+
+  function start(root: HTMLElement, input: HTMLInputElement, out: HTMLElement, tpl: HTMLTemplateElement) {
+    // Words, from the page's <template>: key → lines.
+    const words = new Map<string, string[]>();
+    for (const el of tpl.content.querySelectorAll<HTMLElement>("[data-k]")) {
+      const k = el.dataset.k ?? "";
+      words.set(k, [...(words.get(k) ?? []), el.textContent ?? ""]);
+    }
+    const say = (k: string, v: Record<string, string> = {}) =>
+      (words.get(k) ?? []).map((l) => l.replace(/\{(\w+)\}/g, (m: string, n: string) => (n in v ? v[n] : m)));
+
+    // The sections, from the menu's own links (so the list, the names and the addresses never differ).
+    const sections = [...root.querySelectorAll<HTMLAnchorElement>(".ls a")].map((a) => ({
+      key: a.dataset.key ?? "",
+      name: a.textContent ?? "",
+      dir: a.classList.contains("dir"),
+      href: a.getAttribute("href") ?? "",
+      desc: a.closest("li")?.querySelector(".t")?.textContent ?? "",
+    }));
+    const norm = (s: string) =>
+      s.trim().toLowerCase().replace(/^["']+|["']+$/g, "").replace(/[\u2019\u02bc`]/g, "'").replace(/\s+/g, " ")
+        .replace(/^~\/lvlulcuma\/?/, "").replace(/^\.\//, "").replace(/\/+$/, "").replace(/\.md$/, "");
+    const find = (arg: string) => {
+      const n = norm(arg);
+      return n ? sections.find((s) => norm(s.name) === n || s.key === n) : undefined;
+    };
+    const COMMANDS = ["help", "ls", "cd", "cat", "whoami", "pwd", "date", "echo", "history", "clear"];
+    const EXTRA = ["open", "sudo", "rm", "exit", "logout"]; // work, but aren't in help: little surprises
+    const history: string[] = [];
+    let pos = 0;
+
+    function add(el: HTMLElement) {
+      out.append(el);
+      while (out.childElementCount > 80) out.firstElementChild?.remove();
+    }
+    type Part = string | [string, string];
+    function print(parts: Part[], cls = "") {
+      const p = document.createElement("p");
+      p.className = cls ? `term-o ${cls}` : "term-o";
+      for (const part of parts) {
+        if (typeof part === "string") p.append(part);
+        else {
+          const span = document.createElement("span");
+          span.className = part[0];
+          span.textContent = part[1];
+          p.append(span);
+        }
+      }
+      add(p);
+    }
+    const lines = (k: string, v: Record<string, string> = {}, cls = "") => say(k, v).forEach((l) => print([l], cls));
+    // Two columns, like the menu: a name (a link for a section) and its line, which wraps under itself on phones.
+    function table(rows: [HTMLElement, string][]) {
+      const box = document.createElement("div");
+      box.className = "term-o term-rows";
+      for (const [first, text] of rows) {
+        const p = document.createElement("p");
+        const d = document.createElement("span");
+        d.className = "d";
+        d.textContent = text;
+        p.append(first, d);
+        box.append(p);
+      }
+      add(box);
+    }
+    function sectionRow(s: (typeof sections)[number]): [HTMLElement, string] {
+      const a = document.createElement("a");
+      a.className = s.dir ? "dir" : "file";
+      a.href = s.href;
+      a.textContent = s.name;
+      return [a, s.desc];
+    }
+    function echo(text: string) {
+      const p = document.createElement("p");
+      p.className = "ln term-cmd";
+      p.setAttribute("aria-hidden", "true");
+      p.textContent = text;
+      add(p);
+    }
+    function go(s: (typeof sections)[number]) {
+      lines("opening", { name: s.name }, "muted");
+      window.setTimeout(() => window.location.assign(s.href), 250);
+    }
+
+    function run(raw: string) {
+      echo(raw);
+      const text = raw.trim();
+      if (!text) return;
+      if (history[history.length - 1] !== text) history.push(text);
+      pos = history.length;
+      const first = text.split(/\s+/)[0];
+      const cmd = first.toLowerCase();
+      const arg = text.slice(first.length).trim();
+      const target = arg.replace(/^(-\w+\s*)+/, "");
+      switch (cmd) {
+        case "help":
+          lines("intro", {}, "muted");
+          return table(COMMANDS.map((c) => {
+            const name = document.createElement("span");
+            name.className = "cmd";
+            name.textContent = c;
+            return [name, say(`cmd:${c}`)[0] ?? ""];
+          }));
+        case "ls": {
+          if (!target) return table(sections.map(sectionRow));
+          const s = find(target);
+          return s ? table([sectionRow(s)]) : lines("no_such", { cmd: "ls", arg: target });
+        }
+        case "cd":
+        case "open": {
+          if (!target || ["~", "..", "/", ".", "~/lvlulcuma", "-"].includes(target)) return lines("home");
+          const s = find(target);
+          return s ? go(s) : lines("no_such", { cmd, arg: target });
+        }
+        case "cat":
+        case "less":
+        case "more": {
+          if (!target) return lines("cat_what");
+          const s = find(target);
+          if (!s) return lines("no_such", { cmd, arg: target });
+          if (s.dir) return lines("is_dir", { name: s.name });
+          print([s.desc]);
+          return lines("cat_open", { name: s.name }, "muted");
+        }
+        case "whoami": return lines("whoami");
+        case "pwd": return lines("pwd");
+        case "date": {
+          const when = new Date().toLocaleString(document.documentElement.lang || undefined, { dateStyle: "full", timeStyle: "short" });
+          return print([when]);
+        }
+        case "echo": return print([arg]);
+        case "history": return history.forEach((h, n) => print([["d", String(n + 1).padStart(4) + "  "], h]));
+        case "clear": return out.replaceChildren();
+        case "sudo": return lines("sudo");
+        case "rm": {
+          if (/^-\w*r\w*\s+\/(\s|$)/.test(arg) && !/--no-preserve-root/.test(arg)) return lines("rm_root");
+          return lines("rm", { arg: target.replace(/\s*--no-preserve-root/, "") || "*" });
+        }
+        case "exit":
+        case "logout": return lines("exit");
+      }
+      const s = find(text); // a section's name on its own opens it
+      if (s) return go(s);
+      lines("not_found", { cmd: first });
+    }
+
+    function complete() {
+      const value = input.value;
+      const space = value.search(/\s/);
+      const head = space < 0 ? "" : value.slice(0, space + 1).replace(/\s+$/, " ");
+      const part = space < 0 ? value : value.slice(space + 1).trimStart();
+      const pool = space < 0 ? [...COMMANDS, ...sections.map((s) => s.name)] : sections.map((s) => s.name);
+      const hits = pool.filter((n) => n.toLowerCase().startsWith(part.toLowerCase()));
+      if (!hits.length) return;
+      if (hits.length === 1) {
+        input.value = head + hits[0] + (space < 0 && COMMANDS.includes(hits[0]) ? " " : "");
+        return;
+      }
+      let common = hits[0];
+      for (const h of hits) while (!h.toLowerCase().startsWith(common.toLowerCase())) common = common.slice(0, -1);
+      if (common.length > part.length) input.value = head + common;
+      else {
+        echo(value);
+        print(hits.map((h) => h + "  "), "muted");
+      }
+    }
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        run(input.value);
+        input.value = "";
+        input.scrollIntoView({ block: "nearest" });
+      } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        if (!history.length) return;
+        e.preventDefault();
+        pos = Math.max(0, Math.min(history.length, pos + (e.key === "ArrowUp" ? -1 : 1)));
+        input.value = history[pos] ?? "";
+      } else if (e.key === "Tab" && !e.shiftKey && input.value.trim()) {
+        e.preventDefault(); // with nothing typed, Tab leaves the terminal as usual
+        complete();
+      } else if (e.key === "l" && e.ctrlKey) {
+        e.preventDefault();
+        out.replaceChildren();
+      } else if (e.key === "c" && e.ctrlKey && input.selectionStart === input.selectionEnd) {
+        e.preventDefault();
+        echo(input.value + "^C");
+        input.value = "";
+      } else if (e.key === "Escape") {
+        input.blur();
+      }
+    });
+    for (const b of root.querySelectorAll<HTMLButtonElement>(".term-try button")) {
+      b.addEventListener("click", () => run(b.dataset.cmd ?? ""));
+    }
+    // A click on the output or the command line (not on a link or a button, and not to select text) puts the cursor there.
+    root.querySelector(".term")?.addEventListener("click", (e) => {
+      const t = e.target as Element;
+      if (t.closest("a, button, input") || !window.getSelection()?.isCollapsed) return;
+      input.focus({ preventScroll: true });
+    });
+    root.classList.add("is-live");
+  }
+</script>

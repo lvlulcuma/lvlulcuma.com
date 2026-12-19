@@ -2,7 +2,7 @@
 # About → lvlulcuma.com/pl/about/
 # The first paragraph under the dashes (at the bottom of this file) is the big intro line.
 # Links to this site's pages leave out the language: "/roadmap/" opens /pl/roadmap/ here.
-updated: 2026-12-12
+updated: 2026-12-19
 
 # The big fact at the top of the box beside the page is the next article's date.
 # To show something else there instead, add:
@@ -88,7 +88,7 @@ how:
     - title: "Błędy poprawiam jawnie"
       text: "Jeśli coś tu się nie zgadza, napisz do mnie, a poprawię. Gdy artykuł lub badanie zmienia się po publikacji, ramka obok pokazuje, co się zmieniło i kiedy."
     - title: "Nic cię nie śledzi"
-      text: "Bez ciasteczek, analityki i JavaScriptu. Możesz samodzielnie sprawdzić, jak zabezpieczono stronę."
+      text: "Bez ciasteczek, analityki i trackerów. Możesz samodzielnie sprawdzić, jak zabezpieczono stronę."
       link: "/colophon/"
       link_text: "Jak zabezpieczono stronę"
 

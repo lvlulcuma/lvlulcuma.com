@@ -666,7 +666,8 @@ figure.lsmenu { margin: 0; }
   .ls li:nth-child(4) { animation-delay: 1.09s; } .ls li:nth-child(5) { animation-delay: 1.17s; }
   .ls li:nth-child(6) { animation-delay: 1.25s; } .ls li:nth-child(7) { animation-delay: 1.33s; }
   .ls li:nth-child(8) { animation-delay: 1.41s; } .ls li:nth-child(n+9) { animation-delay: 1.49s; }
-  .ls-body .tree-sum, .ls-body .ln:last-child { animation: appear .45s var(--ease-soft) 1.6s both; }
+  .ls-body .tree-sum, .ls-body .term { animation: appear .45s var(--ease-soft) 1.6s both; }
+  .term-out > * { animation: appear .2s var(--ease-soft) both; }
   @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   @keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }
@@ -823,6 +824,43 @@ figure.lsmenu { margin: 0; }
 }
 @media (max-width: 380px) {
   .ls-body { font-size: 12.5px; padding: 12px 12px 13px; }
+}
+/* Home: the menu's command line. The script at the end of src/pages/[lang]/index.astro marks the menu .is-live; only
+   then do the output, the input line and the "try" buttons show, in place of the plain blinking cursor. Without
+   JavaScript the menu is the list of links above, exactly as before. */
+.term-out, .term-line, .term-try { display: none; }
+.lsmenu.is-live .term-idle { display: none; }
+.lsmenu.is-live .term-out:not(:empty), .lsmenu.is-live .term-try { display: block; }
+.lsmenu.is-live .term-line { display: flex; align-items: baseline; margin-top: 4px; }
+.term-out { margin-top: 6px; }
+.term-out p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term-out .muted, .term-out .d { color: var(--term-muted); }
+.term-out .dir, .term-out .cmd { color: var(--term-accent); font-weight: 500; }
+.term-out .file { color: var(--term-ink); font-weight: 500; }
+.term-out a { justify-self: start; text-decoration: none; }
+.term-out a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.term-out .term-rows { display: grid; grid-template-columns: minmax(9ch, max-content) minmax(0, 1fr); column-gap: 2ch; }
+.term-out .term-rows > p { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+.term-line::before { white-space: pre; }
+.term-line .cur { flex: none; margin-right: 1ch; align-self: center; }
+.term-line:focus-within .cur, .term-line:has(.term-in:not(:placeholder-shown)) .cur { display: none; }
+.term-field { flex: 1; min-width: 0; overflow: hidden; }
+.term-in { display: block; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--term-ink); font: inherit; line-height: inherit; caret-color: var(--cursor); }
+.term-in::placeholder { color: var(--term-muted); opacity: 1; }
+.term-in:focus, .term-in:focus-visible { outline: none; }
+/* The focus ring goes on the whole line, so it's clear where typing goes. */
+.term-line:focus-within { outline: 2px solid var(--term-accent); outline-offset: 3px; }
+.term-try { margin: 8px 0 0; color: var(--term-muted); font-size: 12.5px; line-height: 1.9; }
+.term-try-k { margin-right: 2px; }
+.term-try button { margin: 0 0 0 7px; padding: 0 8px; font: inherit; line-height: 1.7; color: var(--term-ink); background: transparent; border: 1px solid color-mix(in srgb, var(--term-muted) 55%, transparent); cursor: pointer; }
+.term-try button:hover { color: var(--term-accent); border-color: var(--term-accent); }
+.term-try button:focus-visible { outline: 2px solid var(--term-accent); outline-offset: 2px; }
+/* Phones zoom into any input under 16px when it's tapped. The input is set at 16px and drawn at the menu's size. */
+@media (max-width: 640px) {
+  .term-in { width: calc(100% / .8125); font-size: 16px; line-height: calc(13px * 1.7); transform: scale(.8125); transform-origin: 0 50%; }
+}
+@media (max-width: 380px) {
+  .term-in { width: calc(100% / .78125); transform: scale(.78125); line-height: calc(12.5px * 1.7); }
 }
 /* Home: Job spotlight */
 .feature .tags { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; }

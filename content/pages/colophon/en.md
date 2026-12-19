@@ -4,13 +4,13 @@
 updated: 2026-12-19
 intro: "A security professional's own site should pass the checks they'd run on a client's. These are the controls in place, and you're welcome to verify them."
 key:   # the big fact at the top of the box beside the page
-  label: "JavaScript files"
+  label: "Third-party scripts"
   value: "0"
 ---
 
 ## Hosting
 
-Static HTML built with Astro and served by Cloudflare. There is no server-side code, database, login or admin panel to attack, and the pages run no JavaScript at all.
+Static HTML built with Astro and served by Cloudflare. There is no server-side code, database, login or admin panel to attack. Every page works without JavaScript: the few small scripts (the home page's terminal, for one) are this site's own files, only add interactive extras and never send anything anywhere.
 
 ## Privacy
 

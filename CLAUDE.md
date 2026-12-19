@@ -93,7 +93,8 @@ rules marked (checked).
   English written inside the script.
 - **One feature per pull request**, tested with JavaScript on and off.
 - **Keep the site's claims true.** The README, SECURITY.md, the About page, the footer and "How this site is
-  secured" say the site runs no JavaScript; the pull request that ships the first script updates them.
+  secured" say every page works without JavaScript, scripts are the site's own and send nothing, and there are no
+  third-party scripts, cookies, analytics or trackers. A feature that would change any of that needs the owner's yes.
 
 ## Overview pages and step-by-step guides
 

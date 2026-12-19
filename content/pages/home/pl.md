@@ -17,6 +17,38 @@ ls:   # the terminal menu under the headline: one short line per section, shown 
   about: "czym jest ta strona i kto ją pisze"
   contact: "e-mail z gotowymi szablonami"
 tree_summary: "{dirs} katalogów, {files} pliki"   # last line of the menu on phones (it turns into `tree` output there)
+terminal:   # the menu's command line: a reader types help, ls, cd news… (only with JavaScript on; without it the menu is plain links). {cmd}, {arg} and {name} are filled in; a list prints one line each
+  label: "Polecenie"   # screen readers: the name of the input line
+  placeholder: "wpisz help i naciśnij Enter"
+  try: "spróbuj"   # before the buttons that run a command with one tap
+  examples: ["help", "whoami", "sudo su"]
+  intro: "Wpisz polecenie i naciśnij Enter. Tab uzupełnia nazwę, ↑ i ↓ przywracają to, co już wpisano, Esc opuszcza terminal."
+  commands:   # help's list, one line per command
+    help: "ta lista"
+    ls: "działy strony"
+    cd: "otwórz dział, np. cd Aktualności"
+    cat: "o czym jest strona, np. cat O stronie.md"
+    whoami: "kim tu jesteś"
+    pwd: "gdzie teraz jesteś"
+    date: "dzisiejsza data i godzina"
+    echo: "powtórz wpisany tekst"
+    history: "wpisane dotąd polecenia"
+    clear: "wyczyść ekran (Ctrl+L)"
+  not_found: "{cmd}: nie znaleziono polecenia. Lista poleceń: help."
+  opening: "Otwieranie: {name} …"
+  no_such: "{cmd}: {arg}: Nie ma takiego pliku ani katalogu"
+  is_dir: "cat: {name}: Jest katalogiem. Otwórz: cd {name}"
+  cat_what: "cat: która strona? Spróbuj cat O stronie.md"
+  cat_open: "Otwórz: cd {name}"
+  home: "Już jesteś w katalogu domowym: ~/lvlulcuma. Spróbuj cd Aktualności."
+  whoami: "guest: bez konta i bez ciasteczek, po prostu czytasz."
+  pwd: "/home/guest/lvlulcuma"
+  sudo: "guest nie jest w pliku sudoers. Ten incydent zostanie zgłoszony."
+  rm: "rm: nie można usunąć '{arg}': System plików tylko do odczytu"
+  rm_root:
+    - "rm: rekurencyjne działanie na '/' jest niebezpieczne"
+    - "rm: aby obejść to zabezpieczenie, użyj --no-preserve-root"
+  exit: "Nie ma dokąd się wylogować. Wpisz ls, żeby się rozejrzeć."
 year:   # "{year} in articles", the last block: one card per month of this year and the days until the next article
   heading: "Artykuły w {year}"
   intro: "Jeden artykuł w miesiącu, zawsze w ostatni poniedziałek. Każda karta to miesiąc z jego artykułem."
@@ -68,6 +100,9 @@ changes:
 #   text:   optional: one short sentence, shown under the title
 #   link:   optional: a page on this site without the language, like "/guides/", or a full https:// address
 announcements:
+  - date: 2026-12-19
+    title: "Menu na stronie głównej przyjmuje polecenia"
+    text: "Wpisz help w terminalu na stronie głównej: ls, cd, whoami i kilka niespodzianek."
   - date: 2026-12-12
     title: "Nowy dział: Bug bounty"
     text: "Ścieżka do bug bounty opisywana krok po kroku, od stycznia."

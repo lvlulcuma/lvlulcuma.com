@@ -4,13 +4,13 @@
 updated: 2026-12-19
 intro: "Strona specjalisty od bezpieczeństwa powinna przejść te same testy, które sam przeprowadziłby u klienta. Poniżej opisuję zastosowane zabezpieczenia — możesz je sprawdzić samodzielnie."
 key:   # the big fact at the top of the box beside the page
-  label: "Pliki JavaScript"
+  label: "Zewnętrzne skrypty"
   value: "0"
 ---
 
 ## Hosting
 
-Statyczny HTML zbudowany w Astro i serwowany przez Cloudflare. Nie ma kodu po stronie serwera, bazy danych, logowania ani panelu administracyjnego, a strony nie uruchamiają żadnego JavaScriptu.
+Statyczny HTML zbudowany w Astro i serwowany przez Cloudflare. Nie ma kodu po stronie serwera, bazy danych, logowania ani panelu administracyjnego, które można by zaatakować. Każda strona działa bez JavaScriptu: kilka małych skryptów (na przykład terminal na stronie głównej) to własne pliki tej strony, które jedynie dodają elementy interaktywne i niczego nigdzie nie wysyłają.
 
 ## Prywatność
 

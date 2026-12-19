@@ -15,5 +15,5 @@ Please test only what's public, don't try to reach anything that isn't yours, an
 
 ## Good to know
 
-- The site is static: every page is a plain HTML file made in advance. There are no logins, no forms, no database and no code running on a server, and no JavaScript runs in your browser. So problems are more likely to be in the security headers, the DNS or domain settings, the hosting setup, or a package the build uses.
+- The site is static: every page is a plain HTML file made in advance. There are no logins, no forms, no database and no code running on a server. The only JavaScript is a few small scripts of the site's own (such as the home page's terminal), held in by a strict Content Security Policy with Trusted Types; they send nothing anywhere. So problems are more likely to be in the security headers, the DNS or domain settings, the hosting setup, or a package the build uses.
 - The same address is in the site's [security.txt](https://lvlulcuma.com/.well-known/security.txt), and the [Contact page](https://lvlulcuma.com/en/contact/) has a ready-made email template for reports.
