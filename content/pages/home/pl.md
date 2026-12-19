@@ -29,6 +29,7 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     ls: "działy strony albo zawartość jednego z nich, np. ls Poradniki"
     cd: "otwórz dział lub dowolną stronę w nim, np. cd Poradniki/check-hash"
     cat: "o czym jest strona, np. cat O stronie.md"
+    search: "znajdź strony po tytule, np. search burp"
     whoami: "kim tu jesteś"
     pwd: "gdzie teraz jesteś"
     date: "dzisiejsza data i godzina"
@@ -50,6 +51,9 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     - "rm: rekurencyjne działanie na '/' jest niebezpieczne"
     - "rm: aby obejść to zabezpieczenie, użyj --no-preserve-root"
   exit: "Nie ma dokąd się wylogować. Wpisz ls, żeby się rozejrzeć."
+  search_what: "search: czego szukać? Spróbuj search burp"
+  search_none: "search: nic nie znaleziono dla „{q}”. Spróbuj innego słowa"
+  search_more: "…i jeszcze {n}. Dodaj słowo, żeby zawęzić wyniki"
   not_dir: "{cmd}: {name}: Nie jest katalogiem"
   no_page: "{cmd}: {name}: tu nie ma strony, tylko zawartość. Spróbuj ls {name}"   # a folder with no page of its own
   ctf_dir: "8 flag ukrytych na tej stronie. Znajdź wszystkie"   # ls -a: the hidden .ctf/ folder (opens the CTF hunt)

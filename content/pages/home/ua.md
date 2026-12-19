@@ -29,6 +29,7 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     ls: "розділи сайту або вміст одного з них, наприклад ls Інструкції"
     cd: "відкрити розділ чи будь-яку сторінку в ньому, наприклад cd Інструкції/check-hash"
     cat: "про що сторінка, наприклад cat Про сайт.md"
+    search: "знайти сторінки за назвою, наприклад search burp"
     whoami: "хто ви тут"
     pwd: "де ви зараз"
     date: "сьогоднішня дата й час"
@@ -50,6 +51,9 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     - "rm: рекурсивно працювати з '/' небезпечно"
     - "rm: щоб вимкнути цей запобіжник, додайте --no-preserve-root"
   exit: "Виходити нікуди. Введіть ls, щоб роззирнутися."
+  search_what: "search: що шукати? Спробуйте search burp"
+  search_none: "search: за запитом «{q}» нічого не знайдено. Спробуйте інше слово"
+  search_more: "…і ще {n}. Додайте слово, щоб звузити пошук"
   not_dir: "{cmd}: {name}: Не є каталогом"
   no_page: "{cmd}: {name}: тут немає сторінки, лише вміст. Спробуйте ls {name}"   # a folder with no page of its own
   ctf_dir: "8 прапорів, схованих на сайті. Знайдіть усі"   # ls -a: the hidden .ctf/ folder (opens the CTF hunt)
