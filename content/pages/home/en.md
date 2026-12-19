@@ -29,7 +29,7 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     ls: "the sections, or what's inside one, like ls guides"
     cd: "open a section or any page in it, like cd guides/check-hash"
     cat: "what a page is about, like cat about.md"
-    search: "find pages by their title, like search burp"
+    search: "find pages by title, summary or section, like search burp"
     toc: "the sections of this page"
     goto: "jump to one of them, like goto 2"
     top: "back to the top of the page"

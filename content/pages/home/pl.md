@@ -29,7 +29,7 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     ls: "działy strony albo zawartość jednego z nich, np. ls Poradniki"
     cd: "otwórz dział lub dowolną stronę w nim, np. cd Poradniki/check-hash"
     cat: "o czym jest strona, np. cat O stronie.md"
-    search: "znajdź strony po tytule, np. search burp"
+    search: "znajdź strony po tytule, opisie lub sekcji, np. search burp"
     toc: "sekcje tej strony"
     goto: "przejdź do jednej z nich, np. goto 2"
     top: "z powrotem na górę strony"

@@ -95,7 +95,7 @@ needs the owner's yes first, and then rewrites them in three languages.
 are `terminal:` in `content/pages/home/<lang>.md`, written into a `<template class="term-words">` the script reads,
 the script reads the sections from the menu's own links, and CSS shows the command line only under `.is-live`
 ("Home: the menu's command line" in `global.css`). Every page's path and title reach it through
-`/_astro/term-tree-<lang>.<hash>.js` (`window.lvlTree`, a list of [path, title]), which `scripts/term-tree.mjs` writes
+`/_astro/term-tree-<lang>.<hash>.js` (`window.lvlTree`, a list of [path, title, summary, [[id, heading], …]]), which `scripts/term-tree.mjs` writes
 after `astro build` and adds to every page (it needs the finished pages; noindex pages and the CTF page are left out),
 so `cd`, `ls`, `cat`, `search` and Tab work on any page without a request. `scripts/check-csp.mjs` lets that one file
 through only if it's nothing but that data.

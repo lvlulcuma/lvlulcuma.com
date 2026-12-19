@@ -1,7 +1,9 @@
 // Gives the site's terminals (the home page's and the drop-down one on every other page) the whole site, so
 // `cd news/2026-w50`, `ls guides`, `search` and Tab reach every page. Runs after `astro build` (part of
 // `npm run build`), because it needs the finished pages. For each built language it:
-//   1. lists every page under dist/<lang>/ with its title, as [path, title] pairs;
+//   1. lists every page under dist/<lang>/ as [path, title, summary, headings]: the summary is the page's
+//      description (its <meta name="description">), the headings its h2 and h3 with an id, as [id, text] pairs, so
+//      `search` finds pages by what they're about and can point to the right section;
 //   2. writes them to dist/_astro/term-tree-<lang>.<hash>.js as `window.lvlTree=[…];` (the hash in the name lets
 //      browsers keep it for a year, like Astro's own files: /_astro/* is cached as immutable in public/_headers);
 //   3. adds <script type="module" src="/_astro/term-tree-<lang>.<hash>.js"></script> to every page of that language.
@@ -54,7 +56,13 @@ for (const lang of langs) {
     }
     // The title as the page shows it in the tab, without the site's name ("Title · lvlulcuma").
     const title = unescape((page.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "").replace(/\s*·\s*lvlulcuma$/, "").trim());
-    rows.push([path, title]);
+    const summary = unescape(page.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "").trim();
+    // The headings of the page's own text (not the box beside it): those with an id, so a result can link to them.
+    const body = page.match(/<article class="content">([\s\S]*?)<\/article>/)?.[1] ?? "";
+    const heads = [...body.matchAll(/<h[23] id="([^"]+)"[^>]*>([\s\S]*?)<\/h[23]>/g)]
+      .map(([, id, inner]) => [id, unescape(inner.replace(/<[^>]+>/g, "").replace(/\s+/g, " ")).trim()])
+      .filter(([, text]) => text);
+    rows.push([path, title, summary === title ? "" : summary, heads]);
   }
   const js = `window.lvlTree=${JSON.stringify(rows)};\n`;
   const name = `term-tree-${lang}.${createHash("sha256").update(js).digest("hex").slice(0, 10)}.js`;
