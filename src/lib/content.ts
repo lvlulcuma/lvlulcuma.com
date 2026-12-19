@@ -186,7 +186,7 @@ export function guideRefHtml(lang: Lang, rows: StepRow[], short = false): string
   });
   return short
     ? `<span class="gref short${generic ? "" : " multi"}">${items.join("")}</span>`
-    : `<span class="gref"><span class="gref-k">${esc(t.stepByStep)}</span><span class="gref-list">${items.join("")}</span></span>`;
+    : `<span class="gref${rows.length > 1 ? " multi" : ""}"><span class="gref-k">${esc(t.stepByStep)}</span><span class="gref-list">${items.join("")}</span></span>`;
 }
 
 /** Turns every <!-- guide: … --> in a page's rendered text into its "Step by step" line. */
