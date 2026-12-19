@@ -45,7 +45,7 @@ const words = (await getPage("bug-bounty", lang)).data;
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 const day = (x: Date) => `${dayMonth(x, lang)} ${x.getUTCFullYear()}`;
 const other = (l: Lang) => (l !== lang ? HTML_LANG[l] : undefined);
-for (const k of ["bbStepN", "bbPhaseN", "bbWorked", "bbWeek", "bbTime", "bbTheory", "bbTopics", "bbCwes", "bbPrev", "bbNext", "bbPath", "bbPathCount", "bbLab", "bbPartN", "bbParts", "bbDoneWhen", "bbHoursBy", "bbSnag", "bbFix", "bbFinish"])
+for (const k of ["bbStepN", "bbPhaseN", "bbWorked", "bbWeek", "bbTime", "bbTheory", "bbTopics", "bbCwes", "bbPrev", "bbNext", "bbPath", "bbPathCount", "bbLab", "bbPartN", "bbParts", "bbOptional", "bbDoneWhen", "bbHoursBy", "bbSnag", "bbFix", "bbFinish"])
   if (!t[k]) throw new Error(`content/ui/${lang}.yml: ${k} is missing.`);
 
 // The language switch sends languages this step isn't written in yet to the hub instead.
@@ -74,15 +74,23 @@ if (!secs[0].startsWith("<h2") || secs.length !== 6)
   throw new Error(`${file}: a step is six ## sections in the playbook's order, with no text before the first (docs/claude/bug-bounty-step.md, section 4); found ${secs.length}.`);
 const headEnd = (x: string) => x.indexOf("</h2>") + 5;
 // What to do: its intro, then the tiles, then one panel per part.
+// A part with <!-- optional --> under its heading (the journal and routine, docs/claude/bug-bounty-step.md, section 4)
+// comes after the others: it isn't counted, its tab says "Optional", its tile shows a "+", and its frame is dashed.
 const [intro, ...pts] = secs[1].split(/(?=<h3[\s>])/);
+const OPTIONAL = /<!--\s*optional\s*-->\s*/;
 const partOf = pts.map((p) => {
   const m = p.match(/^<h3 id="([^"]+)">([\s\S]*?)<\/h3>/);
   if (!m) throw new Error(`${file}: a part of "What to do" must start with its ### heading.`);
-  return { id: m[1], title: m[2] };
+  return { id: m[1], title: m[2], optional: OPTIONAL.test(p) };
 });
-secs[1] = intro + (pts.length ? `<div class="bbs-map-w"><p class="bbs-map-h">${fill(t.bbParts, { n: pts.length })}</p><ol class="bbs-map">${
-  partOf.map((p, i) => `<li><a href="#${p.id}"><span class="bbs-m-n">${i + 1}</span><span class="bbs-m-t">${p.title}</span></a></li>`).join("")
-}</ol></div>` : "") + pts.map((p, i) => `<section class="bbs-part"><p class="bbs-tab">${fill(t.bbPartN, { n: i + 1, total: pts.length })}</p>${p}</section>`).join("");
+const needed = partOf.filter((p) => !p.optional).length;
+if (partOf.some((p, i) => p.optional && partOf.slice(i).some((q) => !q.optional)))
+  throw new Error(`${file}: an optional part (<!-- optional -->) comes after every other part of "What to do".`);
+secs[1] = intro + (pts.length ? `<div class="bbs-map-w"><p class="bbs-map-h">${fill(t.bbParts, { n: needed })}</p><ol class="bbs-map">${
+  partOf.map((p, i) => `<li${p.optional ? ' class="opt"' : ""}><a href="#${p.id}">${p.optional ? '<span class="bbs-m-n" aria-hidden="true">+</span>' : `<span class="bbs-m-n">${i + 1}</span>`}<span class="bbs-m-t">${p.title}${p.optional ? `<span class="bbs-m-o">${t.bbOptional}</span>` : ""}</span></a></li>`).join("")
+}</ol></div>` : "") + pts.map((p, i) => partOf[i].optional
+  ? `<section class="bbs-part opt"><p class="bbs-tab">${t.bbOptional}</p>${p.replace(OPTIONAL, "")}</section>`
+  : `<section class="bbs-part"><p class="bbs-tab">${fill(t.bbPartN, { n: i + 1, total: needed })}</p>${p}</section>`).join("");
 // How it went: big numbers, the hours as rows of quarter-hour squares, what broke and its fix, then the text.
 // A length of time as the notes give it: 4.33 → "4 h 20 min", 0.5 → "30 min", 2 → "2 h".
 const dur = (h: number) => {

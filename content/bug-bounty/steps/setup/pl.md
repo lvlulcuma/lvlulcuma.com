@@ -1,6 +1,6 @@
 ---
 title: "Skonfiguruj Burpa, przeglądarkę testową i dwa konta"
-dek: "Konfiguracja dla wszystkich kolejnych kroków: Burp Suite, druga przeglądarka działająca przez niego, dziennik, laboratorium ćwiczeniowe i dwa konta testowe."
+dek: "Konfiguracja dla wszystkich kolejnych kroków: Burp Suite, druga przeglądarka działająca przez niego, laboratorium ćwiczeniowe i dwa konta testowe."
 step: 1
 date: 2026-12-17
 week: 1
@@ -140,7 +140,7 @@ revisions:
   - date: 2026-12-18
     note: "Dodano 20 minut, które zajęły dwa konta testowe."
   - date: 2026-12-19
-    note: "Krócej i prościej. Kliknięcia dla Burpa, profilu Firefoksa i dziennika są w ich poradnikach."
+    note: "Krócej i prościej, kliknięcia są w poradnikach. Dziennik jest teraz opcjonalny, na końcu."
 sources:
   - name: "PortSwigger: Download and install Burp Suite"
     url: "https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install"
@@ -235,24 +235,6 @@ Druga przeglądarka, która też działa przez Burpa, żeby można było być za
 
 **Gotowe, gdy:** strony HTTPS otwierają się bez ostrzeżeń i są widoczne w Burpie.
 
-### Dziennik i cotygodniowe bloki
-
-Twoje notatki z każdego laboratorium, raportu i pomysłu od teraz: pliki Markdown albo aplikacja do notatek. Przygotuj
-teraz szkielet, a kolejne kroki go wypełnią.
-
-<!-- pic: journal -->
-<!-- guide: set-up-hacking-journal -->
-
-1. Utwórz pięć folderów pokazanych wyżej.
-2. Utwórz dwa szablony: dla notatek z laboratoriów i dla tygodniowego dziennika.
-3. Zacznij notatkę klasy „Access control” z pustą listą kontrolną na pięć punktów. Wypełni ją krok 2.
-4. Zacznij rejestr raportów: tabelę z sześcioma kolumnami pokazanymi wyżej.
-5. Dodaj do kalendarza pięć bloków nauki w tygodniu jako cykliczne wydarzenia:
-
-   <!-- pic: week -->
-
-**Gotowe, gdy:** szablony są zapisane, a bloki powtarzają się w kalendarzu.
-
 ### Laboratorium ćwiczeniowe
 
 [Laboratorium do atakowania aplikacji webowych i API](/pl/lab/web-app-hacking/) uruchamia cztery celowo podatne
@@ -302,12 +284,26 @@ których danych jednego konta może sięgnąć drugie.
 
 **Gotowe, gdy:** żądania obu kont widać w Burpie, a jedno żądanie zostało powtórzone z tokenem drugiego konta.
 
-### Zapisz to
+### Dziennik i stały rytm
+<!-- optional -->
 
-1. W tygodniowym dzienniku zapisz, ile czasu zajęła każda część, jakie wersje zainstalowano, co się zepsuło i jak to
-   naprawić.
+Kolejne kroki go nie wymagają, ale pomaga lepiej zapamiętać: notatka z każdego laboratorium, raportu i pomysłu oraz
+stała pora na naukę. Wystarczą pliki Markdown albo aplikacja do notatek.
 
-**Gotowe, gdy:** notatki są zapisane. Dzięki nim kolejna konfiguracja pójdzie dużo szybciej.
+<!-- pic: journal -->
+<!-- guide: set-up-hacking-journal -->
+
+1. Utwórz pięć folderów pokazanych wyżej.
+2. Utwórz dwa szablony: dla notatek z laboratoriów i dla tygodniowego dziennika.
+3. Zacznij notatkę klasy „Access control” z pustą listą kontrolną na pięć punktów. Wypełni ją krok 2.
+4. Zacznij rejestr raportów: tabelę z sześcioma kolumnami pokazanymi wyżej.
+5. Dodaj do kalendarza pięć bloków nauki w tygodniu jako cykliczne wydarzenia:
+
+   <!-- pic: week -->
+6. W tygodniowym dzienniku zapisz, ile czasu zajęła każda część tego kroku, jakie wersje zainstalowano, co się
+   zepsuło i jak to naprawić.
+
+**Gotowe, gdy:** szablony są zapisane, bloki powtarzają się w kalendarzu, a notatki z tego kroku są w dzienniku.
 
 ## Jak poszło
 

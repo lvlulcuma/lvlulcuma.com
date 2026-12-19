@@ -96,8 +96,11 @@ where to look on every step (the owner's layout, decided 12 Dec 2026):
    - **Labs are named and linked, never solved on the page:** the step says how to work through them (blind, the time
      limit, when to open the solution, what to write in the lab note), not what to send. The attack-side line below
      holds for every step.
-   - **Journal work** (lab notes, report notes, the weekly log) says what to write, never where in the owner's own
-     notes app or vault.
+   - **Journal work is optional** (the owner's decision, 19 Dec 2026: not every reader wants to write things down).
+     Lab notes, report notes, the weekly log and study blocks go in one last part (step 1: `### A journal and a
+     routine`), with a line `<!-- optional -->` right under its heading. No other part, the checklist or **Done when**
+     may depend on it, and the parts before it never tell the reader to write something down. It says what to write,
+     never where in the owner's own notes app or vault. "How it went" still uses his own notes.
 3. **How it went.** The owner's run, in the first person: what took longest, what tripped him up, what he built,
    broke and fixed, his numbers (hours, labs). Real numbers only (section 1).
 4. **Your checklist.** For a bug class, five things to look for in an app once this step is done. For a method step,
@@ -114,6 +117,7 @@ A step must be easy and entertaining to follow, not a wall of text (the owner's 
 the build stops on a step without exactly the six `##` sections above, in that order.
 
 - **What to do:** its `###` parts become framed panels with "Part n of N" on a tab, and tiles above them link to each.
+  The optional part (`<!-- optional -->`, always last) isn't counted: a dashed frame, an "Optional" tab, a "+" tile.
   Every line that starts with **Done when:** (`**Готово, коли:**`, `**Gotowe, gdy:**`) becomes a green box with a
   ticked square, so keep those exact words at the start.
 - **Pictures in every part** where something can be shown rather than told (`visuals:`, as in guides): cards for a set

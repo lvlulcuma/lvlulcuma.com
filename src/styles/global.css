@@ -2430,6 +2430,12 @@ dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transp
 .bbs-map a:is(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--glow-b) 60%, var(--line)); box-shadow: 0 14px 32px -16px color-mix(in srgb, var(--glow-b) 55%, transparent); transform: translateY(-2px); }
 .bbs-m-n { display: grid; place-items: center; width: 28px; height: 28px; box-sizing: border-box; border: 1.5px solid var(--accent); font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--accent); }
 .bbs-m-t { font-size: 14.5px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+/* An optional part (<!-- optional -->, always last): a dashed tile with a "+" and the word, and a dashed frame. */
+.bbs-map li.opt a { border-style: dashed; }
+.bbs-map li.opt .bbs-m-n { border-style: dashed; color: var(--muted); border-color: var(--line); font-size: 15px; }
+.bbs-m-o { display: block; margin-top: 3px; font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.bbs-part.opt { border-style: dashed; background: transparent; }
+.bbstep .bbs-part.opt > .bbs-tab { border-style: dashed; border-color: var(--line); background: var(--panel); color: var(--muted); }
 .bbs-map a:is(:hover, :focus-visible) .bbs-m-t { color: var(--accent); }
 
 /* What to do: a panel per part */
