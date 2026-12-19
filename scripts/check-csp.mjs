@@ -70,7 +70,8 @@ for (const file of walk(root, ".html")) {
 let scripts = 0;
 const bundles = join(root, "_astro");
 // The terminals' list of pages (scripts/term-tree.mjs) is data, not code: it must be exactly one assignment of a JSON
-// list of [path, title] pairs, and then its text (page titles) isn't searched for the patterns below.
+// list of [path, title, summary, [[id, heading], …]], and then its text (page titles, headings) isn't searched for
+// the patterns below.
 const TREE = /^term-tree-[a-z]{2}\.[0-9a-f]{10}\.js$/;
 for (const file of existsSync(bundles) ? walk(bundles, ".js") : []) {
   scripts++;
@@ -78,7 +79,9 @@ for (const file of existsSync(bundles) ? walk(bundles, ".js") : []) {
   if (TREE.test(file.split(/[\\/]/).pop())) {
     const m = js.match(/^window\.lvlTree=(\[[\s\S]*\]);\n$/);
     let ok = false;
-    try { const rows = m && JSON.parse(m[1]); ok = Array.isArray(rows) && rows.every((r) => Array.isArray(r) && r.length === 2 && r.every((x) => typeof x === "string")); } catch {}
+    const str = (x) => typeof x === "string";
+    const pair = (h) => Array.isArray(h) && h.length === 2 && h.every(str);
+    try { const rows = m && JSON.parse(m[1]); ok = Array.isArray(rows) && rows.every((r) => Array.isArray(r) && r.length === 4 && str(r[0]) && str(r[1]) && str(r[2]) && Array.isArray(r[3]) && r[3].every(pair)); } catch {}
     if (!ok) { console.error(`Script check: ${file} isn't only the terminal's list of pages`); problems++; }
     continue;
   }

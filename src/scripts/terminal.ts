@@ -7,7 +7,7 @@
 
 /** A menu entry: a section (news/, about.md) or a hidden one (.ctf/, .flag on the home page). */
 export type Entry = { key: string; name: string; dir: boolean; href: string; desc: string };
-type Node = { path: string; name: string; title: string; page: boolean; kids: Node[] };
+type Node = { path: string; name: string; title: string; desc: string; heads: [string, string][]; page: boolean; kids: Node[] };
 type Page = { name: string; href: string };
 
 export interface Options {
@@ -56,8 +56,8 @@ export function createTerminal(o: Options) {
     const n = norm(arg);
     return n ? [...sections, ...hidden].find((s) => norm(s.name) === n || s.key === n) : undefined;
   };
-  // Every page of the site, from window.lvlTree ([path, title] pairs), read the first time it's needed: the file
-  // may load after this script. Folders come from the paths, so `ls guides` and `cd news/2026-w50` reach any page.
+  // Every page of the site, from window.lvlTree ([path, title, summary, [[id, heading], …]]), read the first time
+  // it's needed: the file may load after this script. Folders come from the paths, so `ls guides` and `cd news/2026-w50` reach any page.
   let nodes: Map<string, Node> | null = null;
   function tree() {
     if (nodes) return nodes;
@@ -65,7 +65,7 @@ export function createTerminal(o: Options) {
     const node = (path: string): Node => {
       let n = map.get(path);
       if (!n) {
-        n = { path, name: path.slice(path.lastIndexOf("/") + 1), title: "", page: false, kids: [] };
+        n = { path, name: path.slice(path.lastIndexOf("/") + 1), title: "", desc: "", heads: [], page: false, kids: [] };
         map.set(path, n);
         if (path.includes("/")) node(path.slice(0, path.lastIndexOf("/"))).kids.push(n);
       }
@@ -77,6 +77,8 @@ export function createTerminal(o: Options) {
       const n = node(row[0]);
       n.page = true;
       n.title = row[1];
+      n.desc = typeof row[2] === "string" ? row[2] : "";
+      n.heads = Array.isArray(row[3]) ? row[3].filter((h: unknown): h is [string, string] => Array.isArray(h) && typeof h[0] === "string" && typeof h[1] === "string") : [];
     }
     if (Array.isArray(data)) nodes = map; // try again next time if the file hasn't arrived yet
     return map;
@@ -127,20 +129,29 @@ export function createTerminal(o: Options) {
   }
   const pageOf = (n: Node): Page => ({ name: label(n), href: `${base}${n.path}/` });
   const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-  // `search`: pages whose title or path holds every word typed, best first: words in the title count most, a title
-  // word that starts with one counts a bit more, shorter paths win ties. Case and accents don't matter (ą = a).
-  function search(q: string) {
-    const ws = fold(q).split(/\s+/).filter(Boolean);
-    const found: { n: Node; score: number }[] = [];
+  // `search`: pages whose title, summary, section headings or path hold every word typed, at the start of one of their
+  // words ("ransom" finds "ransomware", "dns" doesn't find "CDNs"). Best first: words in the title count most, then in
+  // a heading, then in the summary; shorter paths win ties. When the words all sit in one heading and not all in the
+  // title, the result points to that section ("Linux basics › Permissions"). Case and accents don't matter (ą = a).
+  type Hit = { n: Node; head?: [string, string]; score: number };
+  const wordsOf = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  function search(q: string): Hit[] {
+    const ws = wordsOf(q);
+    if (!ws.length) return [];
+    const found: Hit[] = [];
     for (const n of tree().values()) {
       if (!n.page) continue;
-      const title = fold(n.title), path = fold(label(n));
-      if (!ws.every((w) => title.includes(w) || path.includes(w))) continue;
-      const starts = title.split(/[^\p{L}\p{N}]+/u);
-      const score = ws.reduce((s, w) => s + (title.includes(w) ? 2 : 0) + (starts.some((t) => t.startsWith(w)) ? 1 : 0), 0);
-      found.push({ n, score: score - n.path.split("/").length / 10 });
+      const title = wordsOf(n.title), desc = wordsOf(n.desc), path = wordsOf(label(n));
+      const heads = n.heads.map((h) => wordsOf(h[1]));
+      const has = (field: string[], w: string) => field.some((t) => t.startsWith(w));
+      if (!ws.every((w) => has(title, w) || has(desc, w) || has(path, w) || heads.some((h) => has(h, w)))) continue;
+      const inTitle = ws.filter((w) => has(title, w)).length;
+      const best = heads.map((h, i) => ({ i, k: ws.filter((w) => has(h, w)).length })).sort((x, y) => y.k - x.k)[0];
+      const score = inTitle * 3 + (best?.k ?? 0) * 2 + ws.filter((w) => has(desc, w)).length - n.path.split("/").length / 10;
+      const head = best && best.k === ws.length && inTitle < ws.length ? n.heads[best.i] : undefined;
+      found.push({ n, head, score });
     }
-    return found.sort((a, b) => b.score - a.score || a.n.path.localeCompare(b.n.path)).map((f) => f.n);
+    return found.sort((x, y) => y.score - x.score || x.n.path.localeCompare(y.n.path));
   }
   // This page's sections, for toc and goto: its h2 headings.
   const headings = () => [...document.querySelectorAll<HTMLElement>("main h2")].filter((h) => h.offsetParent !== null || h.getClientRects().length);
@@ -209,6 +220,35 @@ export function createTerminal(o: Options) {
   // ---- Commands
   const history: string[] = [];
   let pos = 0;
+  // cd and open: a section, any page by its path (absolute, relative, `..`), a section of a page (#…), or the top.
+  function cd(cmd: string, target: string) {
+    // A section of a page: cd guides/check-hash#…, or #… alone for one on this page (search shows these).
+    const at = target.indexOf("#");
+    if (at >= 0) {
+      const id = target.slice(at + 1);
+      const n = at ? locate(target.slice(0, at)) : undefined;
+      if (!at || (n && n.path === o.here)) { // a section of this page: jump there
+        const h = id ? document.getElementById(id) : null;
+        if (!h) return lines("goto_none", { arg: target });
+        o.leave?.();
+        h.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
+        window.history.replaceState(null, "", `#${id}`);
+        return;
+      }
+      if (n?.page) return go({ name: label(n).replace(/\/$/, "") + `#${id}`, href: `${pageOf(n).href}#${id}` });
+      return lines("no_such", { cmd, arg: target });
+    }
+    if (toTop(target) || (target === "." && !o.here)) return o.here ? go(homePage) : lines("home");
+    if (target === ".") return;
+    if (/^\.\.(\/|$)/.test(target) && join(o.here, target) === null) return lines("home"); // above the top
+    const s = find(target);
+    if (s && !s.href) return lines("not_dir", { cmd, name: s.name });
+    if (s && !target.includes("/")) return go(s);
+    const n = locate(target); // any page: cd news/2026-w50, cd .., a name in this folder
+    if (n?.page) return go(pageOf(n));
+    return n ? lines("no_page", { cmd, name: label(n) }) : lines("no_such", { cmd, arg: target });
+  }
+
   function run(raw: string) {
     echo(raw);
     const text = raw.trim();
@@ -238,17 +278,7 @@ export function createTerminal(o: Options) {
         return n ? table([nodeRow(n)]) : lines("no_such", { cmd: "ls", arg: target });
       }
       case "cd":
-      case "open": {
-        if (toTop(target) || (target === "." && !o.here)) return o.here ? go(homePage) : lines("home");
-        if (target === ".") return;
-        if (/^\.\.(\/|$)/.test(target) && join(o.here, target) === null) return lines("home"); // above the top
-        const s = find(target);
-        if (s && !s.href) return lines("not_dir", { cmd, name: s.name });
-        if (s && !target.includes("/")) return go(s);
-        const n = locate(target); // any page: cd news/2026-w50, cd .., a name in this folder
-        if (n?.page) return go(pageOf(n));
-        return n ? lines("no_page", { cmd, name: label(n) }) : lines("no_such", { cmd, arg: target });
-      }
+      case "open": return cd(cmd, target);
       case "cat":
       case "less":
       case "more": {
@@ -275,9 +305,10 @@ export function createTerminal(o: Options) {
         const SHOW = 12;
         const box = document.createElement("div");
         box.className = "term-o term-hits";
-        for (const n of hits.slice(0, SHOW)) {
+        for (const { n, head } of hits.slice(0, SHOW)) {
           const p = document.createElement("p");
-          p.append(cell(n.title, "", pageOf(n).href), cell(label(n), "d"));
+          const hash = head ? `#${head[0]}` : "";
+          p.append(cell(head ? `${n.title} › ${head[1]}` : n.title, "", pageOf(n).href + hash), cell(label(n).replace(/\/$/, "") + hash, "d"));
           box.append(p);
         }
         add(box);
@@ -338,6 +369,7 @@ export function createTerminal(o: Options) {
     }
     const s = find(text); // a section's name, or any page's path, on its own opens it
     if (s?.href) return go(s);
+    if (/^[^\s#]+#\S+$/.test(text)) return cd("cd", text); // a path with a section on its own: open it
     const n = text.includes("/") ? locate(text) : undefined;
     if (n?.page) return go(pageOf(n));
     lines("not_found", { cmd: first });
