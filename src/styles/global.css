@@ -348,8 +348,8 @@ kbd { display: inline-block; min-width: 1.9em; padding: 0 6px; font-family: var(
 /* Code in a topic table (a SID, an address, a path) stays on one line: S-1-5-32-544 must not break at a hyphen. */
 .topic td code { white-space: nowrap; }
 /* A long path, registry key or setting name in a sentence may break anywhere rather than push a phone's page sideways
-   (topic pages and Bug bounty steps). */
-:is(.topic, .bbstep) :is(p, li, .gv-q) code { overflow-wrap: anywhere; }
+   (topic pages, guides and Bug bounty steps, which use the guide styles). */
+:is(.topic, .guide) :is(p, li, .gv-q) code { overflow-wrap: anywhere; }
 
 /* Guides list: a section of cards per category */
 .block-head > a { font-family: var(--mono); font-size: 12px; }
