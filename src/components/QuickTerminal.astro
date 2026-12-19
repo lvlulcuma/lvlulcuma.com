@@ -49,8 +49,13 @@ const { tm, menu, words } = await terminalText(lang);
     const term = createTerminal({
       out, input, words, sections, here: dlg.dataset.here ?? "",
       leave: close,
-      // Newest lines at the bottom, like a terminal; after clear, back to the top.
-      after: (cleared) => { body.scrollTop = cleared ? 0 : body.scrollHeight; },
+      // After a command: its answer starts at the top of the window when it's too long to show whole (read from the
+      // start), otherwise the window scrolls to the bottom, like a terminal. After clear, back to the top.
+      after: (cleared) => {
+        const b = term.latest();
+        if (cleared || !b) { body.scrollTop = 0; return; }
+        body.scrollTop = b.offsetHeight > body.clientHeight - 40 ? b.offsetTop - 8 : body.scrollHeight;
+      },
     });
     // The hint: "type help…" until the first command, then "type a command…".
     const later = words.get("placeholder_next")?.[0];
@@ -58,6 +63,20 @@ const { tm, menu, words } = await terminalText(lang);
       if (e.key === "Enter" && later) input.placeholder = later;
       if (term.key(e)) return;
       if (isTerminalKey(e) && !input.value) { e.preventDefault(); close(); } // the same key closes it
+    });
+    // Tab inside the terminal goes round the newest results' links and the prompt, and nowhere else: from an empty
+    // prompt to the first result, from the last back to the prompt (Shift+Tab the other way). With text in the prompt,
+    // Tab completes it instead (handled above). Older results stay clickable but are skipped.
+    dlg.addEventListener("keydown", (e) => {
+      // Typing while a result has focus goes to the prompt (Enter still opens the result).
+      if (e.target !== input && e.key.length === 1 && !e.altKey && !e.ctrlKey && !e.metaKey && !isTerminalKey(e)) { input.focus(); return; }
+      if (e.key !== "Tab" || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const ring: HTMLElement[] = [...term.links(), input];
+      const at = ring.indexOf(document.activeElement as HTMLElement);
+      e.preventDefault();
+      const to = ring[(at < 0 ? (e.shiftKey ? ring.length - 1 : 0) : at + (e.shiftKey ? -1 : 1) + ring.length) % ring.length];
+      to.focus();
+      if (to !== input) to.scrollIntoView({ block: "nearest" });
     });
     // Open: the key under Esc, anywhere on the page except while typing in a field. Esc closes (the dialog's own).
     document.addEventListener("keydown", (e) => {

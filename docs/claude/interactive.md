@@ -106,6 +106,12 @@ on every other page (`src/components/QuickTerminal.astro`, a `<dialog>` that the
 `terminal.ts`, its `help` line into `TERM_CMDS` (src/lib/terminal.ts) and `terminal: → commands:` in the three home
 texts.
 
+Each command and its answer form one block (`.term-block`, a dashed line between them). A new command fades the older
+blocks (`.is-old`, full colour again on hover or focus) and gives their links `tabindex="-1"`, so Tab reaches only the
+newest results; they stay clickable. In the drop-down, Tab goes round the newest results and the prompt (Shift+Tab
+backwards, Tab with text still completes), typing on a result goes back to the prompt, and an answer taller than the
+window opens at its first line. The home terminal is part of the page, so Tab there still leaves it as usual.
+
 The CTF hunt (`src/pages/[lang]/ctf.astro`, Dec 2026) is the example for a feature that keeps the reader's progress:
 found flags are card ids in `localStorage` under `lvl:ctf`, read inside `try`, with a "Start over" button; flags are
 checked by their SHA-256 hash (`crypto.subtle`), so the page never holds a flag in the open.
