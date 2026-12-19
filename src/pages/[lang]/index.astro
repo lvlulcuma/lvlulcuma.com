@@ -464,10 +464,9 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       }
     }
 
-    // The hint: "type help…" until the reader clicks the line or runs a command, then "type a command…".
+    // The hint: "type help…" until the first command has run (typed or from a "try" button), then "type a command…".
     const later = say("placeholder_next")[0];
     const next = () => { if (later) input.placeholder = later; };
-    input.addEventListener("focus", next);
     // The block cursor shows on an empty line that isn't being typed in (CSS: .term-line.has-text hides it).
     const line = input.closest(".term-line");
     const sync = () => line?.classList.toggle("has-text", input.value !== "");

@@ -19,8 +19,8 @@ ls:   # the terminal menu under the headline: one short line per section, shown 
 tree_summary: "{dirs} каталогів, {files} файли"   # last line of the menu on phones (it turns into `tree` output there)
 terminal:   # the menu's command line: a reader types help, ls, cd news… (only with JavaScript on; without it the menu is plain links). {cmd}, {arg} and {name} are filled in; a list prints one line each
   label: "Команда"   # screen readers: the name of the input line
-  placeholder: "введіть help і натисніть Enter"   # the hint before the reader clicks the line or runs a command
-  placeholder_next: "введіть команду й натисніть Enter"   # the hint from then on (once the line is clicked or a command has run)
+  placeholder: "введіть help і натисніть Enter"   # the hint until the first command has run
+  placeholder_next: "введіть команду й натисніть Enter"   # the hint from then on (after the first command, typed or from a "try" button)
   try: "спробуйте"   # before the buttons that run a command with one tap
   examples: ["help", "whoami", "sudo su"]
   intro: "Введіть команду й натисніть Enter. Tab доповнює назву, ↑ і ↓ повертають уже введене, Esc — вихід із терміналу."
