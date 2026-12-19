@@ -23,11 +23,11 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
   placeholder_next: "wpisz polecenie i naciśnij Enter"   # the hint from then on (after the first command, typed or from a "try" button)
   try: "spróbuj"   # before the buttons that run a command with one tap
   examples: ["help", "whoami", "sudo su"]
-  intro: "Wpisz polecenie i naciśnij Enter. Tab uzupełnia nazwę, ↑ i ↓ przywracają to, co już wpisano, Esc opuszcza terminal."
+  intro: "Wpisz polecenie i naciśnij Enter. Tab uzupełnia nazwy i ścieżki, ↑ i ↓ przywracają to, co już wpisano, Esc opuszcza terminal."
   commands:   # help's list, one line per command
     help: "ta lista"
-    ls: "działy strony"
-    cd: "otwórz dział, np. cd Aktualności"
+    ls: "działy strony albo zawartość jednego z nich, np. ls Poradniki"
+    cd: "otwórz dział lub dowolną stronę w nim, np. cd Poradniki/check-hash"
     cat: "o czym jest strona, np. cat O stronie.md"
     whoami: "kim tu jesteś"
     pwd: "gdzie teraz jesteś"
@@ -51,6 +51,7 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     - "rm: aby obejść to zabezpieczenie, użyj --no-preserve-root"
   exit: "Nie ma dokąd się wylogować. Wpisz ls, żeby się rozejrzeć."
   not_dir: "{cmd}: {name}: Nie jest katalogiem"
+  no_page: "{cmd}: {name}: tu nie ma strony, tylko zawartość. Spróbuj ls {name}"   # a folder with no page of its own
   ctf_dir: "8 flag ukrytych na tej stronie. Znajdź wszystkie"   # ls -a: the hidden .ctf/ folder (opens the CTF hunt)
   ctf_file: "tego pliku nie miało być widać"   # ls -a: the hidden .flag file (cat .flag prints a CTF flag)
   console:   # printed to the browser console (a CTF flag): {flag} = the flag, {ctf} = the CTF page's address

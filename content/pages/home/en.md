@@ -23,11 +23,11 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
   placeholder_next: "type a command and press Enter"   # the hint from then on (after the first command, typed or from a "try" button)
   try: "try"   # before the buttons that run a command with one tap
   examples: ["help", "whoami", "sudo su"]
-  intro: "Type a command and press Enter. Tab finishes a name, ↑ and ↓ bring back what you typed, Esc leaves."
+  intro: "Type a command and press Enter. Tab finishes names and paths, ↑ and ↓ bring back what you typed, Esc leaves."
   commands:   # help's list, one line per command
     help: "this list"
-    ls: "the sections"
-    cd: "open a section, like cd news"
+    ls: "the sections, or what's inside one, like ls guides"
+    cd: "open a section or any page in it, like cd guides/check-hash"
     cat: "what a page is about, like cat about.md"
     whoami: "who you are here"
     pwd: "where you are"
@@ -51,6 +51,7 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     - "rm: use --no-preserve-root to override this failsafe"
   exit: "There's nowhere to log out to. Type ls to look around."
   not_dir: "{cmd}: {name}: Not a directory"
+  no_page: "{cmd}: {name}: no page here, only what's inside. Try ls {name}"   # a folder with no page of its own
   ctf_dir: "8 flags hidden on this site. Find them all"   # ls -a: the hidden .ctf/ folder (opens the CTF hunt)
   ctf_file: "you weren't supposed to see this"   # ls -a: the hidden .flag file (cat .flag prints a CTF flag)
   console:   # printed to the browser console (a CTF flag): {flag} = the flag, {ctf} = the CTF page's address

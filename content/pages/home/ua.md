@@ -23,11 +23,11 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
   placeholder_next: "введіть команду й натисніть Enter"   # the hint from then on (after the first command, typed or from a "try" button)
   try: "спробуйте"   # before the buttons that run a command with one tap
   examples: ["help", "whoami", "sudo su"]
-  intro: "Введіть команду й натисніть Enter. Tab доповнює назву, ↑ і ↓ повертають уже введене, Esc — вихід із терміналу."
+  intro: "Введіть команду й натисніть Enter. Tab доповнює назви й шляхи, ↑ і ↓ повертають уже введене, Esc — вихід із терміналу."
   commands:   # help's list, one line per command
     help: "цей список"
-    ls: "розділи сайту"
-    cd: "відкрити розділ, наприклад cd Новини"
+    ls: "розділи сайту або вміст одного з них, наприклад ls Інструкції"
+    cd: "відкрити розділ чи будь-яку сторінку в ньому, наприклад cd Інструкції/check-hash"
     cat: "про що сторінка, наприклад cat Про сайт.md"
     whoami: "хто ви тут"
     pwd: "де ви зараз"
@@ -51,6 +51,7 @@ terminal:   # the menu's command line: a reader types help, ls, cd news… (only
     - "rm: щоб вимкнути цей запобіжник, додайте --no-preserve-root"
   exit: "Виходити нікуди. Введіть ls, щоб роззирнутися."
   not_dir: "{cmd}: {name}: Не є каталогом"
+  no_page: "{cmd}: {name}: тут немає сторінки, лише вміст. Спробуйте ls {name}"   # a folder with no page of its own
   ctf_dir: "8 прапорів, схованих на сайті. Знайдіть усі"   # ls -a: the hidden .ctf/ folder (opens the CTF hunt)
   ctf_file: "цей файл не мав потрапити вам на очі"   # ls -a: the hidden .flag file (cat .flag prints a CTF flag)
   console:   # printed to the browser console (a CTF flag): {flag} = the flag, {ctf} = the CTF page's address

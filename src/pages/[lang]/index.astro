@@ -72,7 +72,7 @@ for (const r of LS) if (!ls[r.key]) throw new Error(`${file}: ls → ${r.key} is
 // ---- The menu's command line: every word it prints comes from `terminal:` in the home text, written into a
 // <template> the script reads (nothing is written in the script itself). A list (like `rm_root`) prints one line each.
 const tm = home.terminal ?? {};
-const TERM_KEYS = ["label", "placeholder", "placeholder_next", "try", "examples", "intro", "commands", "not_found", "opening", "no_such", "is_dir", "not_dir", "cat_what", "cat_open", "home", "whoami", "pwd", "sudo", "rm", "rm_root", "exit", "ctf_dir", "ctf_file", "console"];
+const TERM_KEYS = ["label", "placeholder", "placeholder_next", "try", "examples", "intro", "commands", "not_found", "opening", "no_such", "is_dir", "not_dir", "no_page", "cat_what", "cat_open", "home", "whoami", "pwd", "sudo", "rm", "rm_root", "exit", "ctf_dir", "ctf_file", "console"];
 for (const k of TERM_KEYS) if (!tm[k]) throw new Error(`${file}: terminal → ${k} is missing.`);
 const TERM_CMDS = ["help", "ls", "cd", "cat", "whoami", "pwd", "date", "echo", "history", "clear"];
 for (const k of TERM_CMDS) if (!tm.commands[k]) throw new Error(`${file}: terminal → commands → ${k} is missing.`);
@@ -186,6 +186,9 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
           <p class="ln term-line"><label class="vh" for="term-in">{tm.label}</label><span class="cur" aria-hidden="true"></span><span class="term-field"><input id="term-in" class="term-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder={tm.placeholder} /></span></p>
           <p class="term-try"><span class="term-try-k">{tm.try}</span>{[tm.examples].flat().map((e: string) => <button type="button" data-cmd={e}>{e}</button>)}</p>
           <template class="term-words">{termWords.map(([k, v]) => <p data-k={k}>{v}</p>)}</template>
+          {/* Every page of the site, for `cd` and `ls` deeper than the sections: filled in after the build by
+              scripts/term-tree.mjs (it needs the finished pages), so it's empty here on purpose. */}
+          <template class="term-tree"></template>
         </div>
       </div>
     </figure>
@@ -337,6 +340,48 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       const n = norm(arg);
       return n ? [...sections, ...hidden].find((s) => norm(s.name) === n || s.key === n) : undefined;
     };
+    // Every page of the site, written into the page after the build (scripts/term-tree.mjs): its address under
+    // /<lang>/ and its title. Folders come from the addresses, so `ls guides` and `cd news/2026-w50` reach any page.
+    type Node = { path: string; name: string; title: string; page: boolean; kids: Node[] };
+    const nodes = new Map<string, Node>();
+    function node(path: string): Node {
+      let n = nodes.get(path);
+      if (!n) {
+        n = { path, name: path.slice(path.lastIndexOf("/") + 1), title: "", page: false, kids: [] };
+        nodes.set(path, n);
+        if (path.includes("/")) node(path.slice(0, path.lastIndexOf("/"))).kids.push(n);
+      }
+      return n;
+    }
+    for (const el of root.querySelector<HTMLTemplateElement>(".term-tree")?.content.querySelectorAll<HTMLElement>("[data-p]") ?? []) {
+      const n = node(el.dataset.p ?? "");
+      n.page = true;
+      n.title = el.textContent ?? "";
+    }
+    const base = sections[0]?.href.match(/^\/[a-z]{2}\//)?.[0] ?? "/";
+    // A typed path → its page. The first part is a section as the menu names it, or its English key; the rest is the
+    // page's own address, so "Новини/2026-w50" and "news/2026-w50" are the same page.
+    function locate(arg: string): Node | undefined {
+      const s = arg.trim().replace(/^["']+|["']+$/g, "").replace(/^~\/lvlulcuma\/?/, "").replace(/^\.?\/+/, "")
+        .replace(/^(en|ua|pl)\//, "").replace(/\/+$/, "");
+      if (!s) return undefined;
+      const [first, ...rest] = s.split("/");
+      const sec = find(first);
+      return nodes.get([sec ? sec.key : norm(first), ...rest.map((r) => r.toLowerCase())].join("/"));
+    }
+    // A page's path written back: the section as the menu names it, then the rest of the address.
+    function label(n: Node) {
+      const [first, ...rest] = n.path.split("/");
+      const sec = sections.find((s) => s.key === first);
+      return [sec ? sec.name.replace(/\/$|\.md$/, "") : first, ...rest].join("/") + (n.kids.length ? "/" : "");
+    }
+    // What's inside a folder: dated entries newest first (weeks, articles), numbers in order (CWE), the rest A to Z.
+    function kidsOf(n: Node) {
+      const rank = (k: Node) => (/^\d{4}-/.test(k.name) ? 0 : /^\d+$/.test(k.name) ? 1 : 2);
+      return [...n.kids].sort((a, b) => rank(a) - rank(b) || (rank(a) === 0 ? b.name.localeCompare(a.name)
+        : rank(a) === 1 ? Number(a.name) - Number(b.name) : a.name.localeCompare(b.name)));
+    }
+    const pageOf = (n: Node) => ({ name: label(n), href: `${base}${n.path}/` });
     const COMMANDS = ["help", "ls", "cd", "cat", "whoami", "pwd", "date", "echo", "history", "clear"];
     const EXTRA = ["open", "sudo", "rm", "exit", "logout"]; // work, but aren't in help: little surprises
     const history: string[] = [];
@@ -376,6 +421,13 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       }
       add(box);
     }
+    function nodeRow(n: Node): [HTMLElement, string] {
+      const a = document.createElement(n.page ? "a" : "span");
+      a.className = n.kids.length ? "dir" : "file";
+      if (a instanceof HTMLAnchorElement) a.href = pageOf(n).href;
+      a.textContent = n.name + (n.kids.length ? "/" : "");
+      return [a, n.title];
+    }
     function sectionRow(s: (typeof sections)[number]): [HTMLElement, string] {
       const a = document.createElement(s.href ? "a" : "span");
       a.className = s.dir ? "dir" : "file";
@@ -390,7 +442,7 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       p.textContent = text;
       add(p);
     }
-    function go(s: (typeof sections)[number]) {
+    function go(s: { name: string; href: string }) {
       lines("opening", { name: s.name }, "muted");
       window.setTimeout(() => window.location.assign(s.href), 250);
     }
@@ -419,25 +471,37 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
           const all = /(^|\s)-\w*a/.test(arg); // ls -a, -la, -al: hidden names too
           if (!target) return table((all ? [...hidden, ...sections] : sections).map(sectionRow));
           const s = find(target);
-          return s ? table([sectionRow(s)]) : lines("no_such", { cmd: "ls", arg: target });
+          const n = s?.key.startsWith(".") ? undefined : locate(target);
+          if (n?.kids.length) return table(kidsOf(n).map(nodeRow)); // ls news: the pages inside
+          if (s) return table([sectionRow(s)]);
+          return n ? table([nodeRow(n)]) : lines("no_such", { cmd: "ls", arg: target });
         }
         case "cd":
         case "open": {
           if (!target || ["~", "..", "/", ".", "~/lvlulcuma", "-"].includes(target)) return lines("home");
           const s = find(target);
           if (s && !s.href) return lines("not_dir", { cmd, name: s.name });
-          return s ? go(s) : lines("no_such", { cmd, arg: target });
+          if (s) return go(s);
+          const n = locate(target); // any page: cd news/2026-w50
+          if (n?.page) return go(pageOf(n));
+          return n ? lines("no_page", { cmd, name: label(n) }) : lines("no_such", { cmd, arg: target });
         }
         case "cat":
         case "less":
         case "more": {
           if (!target) return lines("cat_what");
           const s = find(target);
-          if (!s) return lines("no_such", { cmd, arg: target });
-          if (s.dir) return lines("is_dir", { name: s.name });
-          if (s.key === ".flag") return print([unb64("ctf:dotfile")]);
-          print([s.desc]);
-          return lines("cat_open", { name: s.name }, "muted");
+          if (s) {
+            if (s.dir) return lines("is_dir", { name: s.name });
+            if (s.key === ".flag") return print([unb64("ctf:dotfile")]);
+            print([s.desc]);
+            return lines("cat_open", { name: s.name }, "muted");
+          }
+          const n = locate(target); // any page: its title
+          if (!n) return lines("no_such", { cmd, arg: target });
+          if (n.kids.length) return lines("is_dir", { name: label(n) });
+          print([n.title]);
+          return lines("cat_open", { name: label(n) }, "muted");
         }
         case "whoami": return lines("whoami");
         case "pwd": return lines("pwd");
@@ -456,8 +520,10 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
         case "exit":
         case "logout": return lines("exit");
       }
-      const s = find(text); // a section's name on its own opens it
+      const s = find(text); // a section's name, or any page's path, on its own opens it
       if (s?.href) return go(s);
+      const n = text.includes("/") ? locate(text) : undefined;
+      if (n?.page) return go(pageOf(n));
       lines("not_found", { cmd: first });
     }
 
@@ -466,17 +532,31 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       const space = value.search(/\s/);
       const head = space < 0 ? "" : value.slice(0, space + 1).replace(/\s+$/, " ");
       const part = space < 0 ? value : value.slice(space + 1).trimStart();
-      const names = [...sections, ...(part.startsWith(".") ? hidden : [])].map((s) => s.name);
-      const pool = space < 0 ? [...COMMANDS, ...names] : names;
-      const hits = pool.filter((n) => n.toLowerCase().startsWith(part.toLowerCase()));
+      // Inside a path ("news/20", "Новини/"), the names in that folder; otherwise commands and the sections (and the
+      // pages that sit at the top without being in the menu, like colophon).
+      const cut = part.lastIndexOf("/");
+      let lead = head, word = part, pool: string[];
+      if (cut >= 0) {
+        const dir = locate(part.slice(0, cut));
+        if (!dir?.kids.length) return;
+        lead = head + part.slice(0, cut + 1);
+        word = part.slice(cut + 1);
+        pool = kidsOf(dir).map((k) => k.name + (k.kids.length ? "/" : ""));
+      } else {
+        const keys = new Set(sections.map((s) => s.key));
+        const extra = [...nodes.values()].filter((n) => !n.path.includes("/") && n.page && !keys.has(n.path)).map((n) => label(n));
+        const names = [...sections.map((s) => s.name), ...extra, ...(part.startsWith(".") ? hidden.map((s) => s.name) : [])];
+        pool = space < 0 ? [...COMMANDS, ...names] : names;
+      }
+      const hits = pool.filter((n) => n.toLowerCase().startsWith(word.toLowerCase()));
       if (!hits.length) return;
       if (hits.length === 1) {
-        input.value = head + hits[0] + (space < 0 && COMMANDS.includes(hits[0]) ? " " : "");
+        input.value = lead + hits[0] + (space < 0 && COMMANDS.includes(hits[0]) ? " " : "");
         return;
       }
       let common = hits[0];
       for (const h of hits) while (!h.toLowerCase().startsWith(common.toLowerCase())) common = common.slice(0, -1);
-      if (common.length > part.length) input.value = head + common;
+      if (common.length > word.length) input.value = lead + common;
       else {
         echo(value);
         print(hits.map((h) => h + "  "), "muted");
