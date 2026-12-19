@@ -75,7 +75,24 @@ nav.lang a[hreflang="uk"][aria-current="true"] {
 /* Path bar */
 .path { font-family: var(--mono); font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--paper); }
 .path .wrap { padding-top: 9px; padding-bottom: 9px; display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; }
-.path nav { display: flex; flex-wrap: wrap; gap: 0 6px; align-items: center; min-width: 0; }
+/* The path stays on one line. When it's too long (on phones, beside the Terminal button) it scrolls sideways, and the
+   side with more to see fades out: the right at first, both in the middle, the left at the end. The fades follow the
+   scroll where scroll-driven animations work (an inactive timeline, when nothing overflows, leaves both at 0); where
+   they don't, the right edge always fades, which is empty space when the path fits. It starts at the left, where the
+   links up the path are (the page's own name is the heading below). */
+@property --path-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --path-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.path nav { flex: 1 1 auto; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin: -3px 0; padding: 3px 0; mask-image: linear-gradient(to right, transparent, #000 var(--path-l), #000 calc(100% - var(--path-r)), transparent); }
+.path nav::-webkit-scrollbar { display: none; }
+.path .crumbs { flex: none; display: flex; gap: 0 6px; align-items: center; white-space: nowrap; }
+@supports (animation-timeline: --x) {
+  .path nav { scroll-timeline: --path inline; animation: path-fade linear both; }
+  /* The timeline goes in its own, more specific rule: in the same rule, the minifier folds it into the animation
+     shorthand, which browsers reject. */
+  .path .wrap > nav { animation-timeline: --path; }
+  @keyframes path-fade { 0% { --path-l: 0px; --path-r: 32px; } 12% { --path-l: 32px; } 88% { --path-r: 32px; } 100% { --path-l: 32px; --path-r: 0px; } }
+}
+@supports not (animation-timeline: --x) { .path nav { --path-r: 32px; } }
 .path a { color: var(--ink); text-decoration: none; }
 .path a:hover { text-decoration: underline; }
 .path .sep { color: var(--line); }
