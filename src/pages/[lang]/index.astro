@@ -546,6 +546,22 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       if (t.closest("a, button, input") || !window.getSelection()?.isCollapsed) return;
       input.focus({ preventScroll: true });
     });
+    // The first Tab on the home page goes straight to the prompt (the owner's ask), so a reader can type at once. Only
+    // while nothing on the page has been focused or clicked yet: after that, and for Shift+Tab, Tab moves through the
+    // page as usual. From the prompt, Tab goes on to the "try" buttons and Shift+Tab back to the menu above it.
+    let fresh = true;
+    const done = () => { fresh = false; };
+    document.addEventListener("pointerdown", done, { capture: true, once: true });
+    document.addEventListener("focusin", done, { capture: true, once: true });
+    document.addEventListener("keydown", (e) => {
+      if (!fresh || e.key !== "Tab") return;
+      fresh = false;
+      const idle = !document.activeElement || document.activeElement === document.body;
+      if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || !idle) return;
+      e.preventDefault();
+      input.focus({ preventScroll: true });
+      follow(); // brings the terminal into view if it isn't
+    }, { capture: true });
     // One of the CTF hunt's flags waits in the browser console, for readers who open the developer tools.
     const consoleFlag = unb64("ctf:console");
     if (consoleFlag && ctfHref) for (const l of say("console", { flag: consoleFlag, ctf: new URL(ctfHref, window.location.href).href })) console.log(l);
