@@ -850,6 +850,14 @@ figure.lsmenu { margin: 0; }
   .term-out .term-rows:not(.tight) > p { display: block; margin-bottom: 3px; }
   .term-out .term-rows:not(.tight) .d { display: block; padding-left: 2ch; }
 }
+/* One block per command: a dashed line between them, and the older ones faded so the newest answer stands out
+   (full colour again on hover or when a link in it has focus). */
+.term-out .term-block + .term-block { margin-top: 10px; padding-top: 9px; border-top: 1px dashed color-mix(in srgb, var(--term-muted) 40%, transparent); }
+.term-out .term-block.is-old { opacity: .6; transition: opacity .2s var(--ease-soft); }
+.term-out .term-block.is-old:is(:hover, :focus-within) { opacity: 1; }
+.term-out .term-block:not(.is-old) .term-cmd { font-weight: 600; }
+.term-out a:focus-visible { outline: 2px solid var(--term-accent); outline-offset: 2px; }
+.qterm-body { position: relative; }
 /* `search` results: the title as a link, its path under it in grey. */
 .term-out .term-hits > p { margin-bottom: 5px; }
 .term-out .term-hits a { color: var(--term-accent); font-weight: 500; }

@@ -157,10 +157,25 @@ export function createTerminal(o: Options) {
   const headings = () => [...document.querySelectorAll<HTMLElement>("main h2")].filter((h) => h.offsetParent !== null || h.getClientRects().length);
 
   // ---- Printing (DOM nodes only)
-  function add(el: HTMLElement) {
-    out.append(el);
-    while (out.childElementCount > 80) out.firstElementChild?.remove();
+  // Each command and what it printed form one block (.term-block), so a run of commands reads as separate answers.
+  // A new command fades the older blocks (CSS .is-old) and takes their links out of the Tab order: Tab moves only
+  // through the newest results (they stay clickable). The last 40 blocks are kept.
+  let block: HTMLElement | null = null;
+  function begin() {
+    for (const old of out.querySelectorAll(".term-block:not(.is-old)")) old.classList.add("is-old");
+    for (const a of out.querySelectorAll("a")) a.setAttribute("tabindex", "-1");
+    block = document.createElement("div");
+    block.className = "term-block";
+    out.append(block);
+    while (out.childElementCount > 40) out.firstElementChild?.remove();
   }
+  function add(el: HTMLElement) {
+    if (!block || !block.isConnected) begin();
+    block!.append(el);
+  }
+  /** The newest block and its links, for a terminal that moves Tab through them (the drop-down one). */
+  const latest = () => (block?.isConnected ? block : null);
+  const links = () => [...(latest()?.querySelectorAll<HTMLAnchorElement>("a") ?? [])];
   type Part = string | [string, string];
   function print(parts: Part[], cls = "") {
     const p = document.createElement("p");
@@ -202,6 +217,7 @@ export function createTerminal(o: Options) {
   const nodeRow = (n: Node): [HTMLElement, string] =>
     [cell(n.name + (n.kids.length ? "/" : ""), n.kids.length ? "dir" : "file", n.page ? pageOf(n).href : undefined), n.title];
   function echo(text: string) {
+    begin();
     const p = document.createElement("p");
     p.className = "ln term-cmd";
     p.setAttribute("aria-hidden", "true");
@@ -457,7 +473,7 @@ export function createTerminal(o: Options) {
     run(raw);
     o.after?.(out.childElementCount === 0);
   }
-  return { key, exec, say };
+  return { key, exec, say, latest, links };
 }
 
 /** The terminal key: the one under Esc (` on US layouts; another character on Ukrainian and many European ones,
