@@ -15,9 +15,4 @@
 #   platforms   windows | macos | linux
 #   scope       what it should cover, for whoever writes it (never shown on the site). A starting point, not a
 #               source: check every fact in the guide's own run.
-guides:
-  - slug: set-up-firefox-burp
-    title: "Set up a Firefox testing profile for Burp"
-    category: configure
-    platforms: [windows, macos, linux]
-    scope: "A separate Firefox profile only for testing (Profiles menu or about:profiles), FoxyProxy Standard pointing at Burp on 127.0.0.1:8080, Burp's CA certificate imported in that profile, network.proxy.allow_hijacking_localhost set to true for a lab on 127.0.0.1, and a check in Proxy > HTTP history. Announced by install-burp-suite and Bug bounty step 1."
+guides: []
