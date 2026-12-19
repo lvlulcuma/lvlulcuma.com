@@ -27,7 +27,7 @@ need(d.rules.label, "rules → label");
 for (const k of ["heading", "label", "placeholder", "button", "progress", "ok", "again", "wrong", "empty", "done", "done_link", "done_link_text", "reset", "reset_ask", "cleared", "nojs"]) need(d.check[k], `check → ${k}`);
 for (const k of ["easy", "medium", "skill", "start", "hint", "walk", "why", "found"]) need(d.labels[k], `labels → ${k}`);
 need(d.save, "save");
-for (const k of ["heading", "intro", "new", "empty", "copy", "copied", "select", "label", "placeholder", "button", "empty_in", "bad", "newer", "blocked", "loaded"]) need(d.save[k], `save → ${k}`);
+for (const k of ["heading", "intro", "new", "safari", "empty", "copy", "copied", "select", "label", "placeholder", "button", "empty_in", "bad", "newer", "blocked", "loaded"]) need(d.save[k], `save → ${k}`);
 
 // The cards follow src/lib/ctf-flags.json, so the text and the flags can't drift apart.
 const sha = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
@@ -116,6 +116,7 @@ const sections = [
             <button type="button" class="ctf-copy" hidden>{d.save.copy}</button>
           </div>
           <p class="ctf-save-new" hidden>{d.save.new}</p>
+          <p class="ctf-save-safari" hidden>{d.save.safari}</p>
           <form class="ctf-form ctf-load">
             <label for="ctf-load-in">{d.save.label}</label>
             <input id="ctf-load-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={d.save.placeholder} />
@@ -154,7 +155,7 @@ const sections = [
 <script>
   // The flag box. Without it the page still has everything; this only checks flags and remembers the found ones.
   // Rules (checked by the build): no HTML from text, no network, no cookies, no inline styles; words come from the page.
-  import { FEATURES, LOADED, SAVED, SAVED_KEY, loadCode, makeCode, markSaved, readItems, unsaved, writeItems } from "../../scripts/saves";
+  import { FEATURES, LOADED, SAVED, SAVED_KEY, isSafari, loadCode, makeCode, markSaved, readItems, unsaved, writeItems } from "../../scripts/saves";
 
   const root = document.querySelector<HTMLElement>(".ctf");
   const form = root?.querySelector<HTMLFormElement>(".ctf-form");
@@ -271,6 +272,7 @@ const sections = [
       tell("", "info");
       note(say("save:loaded", { n: String(found.size) }), "ok");
     });
+    root.querySelector(".ctf-save-safari")?.toggleAttribute("hidden", !isSafari()); // Safari readers only
     paint();
     root.classList.add("is-live");
   }

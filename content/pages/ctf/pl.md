@@ -52,8 +52,9 @@ check:
   nojs: "Sprawdzanie flag wymaga JavaScriptu, który jest tu wyłączony albo zablokowany. Wszystkie flagi da się jednak znaleźć: wyglądają tak: lvl{…}."
 save:   # the save code box under the flag box (only with JavaScript on): the found flags as one short code that brings them back in another browser or on another device (src/scripts/saves.ts). `backticks` show as code; {n} and {total} are filled in
   heading: "Kod zapisu"
-  intro: "Znalezione flagi zostają tylko w tej przeglądarce. Okna prywatne usuwają je po zamknięciu, a Safari może je usunąć po 7 dniach bez kliknięcia lub dotknięcia na tej stronie. Ten kod przywraca je w dowolnej przeglądarce, na dowolnym urządzeniu. Terminal strony też go zna: `save` i `load`."
-  new: "Nie wszystkie flagi są jeszcze w kodzie zapisu. Skopiuj kod, żeby je zachować."
+  intro: "Znalezione flagi zostają tylko w tej przeglądarce, a okna prywatne i niektóre przeglądarki po czasie je usuwają. Ten kod przywraca je w dowolnej przeglądarce, na dowolnym urządzeniu. Terminal strony też go zna: `save` i `load`."
+  new: "Skopiuj go, żeby zachować najnowsze flagi."
+  safari: "Safari może je usunąć po 7 dniach bez kliknięcia lub dotknięcia na tej stronie."
   empty: "Znajdź flagę, a tu pojawi się kod."
   copy: "Kopiuj"
   copied: "Skopiowano."

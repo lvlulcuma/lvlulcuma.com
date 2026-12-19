@@ -60,12 +60,26 @@ basics:
 path:
   heading: "The path"
   intro: "Four phases, each closed by a gate: a goal to reach before the next phase starts. Take the steps in order. Each one becomes a link once it's written up."
-  you:   # the reader's own progress (only with JavaScript on, once a part is marked done on a step page): kept in this browser and in save codes. {n} and {total} are filled in
-    progress: "Your progress: {n} of {total} steps done."
-    kept: "Saved in this browser. Safari can clear it after 7 days without a click or tap here, so keep a save code: type save in the terminal."
-    new: "Some of this isn't in a save code yet."   # shown when there's progress the last save code doesn't hold (or none was taken yet)
-    parts: "{n} of {total} parts"   # beside a step with some of its parts marked done
+  you:   # the reader's own progress, in a box (only with JavaScript on): beside the page on wide screens, above the path on smaller ones. Kept in this browser (lvl:bb) and in save codes (src/scripts/saves.ts). {n} and {total} are filled in
+    title: "Your progress"
+    count: "{n} of {total} steps"
+    kept: "Kept in this browser only."
+    parts: "{n} of {total} parts"   # beside a step on the path with some of its parts marked done
     done: "Done"                     # beside a step with all its parts marked done
+    code: "Save code"
+    empty: "Mark a part done on a step's page, and your code shows up here."
+    copy: "Copy"
+    copied: "Copied."
+    select: "Selected: press Ctrl+C (⌘C on a Mac) to copy it."   # when the browser doesn't allow copying from the button
+    new: "Copy it to keep your latest progress."   # when the code holds progress that wasn't copied (or saved, or loaded) yet
+    safari: "Safari can clear what this site keeps after 7 days without a click or tap here."   # shown only in Safari
+    load_label: "Have a code?"
+    load: "Load"
+    load_empty: "Paste a save code first."
+    loaded: "Loaded."
+    bad: "That's not a save code. Check it for typos."
+    newer: "This code is from a newer version of the site. Reload the page and try again."
+    blocked: "This browser doesn't let the site keep anything (a private window, or site data turned off)."
     reset: "Start over"
     reset_ask: "Clear your progress on the path in this browser?"
   legend:   # the key above the path
