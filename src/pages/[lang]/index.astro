@@ -69,7 +69,7 @@ for (const r of LS) if (!ls[r.key]) throw new Error(`${file}: ls → ${r.key} is
 // ---- The menu's command line: every word it prints comes from `terminal:` in the home text, written into a
 // <template> the script reads (nothing is written in the script itself). A list (like `rm_root`) prints one line each.
 const tm = home.terminal ?? {};
-const TERM_KEYS = ["label", "placeholder", "try", "examples", "intro", "commands", "not_found", "opening", "no_such", "is_dir", "cat_what", "cat_open", "home", "whoami", "pwd", "sudo", "rm", "rm_root", "exit"];
+const TERM_KEYS = ["label", "placeholder", "placeholder_next", "try", "examples", "intro", "commands", "not_found", "opening", "no_such", "is_dir", "cat_what", "cat_open", "home", "whoami", "pwd", "sudo", "rm", "rm_root", "exit"];
 for (const k of TERM_KEYS) if (!tm[k]) throw new Error(`${file}: terminal → ${k} is missing.`);
 const TERM_CMDS = ["help", "ls", "cd", "cat", "whoami", "pwd", "date", "echo", "history", "clear"];
 for (const k of TERM_CMDS) if (!tm.commands[k]) throw new Error(`${file}: terminal → commands → ${k} is missing.`);
@@ -381,7 +381,7 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
     }
 
     function run(raw: string) {
-      input.removeAttribute("placeholder"); // the hint is for the first command only; then it's a plain prompt
+      next();
       echo(raw);
       const text = raw.trim();
       if (!text) return;
@@ -464,6 +464,10 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       }
     }
 
+    // The hint: "type help…" until the reader clicks the line or runs a command, then "type a command…".
+    const later = say("placeholder_next")[0];
+    const next = () => { if (later) input.placeholder = later; };
+    input.addEventListener("focus", next);
     // The block cursor shows on an empty line that isn't being typed in (CSS: .term-line.has-text hides it).
     const line = input.closest(".term-line");
     const sync = () => line?.classList.toggle("has-text", input.value !== "");
