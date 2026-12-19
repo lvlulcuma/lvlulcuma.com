@@ -13,6 +13,8 @@ import "../styles/fonts-ua.css";
 import SiteIcons from "../components/SiteIcons.astro";
 import { HTML_LANG, LANGS, LANG_LABEL, LANG_NAME, NAV, ui, type Lang, type NavKey } from "../i18n/ui";
 import TitleBlock from "../components/TitleBlock.astro";
+import QuickTerminal from "../components/QuickTerminal.astro";
+import { terminalText } from "../lib/terminal";
 import type { Block } from "../lib/block";
 import { feedHref, feedTitle, sectionFeed } from "../lib/feed";
 
@@ -51,6 +53,9 @@ const altHref = (l: Lang) => (missingIn.includes(l) ? `/${l}/${missingHome}/` : 
 const fullTitle = nav === "home" ? `lvlulcuma · ${title}` : `${title} · lvlulcuma`;
 const fullBlock: Block | null = block ? { ...block, labels: { stage: t.method, contents: t.contents, published: t.published, updated: t.updated, goTo: t.goTo, onThisPage: t.onThisPage } } : null;
 const year = new Date().getUTCFullYear();
+// The drop-down terminal (every page but home, which has its own): this page's path for it, and the footer button.
+const here = rest.replace(/\/+$/, "");
+const quick = nav === "home" ? null : (await terminalText(lang)).tm.quick_open;
 // RSS for feed readers: the feed of this page's section first (News, Articles, Guides, CWE, Roadmap, Research),
 // then the one with everything (src/lib/feed.ts).
 const section = sectionFeed(nav);
@@ -125,8 +130,10 @@ const feeds = await Promise.all([...(section ? [section] : []), "all" as const].
           <a href={`/${lang}/colophon/`}>{t.secured}<span class="arr" aria-hidden="true"></span></a>
           <a href="/.well-known/security.txt">security.txt<span class="arr" aria-hidden="true"></span></a>
           <a href={`/${lang}/rss.xml`}>RSS<span class="arr" aria-hidden="true"></span></a>
+          {quick && <button type="button" class="foot-term" hidden>{quick}<kbd aria-hidden="true">`</kbd></button>}
         </nav>
       </div>
     </footer>
+    {nav !== "home" && <QuickTerminal lang={lang} here={here} />}
   </body>
 </html>

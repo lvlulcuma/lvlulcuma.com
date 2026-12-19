@@ -1,0 +1,76 @@
+---
+// The drop-down terminal on every page but the home page (which has its own, in its `ls` menu). The key under Esc
+// (` on US keyboards) opens and closes it, Esc closes it, and the "Terminal" button in the footer opens it too.
+// Same commands as the home terminal (src/scripts/terminal.ts), plus the ones about the page you're on (toc, goto,
+// top, lang, and `cd ..` / `ls` from here). Words: src/lib/terminal.ts. Without JavaScript nothing shows: a closed
+// <dialog> stays closed and the footer button stays hidden.
+import { ui, type Lang } from "../i18n/ui";
+import { terminalText } from "../lib/terminal";
+
+interface Props { lang: Lang; here: string }
+const { lang, here } = Astro.props;
+const t = ui[lang];
+const { tm, menu, words } = await terminalText(lang);
+---
+<dialog class="qterm" aria-label={t.codeTerminal} data-here={here}>
+  <figure class="code shell-sh">
+    <figcaption><span>{t.codeTerminal}</span><span class="qterm-hint">{tm.quick_hint}</span></figcaption>
+    <div class="ls-body qterm-body">
+      <div class="term-out" aria-live="polite"></div>
+      <p class="ln term-line"><label class="vh" for="qterm-in">{tm.label}</label><span class="term-field"><input id="qterm-in" class="term-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder={tm.placeholder} /></span></p>
+    </div>
+  </figure>
+  <template class="qterm-words">{words.map(([k, v]) => <p data-k={k}>{v}</p>)}</template>
+  <template class="qterm-menu">{menu.map((m) => <p data-key={m.key} data-href={m.href} data-dir={m.dir ? "1" : ""} data-desc={m.desc}>{m.name}</p>)}</template>
+</dialog>
+
+<script>
+  // Opens and closes the drop-down terminal and runs the shared commands in it.
+  // Rules (checked by the build): no HTML from text, no network, no cookies, no inline styles; words come from the page.
+  import { createTerminal, isTerminalKey, readWords, typingIn, type Entry } from "../scripts/terminal";
+
+  const dlg = document.querySelector<HTMLDialogElement>("dialog.qterm");
+  const input = dlg?.querySelector<HTMLInputElement>(".term-in");
+  const out = dlg?.querySelector<HTMLElement>(".term-out");
+  const body = dlg?.querySelector<HTMLElement>(".qterm-body");
+  if (dlg && input && out && body && typeof dlg.showModal === "function") start(dlg, input, out, body);
+
+  function start(dlg: HTMLDialogElement, input: HTMLInputElement, out: HTMLElement, body: HTMLElement) {
+    const words = readWords(dlg.querySelector<HTMLTemplateElement>(".qterm-words"));
+    const sections: Entry[] = [...(dlg.querySelector<HTMLTemplateElement>(".qterm-menu")?.content.querySelectorAll<HTMLElement>("[data-key]") ?? [])]
+      .map((p) => ({ key: p.dataset.key ?? "", name: p.textContent ?? "", dir: p.dataset.dir === "1", href: p.dataset.href ?? "", desc: p.dataset.desc ?? "" }));
+    const open = () => {
+      if (dlg.open) return;
+      dlg.showModal();
+      input.focus();
+      body.scrollTop = body.scrollHeight;
+    };
+    const close = () => { if (dlg.open) dlg.close(); };
+    const term = createTerminal({
+      out, input, words, sections, here: dlg.dataset.here ?? "",
+      leave: close,
+      // Newest lines at the bottom, like a terminal; after clear, back to the top.
+      after: (cleared) => { body.scrollTop = cleared ? 0 : body.scrollHeight; },
+    });
+    // The hint: "type help…" until the first command, then "type a command…".
+    const later = words.get("placeholder_next")?.[0];
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && later) input.placeholder = later;
+      if (term.key(e)) return;
+      if (isTerminalKey(e) && !input.value) { e.preventDefault(); close(); } // the same key closes it
+    });
+    // Open: the key under Esc, anywhere on the page except while typing in a field. Esc closes (the dialog's own).
+    document.addEventListener("keydown", (e) => {
+      if (!isTerminalKey(e) || dlg.open || typingIn(e.target)) return;
+      e.preventDefault();
+      open();
+    });
+    // A click outside the terminal (on the dimmed page) closes it.
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+    const button = document.querySelector<HTMLButtonElement>(".foot-term");
+    if (button) {
+      button.hidden = false;
+      button.addEventListener("click", open);
+    }
+  }
+</script>

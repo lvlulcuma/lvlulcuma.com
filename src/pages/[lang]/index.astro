@@ -23,6 +23,7 @@ import { getSteps } from "../../lib/bug-bounty";
 // The CTF hunt (/<lang>/ctf/) hides three of its flags on this page: an HTML comment, a console message and a hidden
 // file in the terminal (`ls -a`). The last two are Base64 in the page, so reading the source finds only the first.
 import ctf from "../../lib/ctf-flags.json";
+import { terminalText } from "../../lib/terminal";
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -56,32 +57,14 @@ const counts: Record<string, string> = {
   forensics: writeups.length ? countWord(writeups.length, lang, t, "writeup") : "",
   "bug-bounty": bbSteps.length ? countWord(bbSteps.length, lang, t, "step") : "",
 };
-// Same order as the header menu (NAV in src/i18n/ui.ts), so the two always match.
-// Sections are folders (blue, like `ls` colours directories); single pages are files. In English they're named like the
-// site's addresses (news/, about.md); in Ukrainian and Polish with the header menu's own words (Новини/, Про сайт.md),
-// so the two menus read the same.
-const PAGES: readonly string[] = ["about", "contact"];
-const lsName = (key: (typeof NAV)[number]) => (lang === "en" ? key : t.nav[key]);
-const LS = NAV.map((key) => (PAGES.includes(key) ? { key, name: `${lsName(key)}.md`, dir: false } : { key, name: `${lsName(key)}/`, dir: true }));
-const ls = home.ls ?? {};
+// The menu and the terminal's words (src/lib/terminal.ts): same order as the header menu, so the two always match.
+const { tm, menu: LS, words: termWords } = await terminalText(lang);
+const ls = Object.fromEntries(LS.map((r) => [r.key, r.desc]));
 // On phones the menu turns into `tree` output, which ends with a count like "5 directories, 2 files".
 const dirs = LS.filter((r) => r.dir).length, filesN = LS.length - dirs;
 const treeSum = String(home.tree_summary ?? "{dirs} directories, {files} files").replace("{dirs}", String(dirs)).replace("{files}", String(filesN));
-for (const r of LS) if (!ls[r.key]) throw new Error(`${file}: ls → ${r.key} is missing.`);
-
-// ---- The menu's command line: every word it prints comes from `terminal:` in the home text, written into a
-// <template> the script reads (nothing is written in the script itself). A list (like `rm_root`) prints one line each.
-const tm = home.terminal ?? {};
-const TERM_KEYS = ["label", "placeholder", "placeholder_next", "try", "examples", "intro", "commands", "not_found", "opening", "no_such", "is_dir", "not_dir", "no_page", "cat_what", "cat_open", "home", "whoami", "pwd", "sudo", "rm", "rm_root", "exit", "search_what", "search_none", "search_more", "ctf_dir", "ctf_file", "console"];
-for (const k of TERM_KEYS) if (!tm[k]) throw new Error(`${file}: terminal → ${k} is missing.`);
-const TERM_CMDS = ["help", "ls", "cd", "cat", "search", "whoami", "pwd", "date", "echo", "history", "clear"];
-for (const k of TERM_CMDS) if (!tm.commands[k]) throw new Error(`${file}: terminal → commands → ${k} is missing.`);
-const termWords: [string, string][] = [];
-for (const [k, v] of Object.entries(tm)) {
-  if (k === "label" || k === "placeholder" || k === "try" || k === "examples") continue;
-  if (k === "commands") for (const c of TERM_CMDS) termWords.push([`cmd:${c}`, String(tm.commands[c])]);
-  else for (const line of [v].flat()) termWords.push([k, String(line)]);
-}
+// The CTF hunt's lines, which only this terminal has (ls -a, cat .flag, the console).
+for (const k of ["ctf_dir", "ctf_file", "console"]) for (const line of [tm[k]].flat()) termWords.push([k, String(line)]);
 const ctfFlag = (id: string) => ctf.flags.find((f) => f.id === id)!.flag;
 const b64 = (s: string) => Buffer.from(s, "utf8").toString("base64");
 termWords.push(["ctf:href", `/${lang}/ctf/`], ["ctf:console", b64(ctfFlag("console"))], ["ctf:dotfile", b64(ctfFlag("dotfile"))]);
@@ -186,9 +169,6 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
           <p class="ln term-line"><label class="vh" for="term-in">{tm.label}</label><span class="cur" aria-hidden="true"></span><span class="term-field"><input id="term-in" class="term-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder={tm.placeholder} /></span></p>
           <p class="term-try"><span class="term-try-k">{tm.try}</span>{[tm.examples].flat().map((e: string) => <button type="button" data-cmd={e}>{e}</button>)}</p>
           <template class="term-words">{termWords.map(([k, v]) => <p data-k={k}>{v}</p>)}</template>
-          {/* Every page of the site, for `cd` and `ls` deeper than the sections: filled in after the build by
-              scripts/term-tree.mjs (it needs the finished pages), so it's empty here on purpose. */}
-          <template class="term-tree"></template>
         </div>
       </div>
     </figure>
@@ -300,8 +280,13 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
 </Base>
 
 <script>
-  // The home menu's command line. It only adds to the menu above, which works as plain links without it.
+  // The home menu's command line: the site's terminal (src/scripts/terminal.ts, the same commands as the drop-down
+  // one on every other page) on top of the menu above, which works as plain links without it. This file adds what only
+  // the home page has: the "try" buttons, the hint, the page following the prompt, the first Tab and the ` key landing
+  // on the prompt, and the CTF hunt's hidden entries and console message.
   // Rules (checked by the build): no HTML from text, no network, no cookies, no inline styles; words come from the page.
+  import { createTerminal, isTerminalKey, readWords, typingIn, type Entry } from "../../scripts/terminal";
+
   const root = document.querySelector<HTMLElement>(".lsmenu");
   const input = root?.querySelector<HTMLInputElement>(".term-in");
   const out = root?.querySelector<HTMLElement>(".term-out");
@@ -309,305 +294,24 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
   if (root && input && out && tpl) start(root, input, out, tpl);
 
   function start(root: HTMLElement, input: HTMLInputElement, out: HTMLElement, tpl: HTMLTemplateElement) {
-    // Words, from the page's <template>: key → lines.
-    const words = new Map<string, string[]>();
-    for (const el of tpl.content.querySelectorAll<HTMLElement>("[data-k]")) {
-      const k = el.dataset.k ?? "";
-      words.set(k, [...(words.get(k) ?? []), el.textContent ?? ""]);
-    }
-    const say = (k: string, v: Record<string, string> = {}) =>
-      (words.get(k) ?? []).map((l) => l.replace(/\{(\w+)\}/g, (m: string, n: string) => (n in v ? v[n] : m)));
-
+    const words = readWords(tpl);
+    const say = (k: string) => words.get(k) ?? [];
     // The sections, from the menu's own links (so the list, the names and the addresses never differ).
-    const sections = [...root.querySelectorAll<HTMLAnchorElement>(".ls a")].map((a) => ({
+    const sections: Entry[] = [...root.querySelectorAll<HTMLAnchorElement>(".ls a")].map((a) => ({
       key: a.dataset.key ?? "",
       name: a.textContent ?? "",
       dir: a.classList.contains("dir"),
       href: a.getAttribute("href") ?? "",
       desc: a.closest("li")?.querySelector(".t")?.textContent ?? "",
     }));
-    const norm = (s: string) =>
-      s.trim().toLowerCase().replace(/^["']+|["']+$/g, "").replace(/[\u2019\u02bc`]/g, "'").replace(/\s+/g, " ")
-        .replace(/^~\/lvlulcuma\/?/, "").replace(/^\.\//, "").replace(/\/+$/, "").replace(/\.md$/, "");
-    // Hidden entries, shown only by `ls -a`: the CTF hunt's page and a file with one of its flags.
+    // Hidden entries, shown only by `ls -a`: the CTF hunt's page and a file with one of its flags (Base64 in the page).
     const unb64 = (k: string) => { try { return atob(say(k)[0] ?? ""); } catch { return ""; } };
     const ctfHref = say("ctf:href")[0] ?? "";
-    const hidden = ctfHref ? [
+    const hidden: Entry[] = ctfHref ? [
       { key: ".ctf", name: ".ctf/", dir: true, href: ctfHref, desc: say("ctf_dir")[0] ?? "" },
       { key: ".flag", name: ".flag", dir: false, href: "", desc: say("ctf_file")[0] ?? "" },
     ] : [];
-    const find = (arg: string) => {
-      const n = norm(arg);
-      return n ? [...sections, ...hidden].find((s) => norm(s.name) === n || s.key === n) : undefined;
-    };
-    // Every page of the site, written into the page after the build (scripts/term-tree.mjs): its address under
-    // /<lang>/ and its title. Folders come from the addresses, so `ls guides` and `cd news/2026-w50` reach any page.
-    type Node = { path: string; name: string; title: string; page: boolean; kids: Node[] };
-    const nodes = new Map<string, Node>();
-    function node(path: string): Node {
-      let n = nodes.get(path);
-      if (!n) {
-        n = { path, name: path.slice(path.lastIndexOf("/") + 1), title: "", page: false, kids: [] };
-        nodes.set(path, n);
-        if (path.includes("/")) node(path.slice(0, path.lastIndexOf("/"))).kids.push(n);
-      }
-      return n;
-    }
-    for (const el of root.querySelector<HTMLTemplateElement>(".term-tree")?.content.querySelectorAll<HTMLElement>("[data-p]") ?? []) {
-      const n = node(el.dataset.p ?? "");
-      n.page = true;
-      n.title = el.textContent ?? "";
-    }
-    const base = sections[0]?.href.match(/^\/[a-z]{2}\//)?.[0] ?? "/";
-    // A typed path → its page. The first part is a section as the menu names it, or its English key; the rest is the
-    // page's own address, so "Новини/2026-w50" and "news/2026-w50" are the same page.
-    function locate(arg: string): Node | undefined {
-      const s = arg.trim().replace(/^["']+|["']+$/g, "").replace(/^~\/lvlulcuma\/?/, "").replace(/^\.?\/+/, "")
-        .replace(/^(en|ua|pl)\//, "").replace(/\/+$/, "");
-      if (!s) return undefined;
-      const [first, ...rest] = s.split("/");
-      const sec = find(first);
-      return nodes.get([sec ? sec.key : norm(first), ...rest.map((r) => r.toLowerCase())].join("/"));
-    }
-    // A page's path written back: the section as the menu names it, then the rest of the address.
-    function label(n: Node) {
-      const [first, ...rest] = n.path.split("/");
-      const sec = sections.find((s) => s.key === first);
-      return [sec ? sec.name.replace(/\/$|\.md$/, "") : first, ...rest].join("/") + (n.kids.length ? "/" : "");
-    }
-    // What's inside a folder: dated entries newest first (weeks, articles), numbers in order (CWE), the rest A to Z.
-    function kidsOf(n: Node) {
-      const rank = (k: Node) => (/^\d{4}-/.test(k.name) ? 0 : /^\d+$/.test(k.name) ? 1 : 2);
-      return [...n.kids].sort((a, b) => rank(a) - rank(b) || (rank(a) === 0 ? b.name.localeCompare(a.name)
-        : rank(a) === 1 ? Number(a.name) - Number(b.name) : a.name.localeCompare(b.name)));
-    }
-    const pageOf = (n: Node) => ({ name: label(n), href: `${base}${n.path}/` });
-    // `search`: pages whose title or path holds every word typed, best first: words in the title count most, a title
-    // word that starts with one counts a bit more, shorter paths win ties. Case and accents don't matter (ą = a).
-    const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-    function search(q: string) {
-      const words = fold(q).split(/\s+/).filter(Boolean);
-      const found: { n: Node; score: number }[] = [];
-      for (const n of nodes.values()) {
-        if (!n.page) continue;
-        const title = fold(n.title), path = fold(label(n));
-        if (!words.every((w) => title.includes(w) || path.includes(w))) continue;
-        const starts = title.split(/[^\p{L}\p{N}]+/u);
-        const score = words.reduce((s, w) => s + (title.includes(w) ? 2 : 0) + (starts.some((t) => t.startsWith(w)) ? 1 : 0), 0);
-        found.push({ n, score: score - n.path.split("/").length / 10 });
-      }
-      return found.sort((a, b) => b.score - a.score || a.n.path.localeCompare(b.n.path)).map((f) => f.n);
-    }
-    const COMMANDS = ["help", "ls", "cd", "cat", "search", "whoami", "pwd", "date", "echo", "history", "clear"];
-    const EXTRA = ["open", "sudo", "rm", "exit", "logout"]; // work, but aren't in help: little surprises
-    const history: string[] = [];
-    let pos = 0;
 
-    function add(el: HTMLElement) {
-      out.append(el);
-      while (out.childElementCount > 80) out.firstElementChild?.remove();
-    }
-    type Part = string | [string, string];
-    function print(parts: Part[], cls = "") {
-      const p = document.createElement("p");
-      p.className = cls ? `term-o ${cls}` : "term-o";
-      for (const part of parts) {
-        if (typeof part === "string") p.append(part);
-        else {
-          const span = document.createElement("span");
-          span.className = part[0];
-          span.textContent = part[1];
-          p.append(span);
-        }
-      }
-      add(p);
-    }
-    const lines = (k: string, v: Record<string, string> = {}, cls = "") => say(k, v).forEach((l) => print([l], cls));
-    // Two columns, like the menu: a name (a link for a section) and its line, which wraps under itself on phones.
-    function table(rows: [HTMLElement, string][]) {
-      const box = document.createElement("div");
-      box.className = "term-o term-rows";
-      for (const [first, text] of rows) {
-        const p = document.createElement("p");
-        const d = document.createElement("span");
-        d.className = "d";
-        d.textContent = text;
-        p.append(first, d);
-        box.append(p);
-      }
-      add(box);
-    }
-    function nodeRow(n: Node): [HTMLElement, string] {
-      const a = document.createElement(n.page ? "a" : "span");
-      a.className = n.kids.length ? "dir" : "file";
-      if (a instanceof HTMLAnchorElement) a.href = pageOf(n).href;
-      a.textContent = n.name + (n.kids.length ? "/" : "");
-      return [a, n.title];
-    }
-    function sectionRow(s: (typeof sections)[number]): [HTMLElement, string] {
-      const a = document.createElement(s.href ? "a" : "span");
-      a.className = s.dir ? "dir" : "file";
-      if (a instanceof HTMLAnchorElement) a.href = s.href;
-      a.textContent = s.name;
-      return [a, s.desc];
-    }
-    function echo(text: string) {
-      const p = document.createElement("p");
-      p.className = "ln term-cmd";
-      p.setAttribute("aria-hidden", "true");
-      p.textContent = text;
-      add(p);
-    }
-    function go(s: { name: string; href: string }) {
-      lines("opening", { name: s.name }, "muted");
-      window.setTimeout(() => window.location.assign(s.href), 250);
-    }
-
-    function run(raw: string) {
-      next();
-      echo(raw);
-      const text = raw.trim();
-      if (!text) return;
-      if (history[history.length - 1] !== text) history.push(text);
-      pos = history.length;
-      const first = text.split(/\s+/)[0];
-      const cmd = first.toLowerCase();
-      const arg = text.slice(first.length).trim();
-      const target = arg.replace(/^(-\w+\s*)+/, "");
-      switch (cmd) {
-        case "help":
-          lines("intro", {}, "muted");
-          return table(COMMANDS.map((c) => {
-            const name = document.createElement("span");
-            name.className = "cmd";
-            name.textContent = c;
-            return [name, say(`cmd:${c}`)[0] ?? ""];
-          }));
-        case "ls": {
-          const all = /(^|\s)-\w*a/.test(arg); // ls -a, -la, -al: hidden names too
-          if (!target) return table((all ? [...hidden, ...sections] : sections).map(sectionRow));
-          const s = find(target);
-          const n = s?.key.startsWith(".") ? undefined : locate(target);
-          if (n?.kids.length) return table(kidsOf(n).map(nodeRow)); // ls news: the pages inside
-          if (s) return table([sectionRow(s)]);
-          return n ? table([nodeRow(n)]) : lines("no_such", { cmd: "ls", arg: target });
-        }
-        case "cd":
-        case "open": {
-          if (!target || ["~", "..", "/", ".", "~/lvlulcuma", "-"].includes(target)) return lines("home");
-          const s = find(target);
-          if (s && !s.href) return lines("not_dir", { cmd, name: s.name });
-          if (s) return go(s);
-          const n = locate(target); // any page: cd news/2026-w50
-          if (n?.page) return go(pageOf(n));
-          return n ? lines("no_page", { cmd, name: label(n) }) : lines("no_such", { cmd, arg: target });
-        }
-        case "cat":
-        case "less":
-        case "more": {
-          if (!target) return lines("cat_what");
-          const s = find(target);
-          if (s) {
-            if (s.dir) return lines("is_dir", { name: s.name });
-            if (s.key === ".flag") return print([unb64("ctf:dotfile")]);
-            print([s.desc]);
-            return lines("cat_open", { name: s.name }, "muted");
-          }
-          const n = locate(target); // any page: its title
-          if (!n) return lines("no_such", { cmd, arg: target });
-          if (n.kids.length) return lines("is_dir", { name: label(n) });
-          print([n.title]);
-          return lines("cat_open", { name: label(n) }, "muted");
-        }
-        case "whoami": return lines("whoami");
-        case "pwd": return lines("pwd");
-        case "date": {
-          const when = new Date().toLocaleString(document.documentElement.lang || undefined, { dateStyle: "full", timeStyle: "short" });
-          return print([when]);
-        }
-        case "echo": return print([arg]);
-        case "history": return history.forEach((h, n) => print([["d", String(n + 1).padStart(4) + "  "], h]));
-        case "clear": return out.replaceChildren();
-        case "sudo": return lines("sudo");
-        case "rm": {
-          if (/^-\w*r\w*\s+\/(\s|$)/.test(arg) && !/--no-preserve-root/.test(arg)) return lines("rm_root");
-          return lines("rm", { arg: target.replace(/\s*--no-preserve-root/, "") || "*" });
-        }
-        case "exit":
-        case "logout": return lines("exit");
-        case "search": {
-          if (!arg) return lines("search_what");
-          const hits = search(arg);
-          if (!hits.length) return lines("search_none", { q: arg });
-          // One result per line pair, like a search engine: the title (a link), its path under it.
-          const SHOW = 12;
-          const box = document.createElement("div");
-          box.className = "term-o term-hits";
-          for (const n of hits.slice(0, SHOW)) {
-            const p = document.createElement("p");
-            const a = document.createElement("a");
-            a.href = pageOf(n).href;
-            a.textContent = n.title;
-            const d = document.createElement("span");
-            d.className = "d";
-            d.textContent = label(n);
-            p.append(a, d);
-            box.append(p);
-          }
-          add(box);
-          if (hits.length > SHOW) lines("search_more", { n: String(hits.length - SHOW) }, "muted");
-          return;
-        }
-      }
-      const s = find(text); // a section's name, or any page's path, on its own opens it
-      if (s?.href) return go(s);
-      const n = text.includes("/") ? locate(text) : undefined;
-      if (n?.page) return go(pageOf(n));
-      lines("not_found", { cmd: first });
-    }
-
-    function complete() {
-      const value = input.value;
-      const space = value.search(/\s/);
-      const head = space < 0 ? "" : value.slice(0, space + 1).replace(/\s+$/, " ");
-      const part = space < 0 ? value : value.slice(space + 1).trimStart();
-      // Inside a path ("news/20", "Новини/"), the names in that folder; otherwise commands and the sections (and the
-      // pages that sit at the top without being in the menu, like colophon).
-      const cut = part.lastIndexOf("/");
-      let lead = head, word = part, pool: string[];
-      if (cut >= 0) {
-        const dir = locate(part.slice(0, cut));
-        if (!dir?.kids.length) return;
-        lead = head + part.slice(0, cut + 1);
-        word = part.slice(cut + 1);
-        pool = kidsOf(dir).map((k) => k.name + (k.kids.length ? "/" : ""));
-      } else {
-        const keys = new Set(sections.map((s) => s.key));
-        const extra = [...nodes.values()].filter((n) => !n.path.includes("/") && n.page && !keys.has(n.path)).map((n) => label(n));
-        const names = [...sections.map((s) => s.name), ...extra, ...(part.startsWith(".") ? hidden.map((s) => s.name) : [])];
-        pool = space < 0 ? [...COMMANDS, ...names] : names;
-      }
-      const hits = pool.filter((n) => n.toLowerCase().startsWith(word.toLowerCase()));
-      if (!hits.length) return;
-      if (hits.length === 1) {
-        input.value = lead + hits[0] + (space < 0 && COMMANDS.includes(hits[0]) ? " " : "");
-        return;
-      }
-      let common = hits[0];
-      for (const h of hits) while (!h.toLowerCase().startsWith(common.toLowerCase())) common = common.slice(0, -1);
-      if (common.length > word.length) input.value = lead + common;
-      else {
-        echo(value);
-        print(hits.map((h) => h + "  "), "muted");
-      }
-    }
-
-    // The hint: "type help…" until the first command has run (typed or from a "try" button), then "type a command…".
-    const later = say("placeholder_next")[0];
-    const next = () => { if (later) input.placeholder = later; };
-    // The block cursor shows on an empty line that isn't being typed in (CSS: .term-line.has-text hides it).
-    const line = input.closest(".term-line");
-    const sync = () => line?.classList.toggle("has-text", input.value !== "");
     // Keep the prompt in sight, the way a terminal scrolls. After a command, if the terminal now runs below the window,
     // the page moves down until its bottom (the prompt and the "try" buttons) sits just above the window's bottom edge.
     // After `clear` (or Ctrl+L) the page comes back up: the whole terminal in view from its top, or, when it's taller
@@ -626,38 +330,30 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       } else if (box.bottom > bottom) by = box.bottom - bottom;
       if (Math.abs(by) >= 1) window.scrollBy({ top: by, behavior: calm.matches ? "auto" : "smooth" });
     }
+
+    const term = createTerminal({
+      out, input, words, sections, hidden, here: "",
+      reveal: (e) => (e.key === ".flag" ? unb64("ctf:dotfile") : undefined),
+      after: () => follow(),
+    });
+
+    // The hint: "type help…" until the first command has run (typed or from a "try" button), then "type a command…".
+    const later = say("placeholder_next")[0];
+    const next = () => { if (later) input.placeholder = later; };
+    // The block cursor shows on an empty line that isn't being typed in (CSS: .term-line.has-text hides it).
+    const line = input.closest(".term-line");
+    const sync = () => line?.classList.toggle("has-text", input.value !== "");
     input.addEventListener("input", sync);
     input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        run(input.value);
-        input.value = "";
-        follow();
-      } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-        if (!history.length) return;
-        e.preventDefault();
-        pos = Math.max(0, Math.min(history.length, pos + (e.key === "ArrowUp" ? -1 : 1)));
-        input.value = history[pos] ?? "";
-      } else if (e.key === "Tab" && !e.shiftKey && input.value.trim()) {
-        e.preventDefault(); // with nothing typed, Tab leaves the terminal as usual
-        complete();
-        follow();
-      } else if (e.key === "l" && e.ctrlKey) {
-        e.preventDefault();
-        out.replaceChildren();
-        follow();
-      } else if (e.key === "c" && e.ctrlKey && input.selectionStart === input.selectionEnd) {
-        e.preventDefault();
-        echo(input.value + "^C");
-        input.value = "";
-        follow();
-      } else if (e.key === "Escape") {
-        input.blur();
+      if (e.key === "Enter") next();
+      if (!term.key(e)) {
+        if (e.key === "Escape") input.blur();
+        else if (isTerminalKey(e) && !input.value) { e.preventDefault(); input.blur(); } // the key that opens it leaves it
       }
       sync();
     });
     for (const b of root.querySelectorAll<HTMLButtonElement>(".term-try button")) {
-      b.addEventListener("click", () => { run(b.dataset.cmd ?? ""); follow(); });
+      b.addEventListener("click", () => { next(); term.exec(b.dataset.cmd ?? ""); });
     }
     // A click on the output or the command line (not on a link or a button, and not to select text) puts the cursor there.
     root.querySelector(".term")?.addEventListener("click", (e) => {
@@ -665,6 +361,7 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       if (t.closest("a, button, input") || !window.getSelection()?.isCollapsed) return;
       input.focus({ preventScroll: true });
     });
+
     // The first Tab on the home page goes straight to the prompt (the owner's ask), so a reader can type at once. Only
     // while nothing on the page has been focused or clicked yet: after that, and for Shift+Tab, Tab moves through the
     // page as usual. From the prompt, Tab goes on to the "try" buttons and Shift+Tab back to the menu above it.
@@ -673,6 +370,14 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
     document.addEventListener("pointerdown", done, { capture: true, once: true });
     document.addEventListener("focusin", done, { capture: true, once: true });
     document.addEventListener("keydown", (e) => {
+      // The key under Esc, which opens the drop-down terminal on every other page, brings you to this prompt here.
+      if (isTerminalKey(e) && !typingIn(e.target)) {
+        e.preventDefault();
+        fresh = false;
+        input.focus({ preventScroll: true });
+        follow();
+        return;
+      }
       if (!fresh || e.key !== "Tab") return;
       fresh = false;
       const idle = !document.activeElement || document.activeElement === document.body;
@@ -681,9 +386,10 @@ const nextIssue = latest ? hexIssue(latest.n + 1) : "";
       input.focus({ preventScroll: true });
       follow(); // brings the terminal into view if it isn't
     }, { capture: true });
+
     // One of the CTF hunt's flags waits in the browser console, for readers who open the developer tools.
     const consoleFlag = unb64("ctf:console");
-    if (consoleFlag && ctfHref) for (const l of say("console", { flag: consoleFlag, ctf: new URL(ctfHref, window.location.href).href })) console.log(l);
+    if (consoleFlag && ctfHref) for (const l of say("console")) console.log(l.replace("{flag}", consoleFlag).replace("{ctf}", new URL(ctfHref, window.location.href).href));
     root.classList.add("is-live");
   }
 </script>
