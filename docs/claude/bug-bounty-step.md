@@ -118,7 +118,8 @@ the build stops on a step without exactly the six `##` sections above, in that o
 
 - **What to do:** its `###` parts become framed panels with "Part n of N" on a tab, and tiles above them link to each.
   On wide screens (from 1340px) the tiles move to the right column as the step's outline, beside the title, with the
-  reader's progress.
+  reader's progress. A tip (`> [!TIP]`) placed directly in a part moves to the right margin there, level with where it
+  would be, so keep tips short side advice; a warning (`> [!WARNING]`) stays in the text.
   The optional part (`<!-- optional -->`, always last) isn't counted: a dashed frame, an "Optional" tab, a "+" tile.
 - **Marking parts done** (19 Dec 2026, with JavaScript on): each part's **Done when** box gets a checkbox, and a click
   anywhere on the box ticks it too; a part
