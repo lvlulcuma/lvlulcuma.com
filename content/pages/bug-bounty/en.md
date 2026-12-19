@@ -62,7 +62,8 @@ path:
   intro: "Four phases, each closed by a gate: a goal to reach before the next phase starts. Take the steps in order. Each one becomes a link once it's written up."
   you:   # the reader's own progress (only with JavaScript on, once a part is marked done on a step page): kept in this browser and in save codes. {n} and {total} are filled in
     progress: "Your progress: {n} of {total} steps done."
-    kept: "Saved in this browser. To move it, type save in the terminal."
+    kept: "Saved in this browser. Safari can clear it after 7 days without a click or tap here, so keep a save code: type save in the terminal."
+    new: "Some of this isn't in a save code yet."   # shown when there's progress the last save code doesn't hold (or none was taken yet)
     parts: "{n} of {total} parts"   # beside a step with some of its parts marked done
     done: "Done"                     # beside a step with all its parts marked done
     reset: "Start over"

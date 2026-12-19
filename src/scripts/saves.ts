@@ -71,9 +71,8 @@ export function makeCode() {
   return `${body}-${check(body)}`;
 }
 
-/** Bring progress back from a code. "bad": not a code (or a typo); "newer": a code from a newer version of the site;
- *  "blocked": the browser keeps nothing; otherwise what each feature holds now. Items already here stay. */
-export function loadCode(raw: string): "bad" | "newer" | "blocked" | Tally[] {
+// A code read back into items, without changing anything: one entry per feature this page knows.
+function parse(raw: string): "bad" | "newer" | [Feature, Set<string>][] {
   const text = raw.trim().toLowerCase().replace(/\s+/g, "");
   const m = text.match(/^lvl(\d+)((?:-[a-z][0-9a-f]+)+)-([0-9a-f]{4})$/);
   if (!m || check(`lvl${m[1]}${m[2]}`) !== m[3]) return "bad";
@@ -87,12 +86,39 @@ export function loadCode(raw: string): "bad" | "newer" | "blocked" | Tally[] {
     f.items.forEach((id, i) => { if ((mask >> BigInt(i)) & 1n) got.add(id); });
     found.push([f, got]);
   }
-  if (!found.length) return "newer";
+  return found.length ? found : "newer";
+}
+
+/** Bring progress back from a code. "bad": not a code (or a typo); "newer": a code from a newer version of the site;
+ *  "blocked": the browser keeps nothing; otherwise what each feature holds now. Items already here stay. */
+export function loadCode(raw: string): "bad" | "newer" | "blocked" | Tally[] {
+  const found = parse(raw);
+  if (typeof found === "string") return found;
   for (const [f, got] of found) {
     const now = readItems(f);
     for (const id of got) now.add(id);
     if (!writeItems(f, now)) return "blocked";
   }
+  markSaved(raw.trim().toLowerCase().replace(/\s+/g, ""));
   window.dispatchEvent(new Event(LOADED));
   return found.map(([f]) => ({ name: f.name, n: readItems(f).size, total: f.items.length }));
+}
+
+// The last code the reader took with them (printed by save, copied on the CTF page, or loaded), kept so the pages can
+// say when there's progress it doesn't hold yet: "Some of this isn't in a save code yet."
+export const SAVED_KEY = "lvl:saved";
+/** Fired on window when the reader takes a code with them, so a page can hide its reminder. */
+export const SAVED = "lvl:saved";
+export function markSaved(code: string) {
+  try { localStorage.setItem(SAVED_KEY, code); } catch {}
+  window.dispatchEvent(new Event(SAVED));
+}
+/** True when this feature has items here that the last code taken doesn't hold (or no code was taken yet). */
+export function unsaved(f: Feature) {
+  let last: string | null = null;
+  try { last = localStorage.getItem(SAVED_KEY); } catch {}
+  const parsed = last ? parse(last) : [];
+  const had = (Array.isArray(parsed) ? parsed.find(([x]) => x === f)?.[1] : undefined) ?? new Set<string>();
+  for (const id of readItems(f)) if (!had.has(id)) return true;
+  return false;
 }
