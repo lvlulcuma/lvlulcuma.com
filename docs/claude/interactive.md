@@ -68,8 +68,12 @@ waits for its own pull request.
 - **"Not in a save code yet":** `lvl:saved` keeps the last code the reader took (printed by `save`, copied on the CTF
   page, or loaded). `unsaved(feature)` in `saves.ts` says whether there's progress it doesn't hold; the hub and the CTF
   page then show a short warning line, and listen for the `lvl:saved` event to hide it. Browsers don't say when they'll
-  delete a site's data, so pages never show a countdown; they say plainly that Safari can clear it after 7 days without
-  a click or tap on the site (WebKit's tracking prevention).
+  delete a site's data, so pages never show a countdown. Only Safari readers (`isSafari()`, by the browser's own name)
+  get one line that Safari can clear it after 7 days without a click or tap on the site (WebKit's tracking
+  prevention); nobody else sees it (the owner's call, 19 Dec 2026).
+- **The hub's progress box** (`.bb-mine`, `src/pages/[lang]/bug-bounty/index.astro`): steps done with a square each,
+  the save code with Copy, the reminder, the Safari line, a form that loads a code, Start over. Above the path on
+  smaller screens; from 1340px in the right column, following the reader down the page like the box on the left.
 - Progress that's a set of things (flags found, steps done, topics read) joins save codes this way: store the item ids
   as a JSON list under `lvl:<feature>` with `readItems`/`writeItems`; add the feature's items to `src/lib/save-ids.json`
   and an entry to `FEATURES` in `saves.ts` with an unused letter; add `save_<feature>` ("Capture the flag, {n} of {total}

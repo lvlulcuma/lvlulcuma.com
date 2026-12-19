@@ -52,8 +52,9 @@ check:
   nojs: "Checking flags needs JavaScript, which is off or blocked here. You can still find every flag: they look like lvl{…}."
 save:   # the save code box under the flag box (only with JavaScript on): the found flags as one short code that brings them back in another browser or on another device (src/scripts/saves.ts). `backticks` show as code; {n} and {total} are filled in
   heading: "Save code"
-  intro: "Found flags stay in this browser only. Private windows clear them when closed, and Safari can after 7 days without a click or tap here. This code brings them back in any browser, on any device. The site's terminal knows it too: `save` and `load`."
-  new: "Some flags aren't in a save code yet. Copy it to keep them."   # shown when flags were found since the code was last copied (or the terminal's save, or a load)
+  intro: "Found flags stay in this browser only, and private windows or some browsers clear them after a while. This code brings them back in any browser, on any device. The site's terminal knows it too: `save` and `load`."
+  new: "Copy it to keep your latest flags."   # shown when flags were found since the code was last copied (or the terminal's save, or a load)
+  safari: "Safari can clear them after 7 days without a click or tap here."   # shown only in Safari
   empty: "Find a flag and your code shows up here."
   copy: "Copy"
   copied: "Copied."

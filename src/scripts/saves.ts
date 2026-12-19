@@ -113,6 +113,14 @@ export function markSaved(code: string) {
   try { localStorage.setItem(SAVED_KEY, code); } catch {}
   window.dispatchEvent(new Event(SAVED));
 }
+/** Safari, going by the name the browser gives itself (it never leaves the page). Safari can clear what a site keeps
+ *  after 7 days of use without a click or tap on it (WebKit's tracking prevention), so only Safari readers are told. */
+export function isSafari() {
+  const ua = navigator.userAgent;
+  return /Version\/[\d.]+.*Safari\//.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR|OPiOS|Firefox|SamsungBrowser|Android/.test(ua);
+}
+/** True when any feature has progress the last code taken doesn't hold. */
+export const unsavedAny = () => FEATURES.some((f) => unsaved(f));
 /** True when this feature has items here that the last code taken doesn't hold (or no code was taken yet). */
 export function unsaved(f: Feature) {
   let last: string | null = null;
