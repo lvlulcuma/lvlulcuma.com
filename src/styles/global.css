@@ -2516,6 +2516,27 @@ dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transp
   .bbstep .bbs-part > .callout-tip { position: absolute; left: calc(100% + 57px); width: 224px; margin: 0; font-size: 14px; line-height: 1.5; }
 }
 @media (min-width: 1400px) { .bbstep .bbs-part > .callout-tip { width: 256px; } }
+/* "How it went" on wide screens: its numbers (the big ones, the hours by part, what broke and the fix) sit in the right
+   column beside the text, laid out narrow: one number per row, each part's squares under its name, the fix under what
+   broke. Taken out of the flow, so they never push the page down. Smaller screens keep them above the text. */
+@media (min-width: 1340px) {
+  .bbstep .bbs-s3 { position: relative; }
+  .bbstep .bbs-s3 > .bbs-went { position: absolute; left: calc(100% + 56px); width: 224px; margin: 0; }
+  .bbs-s3 > .bbs-went .bbs-stats { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .bbs-s3 > .bbs-went .bbs-stats li { gap: 2px; padding: 10px 14px 11px; }
+  .bbs-s3 > .bbs-went .bbs-stats b { font-size: 24px; }
+  .bbs-s3 > .bbs-went .bbs-stats span { font-size: 13.5px; }
+  .bbs-s3 > .bbs-went .bbs-hours { margin-top: 8px; padding: 12px 14px 13px; }
+  .bbs-s3 > .bbs-went .bbs-hours li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 13.5px; }
+  .bbs-s3 > .bbs-went .bbs-h-sq { grid-column: 1 / -1; grid-row: 2; }
+  .bbs-s3 > .bbs-went .bbs-h-sq i { width: 9px; height: 9px; }
+  .bbs-s3 > .bbs-went .bbs-snags { margin-top: 8px; }
+  .bbs-s3 > .bbs-went .bbs-snags li { grid-template-columns: minmax(0, 1fr); }
+  .bbs-s3 > .bbs-went .bbs-snags li > div { padding: 10px 14px 11px; }
+  .bbs-s3 > .bbs-went .bbs-snags li > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .bbs-s3 > .bbs-went .bbs-snags p { font-size: 13.5px; }
+}
+@media (min-width: 1400px) { .bbstep .bbs-s3 > .bbs-went { width: 256px; } }
 
 /* What to do: a panel per part */
 .bbs-part { position: relative; margin: 44px 0 0; padding: 28px 22px 20px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 70%, transparent); }
