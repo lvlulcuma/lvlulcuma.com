@@ -2478,6 +2478,9 @@ dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transp
 .bbs-tick span { text-decoration: underline dotted; text-underline-offset: 3px; }
 .bbs-tick:hover span { text-decoration-style: solid; }
 .bbstep .bbs-done.is-done { background: color-mix(in srgb, var(--tip) 15%, var(--panel)); }
+/* The whole box marks the part done (the script adds .is-clickable): a pointer, and a brighter edge under the mouse. */
+.bbstep .bbs-done.is-clickable { cursor: pointer; }
+@media (hover: hover) { .bbstep .bbs-done.is-clickable:hover { border-color: var(--tip); box-shadow: 0 0 16px -8px color-mix(in srgb, var(--tip) 80%, transparent); } }
 .bbstep .bbs-part.is-done { border-color: color-mix(in srgb, var(--tip) 55%, var(--line)); }
 .bbs-map li.is-done a { border-color: color-mix(in srgb, var(--tip) 45%, var(--line)); }
 .bbs-map li.is-done .bbs-m-n { border-style: solid; border-color: var(--tip); background: var(--tip); color: var(--panel); }

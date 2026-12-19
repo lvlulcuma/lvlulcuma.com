@@ -118,7 +118,8 @@ the build stops on a step without exactly the six `##` sections above, in that o
 
 - **What to do:** its `###` parts become framed panels with "Part n of N" on a tab, and tiles above them link to each.
   The optional part (`<!-- optional -->`, always last) isn't counted: a dashed frame, an "Optional" tab, a "+" tile.
-- **Marking parts done** (19 Dec 2026, with JavaScript on): each part's **Done when** box gets a checkbox; a part
+- **Marking parts done** (19 Dec 2026, with JavaScript on): each part's **Done when** box gets a checkbox, and a click
+  anywhere on the box ticks it too; a part
   marked done turns its panel and tile green, and the finish box says so once every part but the optional one is. The
   hub shows each reader's own progress on the path. Progress stays in the browser (`lvl:bb`) and goes into save codes
   (`src/scripts/saves.ts`). So **every part ends with a Done when line** (the build stops otherwise), and each part is
