@@ -64,7 +64,7 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
   lang_list: "lang: {langs}"   # the site's languages, the current one in [brackets]
   lang_none: "lang: {arg}: цієї мови на сайті немає. Спробуйте {langs}"
   quick_hint: "Список команд: help. Закрити: ` або Esc."   # the drop-down terminal on every other page (opened with the key under Esc)
-  quick_open: "Термінал"   # the button that opens it, in the footer
+  quick_open: "Термінал"   # the buttons that open it, in the path bar and the footer
   not_dir: "{cmd}: {name}: Не є каталогом"
   no_page: "{cmd}: {name}: тут немає сторінки, лише вміст. Спробуйте ls {name}"   # a folder with no page of its own
   ctf_dir: "8 прапорів, схованих на сайті. Знайдіть усі"   # ls -a: the hidden .ctf/ folder (opens the CTF hunt)

@@ -101,10 +101,10 @@ so `cd`, `ls`, `cat`, `search` and Tab work on any page without a request. `scri
 through only if it's nothing but that data.
 
 The commands live in one place, `src/scripts/terminal.ts`, shared by the home terminal and the **drop-down terminal**
-on every other page (`src/components/QuickTerminal.astro`, a `<dialog>` that the key under Esc opens and closes, plus a
-"Terminal" button in the footer). Their words and the menu come from `src/lib/terminal.ts`. A new command goes into
-`terminal.ts`, its `help` line into `TERM_CMDS` (src/lib/terminal.ts) and `terminal: → commands:` in the three home
-texts.
+on every other page (`src/components/QuickTerminal.astro`, a `<dialog>` that the key under Esc opens and closes, plus
+"Terminal" buttons at the right end of the path bar and in the footer, shown only when the script runs). Their words
+and the menu come from `src/lib/terminal.ts`. A new command goes into `terminal.ts`, its `help` line into `TERM_CMDS`
+(src/lib/terminal.ts) and `terminal: → commands:` in the three home texts.
 
 Each command and its answer form one block (`.term-block`, a dashed line between them). A new command fades the older
 blocks out step by step (`.is-old`: the one before the newest at half, the rest further; full colour again on hover or

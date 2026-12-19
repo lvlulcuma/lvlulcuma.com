@@ -104,7 +104,8 @@ const feeds = await Promise.all([...(section ? [section] : []), "all" as const].
     </header>
     {crumbs.length > 0 && (
       <div class="path">
-        <nav class="wrap" aria-label={t.youAreHere}>
+        <div class="wrap">
+        <nav aria-label={t.youAreHere}><span class="crumbs">
           <a href={`/${lang}/`}>{lang}</a><span class="sep">/</span>
           {crumbs.map((c, i) => (
             <Fragment>
@@ -112,7 +113,9 @@ const feeds = await Promise.all([...(section ? [section] : []), "all" as const].
               <span class="sep">/</span>
             </Fragment>
           ))}
-        </nav>
+        </span></nav>
+        {quick && <button type="button" class="path-term" aria-keyshortcuts="`" hidden><span class="pt-i" aria-hidden="true">&gt;<span>_</span></span>{quick}<kbd aria-hidden="true">`</kbd></button>}
+        </div>
       </div>
     )}
     <main id="content" class={nav === "home" ? "sheet is-home" : printIn ? "sheet print-in" : "sheet"}>

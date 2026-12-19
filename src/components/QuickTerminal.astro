@@ -90,8 +90,8 @@ const { tm, menu, words } = await terminalText(lang);
     });
     // A click outside the terminal (on the dimmed page) closes it.
     dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
-    const button = document.querySelector<HTMLButtonElement>(".foot-term");
-    if (button) {
+    // The "Terminal" buttons in the path bar and the footer.
+    for (const button of document.querySelectorAll<HTMLButtonElement>(".path-term, .foot-term")) {
       button.hidden = false;
       button.addEventListener("click", open);
     }

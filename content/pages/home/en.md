@@ -64,7 +64,7 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
   lang_list: "lang: {langs}"   # the site's languages, the current one in [brackets]
   lang_none: "lang: {arg}: not on this site. Try {langs}"
   quick_hint: "Type help for the commands. ` or Esc closes."   # the drop-down terminal on every other page (opened with the key under Esc)
-  quick_open: "Terminal"   # the button that opens it, in the footer
+  quick_open: "Terminal"   # the buttons that open it, in the path bar and the footer
   not_dir: "{cmd}: {name}: Not a directory"
   no_page: "{cmd}: {name}: no page here, only what's inside. Try ls {name}"   # a folder with no page of its own
   ctf_dir: "8 flags hidden on this site. Find them all"   # ls -a: the hidden .ctf/ folder (opens the CTF hunt)
