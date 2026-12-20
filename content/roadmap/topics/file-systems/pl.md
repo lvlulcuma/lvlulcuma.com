@@ -7,7 +7,7 @@ summary: "Jak dyski przechowują pliki i jakie ślady to zostawia: NTFS ($MFT, d
 date: 2026-12-07
 revisions:
   - date: 2026-12-19
-    note: "Krócej i prościej: 15 minut zamiast 29."
+    note: "Łatwiej się czyta: krótsze zdania, mniejsze części i więcej tabel. Nic nie usunięto."
 sources:
   - name: "Microsoft Learn: Master File Table (Local File Systems)"
     url: "https://learn.microsoft.com/windows/win32/fileio/master-file-table"
@@ -265,50 +265,83 @@ visuals:
 
 Wyobraź sobie bibliotekę.
 
-- Półki to dysk, podzielony na równe przegródki: **klastry**.
-- Katalog kartkowy to **indeks** systemu plików: karta dla każdej książki z tytułem, datami i przegródkami.
-- Rejestr bibliotekarza z każdym przyjęciem, zmianą nazwy i usunięciem to **dziennik zmian**.
-- Karteczka schowana pod okładką książki to **alternatywny strumień danych**.
-- Żeby usunąć książkę, bibliotekarz tylko oznacza jej kartę jako „wycofana”. Książka stoi na półce, dopóki jej miejsce
-  nie będzie potrzebne: to **usunięty plik**.
-- Cienka książka w szerokiej przegródce zostawia lukę, w której mogą jeszcze leżeć kartki starszej: to **przestrzeń
-  slack**.
+- Półki to dysk. Każda półka jest podzielona na równe przegródki: to **klastry**.
+- Katalog kartkowy to **indeks** systemu plików: karta dla każdej książki z tytułem, datą przyjęcia i listą przegródek,
+  które zajmuje.
+- Bibliotekarz prowadzi rejestr każdego przyjęcia, zmiany nazwy i usunięcia: to **dziennik zmian**.
+- W niektórych książkach pod okładką leży karteczka, której większość czytelników nie zauważa: **alternatywny strumień
+  danych**.
+- Żeby usunąć książkę, bibliotekarz oznacza jej kartę jako „wycofana”, a przegródki jako „wolne”. Książka stoi na
+  półce, dopóki miejsce nie przyda się nowej: to **usunięty plik**.
+- Cienka książka w szerokiej przegródce zostawia lukę, w której mogą jeszcze leżeć kartki poprzedniej: to
+  **przestrzeń slack**.
 
 <mark>System plików przechowuje dwie rzeczy: zawartość i indeks, który mówi, gdzie ta zawartość leży i jak się nazywa.
-Usunięcie pliku zwykle zmienia tylko indeks. A niemal każda zmiana zostawia ślad, który da się odczytać: znacznik czasu,
-wpis w dzienniku, zwolniony rekord.</mark> Te ślady mówią biegłemu, kiedy plik się pojawił, skąd pochodzi, co go
-zmieniało i co się z nim stało, gdy „zniknął”.
+Usunięcie pliku zwykle zmienia tylko indeks. A niemal każda zmiana zostawia ślad, który da się odczytać: znacznik
+czasu, wpis w dzienniku, zwolniony rekord.</mark> Te ślady pozwalają biegłemu powiedzieć, kiedy plik się pojawił, skąd
+pochodzi, co go zmieniało i co się z nim stało, gdy „zniknął”.
 
 Po lekturze tej strony będziesz umieć:
 
-- odczytać rekord MFT w NTFS i jego cztery znaczniki czasu MACB oraz zauważyć, kiedy nie można im ufać;
-- wykorzystać w śledztwie dziennik zmian $UsnJrnl i alternatywne strumienie danych;
-- odróżnić FAT32, exFAT, ext4 i APFS;
-- wyjaśnić, co naprawdę się dzieje, gdy plik zostaje usunięty, na dysku twardym i na SSD.
+- wyjaśnić, jak dysk przechowuje plik: sektory, klastry, indeks i zawartość;
+- odczytać rekord MFT w NTFS: jego atrybuty, dane rezydentne i nierezydentne oraz flagę „w użyciu”;
+- wymienić cztery znaczniki czasu MACB, powiedzieć, gdzie każdy system plików je przechowuje, i zauważyć, kiedy nie
+  można im ufać;
+- na podstawie dziennika zmian $UsnJrnl zobaczyć, co się stało z plikiem, nawet gdy już go nie ma;
+- znaleźć alternatywne strumienie danych i odczytać, skąd pobrano plik;
+- odróżnić FAT32, exFAT, ext4 i APFS i powiedzieć, co każdy z nich zapisuje, a co zapomina;
+- wyjaśnić, czym są przestrzeń slack i przestrzeń nieprzydzielona i co naprawdę się dzieje, gdy plik zostaje usunięty,
+  na dysku twardym i na SSD.
 
 ## Słowa, które się przydadzą
 
-- **Klaster:** najmniejszy kawałek, jaki system plików przydziela plikowi, zwykle 4 KB. W Linuksie to **blok**.
-- **Wolumin:** część dysku z własnym systemem plików, np. `C:`. Mówi się też „partycja”.
-- **Metadane:** dane o pliku: nazwa, rozmiar, znaczniki czasu, właściciel i miejsce, w którym leży zawartość.
+- **Sektor:** najmniejszy kawałek, który dysk odczytuje lub zapisuje: 512 bajtów na starszych dyskach, 4 096 bajtów
+  na wielu nowszych.
+- **Klaster:** najmniejszy kawałek, jaki system plików przydziela plikowi, grupa sektorów. W Linuksie to **blok**.
+  Typowy rozmiar to 4 KB.
+- **Wolumin:** część dysku z własnym systemem plików, np. `C:` w Windows albo `/` w Linuksie. Mówi się też
+  „partycja”.
+- **Metadane:** dane o pliku, a nie w nim: nazwa, rozmiar, znaczniki czasu, właściciel i miejsce, w którym leży
+  zawartość.
+- **Przydzielony** i **nieprzydzielony:** używany przez plik albo wolny dla następnego pliku.
+- **Rezydentny:** zapisany bezpośrednio we własnym rekordzie systemu plików o pliku, a nie w osobnych klastrach.
+- **Dziennik:** zapis, w którym system plików notuje własne zmiany.
+- **TRIM:** komunikat od systemu operacyjnego, który mówi dyskowi SSD, w których blokach nie ma już nic potrzebnego.
 
 > [!NOTE]
-> Wszystko to odczytuje się z obrazu dowodowego, nigdy z oryginalnego dysku: zob.
-> [Jak działa informatyka śledcza](/pl/roadmap/topics/forensic-fundamentals/#nigdy-nie-pracuj-na-oryginale).
+> Cała ta strona dotyczy odczytywania systemu plików takim, jaki jest. Robi się to na obrazie dowodowym, nigdy na
+> oryginalnym dysku: zob.
+> [Jak działa informatyka śledcza](/pl/roadmap/topics/forensic-fundamentals/#nigdy-nie-pracuj-na-oryginale). Jak
+> wykonać taki obraz — w temacie o tworzeniu obrazów dowodowych, dalej na
+> ścieżce.
 
 ## Jak dysk przechowuje plik
 
-Dysk to długi rząd ponumerowanych sektorów. System plików łączy je w klastry i daje każdemu plikowi całe klastry.
-Jeśli klaster ma 4 KB, plik o rozmiarze 100 bajtów i tak zajmuje 4 KB. NTFS i ext4 domyślnie używają 4 KB.
+### Sektory, klastry i woluminy
+
+Dysk to długi rząd ponumerowanych sektorów. System plików nie przydziela jednak pojedynczych sektorów. Łączy je
+w klastry i daje każdemu plikowi całe klastry. Jeśli klaster ma 4 KB, a plik 100 bajtów, plik i tak zajmuje jeden pełny
+klaster.
+
+Rozmiar klastra wybiera się przy formatowaniu woluminu:
+
+- **NTFS** domyślnie używa 4 KB. Od Windows 10 w wersji 1709 pozwala na klastry od 512 bajtów do 2 MB.
+- **ext4** w formacie, jaki tworzy Ubuntu 24.04, używa bloków po 4 096 bajtów (`blocksize` w `/etc/mke2fs.conf`).
+- **exFAT** pozwala na klastry aż do 32 MB, co pomaga na bardzo dużych dyskach.
+
+### Dwie części: zawartość i indeks
 
 Każdy system plików na tej stronie dzieli pracę tak samo. **Zawartość** trafia do klastrów. **Indeks** zapisuje
-wszystko inne: nazwę, rozmiar, znaczniki czasu, właściciela i przede wszystkim to, które klastry przechowują
-zawartość.
+wszystko inne: nazwę, rozmiar, znaczniki czasu, właściciela pliku i przede wszystkim to, które klastry przechowują jego
+zawartość. Bez indeksu zawartość to po prostu bajty gdzieś na dysku.
 
 <!-- pic: save -->
 
-Ten podział wyjaśnia większość informatyki śledczej systemów plików: usunięcie pliku zmienia indeks, więc zawartość
-często przetrwa.
+Ten podział wyjaśnia większość informatyki śledczej systemów plików. Usunięcie pliku zmienia indeks, więc zawartość
+często przetrwa. Indeks mówi o plikach, których nawet nie otwierasz: kiedy każdy się pojawił, kiedy się zmieniał, skąd
+pochodzi.
+
+### Systemy plików, które spotkasz
 
 | System plików | Gdzie go spotkasz | Jego indeks | Jak zapisuje czas |
 |---|---|---|---|
@@ -318,61 +351,129 @@ często przetrwa.
 | ext4 | Wiele systemów Linux | I-węzły (inode) | Sekundy od 1970 roku (UTC) z nanosekundami |
 | APFS | Maki (macOS 10.13 i nowsze), iPhone'y (iOS 10.3 i nowsze) | B-drzewa rekordów | Nanosekundy od 1970 roku (UTC) |
 
+Karty SD mają własny standard: karty SDHC (powyżej 2 GB, do 32 GB) używają FAT32, a SDXC (powyżej 32 GB) — exFAT.
+Narzędzie dyskowe Apple podpowiada ten sam podział: MS-DOS (FAT) dla woluminów Windows do 32 GB, exFAT dla większych.
+
 ## NTFS: główna tablica plików
 
 ### Jeden rekord na plik
 
-Sercem NTFS jest **Master File Table**, czyli **$MFT**, główna tablica plików: co najmniej jeden wpis dla każdego
-pliku, łącznie z samą MFT. Każdy taki wpis, **rekord pliku**, ma numer i zwykle **1 024 bajty** (4 KB na dyskach
-z natywnymi sektorami po 4 KB).
+Sercem NTFS jest plik o nazwie **Master File Table**, czyli **$MFT**, główna tablica plików. Ma co najmniej jeden wpis
+dla każdego pliku na woluminie, łącznie z samą MFT. Wszystko o pliku jest zapisane albo w jego wpisie, albo
+w miejscu, które ten wpis opisuje: rozmiar, znaczniki czasu, uprawnienia i zawartość.
 
-Tablica tylko rośnie. Rekord usuniętego pliku zostaje oznaczony jako wolny i może zostać ponownie użyty. Ale MFT się
-nie zmniejsza, więc mogą w niej zostać rekordy plików usuniętych dawno temu. Każdy rekord ma flagę **w użyciu** (in
-use) i **numer sekwencyjny** (sequence number), który rośnie za każdym razem, gdy rekord zostaje zwolniony.
+Każdy taki wpis, **rekord pliku** albo **rekord MFT**, ma numer — swoje miejsce w tablicy. Na większości woluminów
+rekord ma **1 024 bajty**. Na dyskach z natywnymi sektorami po 4 KB rekordy mają zamiast tego 4 KB.
+
+Tablica tylko rośnie. Gdy plik zostaje usunięty, jego rekord jest oznaczany jako wolny i może zostać ponownie użyty,
+pisze Microsoft. Ale miejsce nie wraca, a MFT się nie zmniejsza. Dlatego w MFT mogą zostać rekordy plików usuniętych
+dawno temu.
+
+Nagłówek każdego rekordu ma dwa pola, które warto znać:
+
+- flagę **w użyciu** (in use), która mówi, czy rekord jest zajęty;
+- **numer sekwencyjny** (sequence number), który rośnie za każdym razem, gdy rekord zostaje zwolniony.
+
+Odwołania do pliku zawierają i numer rekordu, i numer sekwencyjny. Więc odwołanie do starszego pliku, który kiedyś
+zajmował ten sam rekord, da się rozpoznać jako nieaktualne.
 
 ### Co jest w rekordzie: atrybuty
 
-Rekord to lista **atrybutów**. Wszystko o pliku jest atrybutem, także jego zawartość:
+Rekord to lista **atrybutów**. Wszystko o pliku jest atrybutem, także jego zawartość. Oto te, które zobaczysz w każdej
+sprawie:
 
 | Atrybut | Kod typu | Co zawiera |
 |---|---|---|
-| $STANDARD_INFORMATION | 0x10 | Znaczniki czasu, atrybuty pliku („tylko do odczytu”, „ukryty”…), liczba twardych dowiązań |
+| $STANDARD_INFORMATION | 0x10 | Znaczniki czasu, atrybuty pliku („tylko do odczytu”, „ukryty”, „archiwalny”…), liczba twardych dowiązań |
 | $FILE_NAME | 0x30 | Nazwa, rekord folderu nadrzędnego i cztery własne znaczniki czasu |
-| $DATA | 0x80 | Zawartość. Plik może mieć ich kilka: zob. alternatywne strumienie danych |
-| $INDEX_ROOT, $INDEX_ALLOCATION | 0x90, 0xA0 | W folderze: indeks nazw, które się w nim znajdują (`$I30`) |
+| $DATA | 0x80 | Zawartość. Plik może mieć ich kilka: zob. alternatywne strumienie danych niżej |
+| $INDEX_ROOT, $INDEX_ALLOCATION | 0x90, 0xA0 | W folderze: indeks nazw, które się w nim znajdują |
+
+Indeks nazw w folderze to strumień o nazwie `$I30`. Dlatego w narzędziach śledczych przy zawartości folderów zobaczysz
+„$I30”.
 
 <!-- pic: mftrecord -->
 
-Atrybut jest albo **rezydentny**, czyli zapisany w samym rekordzie, albo **nierezydentny**, czyli zapisany
-w klastrach gdzie indziej. Mały plik o rozmiarze kilkuset bajtów może w całości zmieścić się w swoim rekordzie. Gdy
-zostaje usunięty, cała jego zawartość zostaje w zwolnionym rekordzie, dopóki nie zajmie go inny plik.
+### Małe pliki mieszkają w samym rekordzie
+
+Każdy atrybut jest zapisany na jeden z dwóch sposobów:
+
+- **Rezydentny:** w samym rekordzie, zaraz po swoim nagłówku.
+- **Nierezydentny:** w klastrach gdzie indziej, a rekord trzyma listę, gdzie dokładnie.
+
+NTFS robi małe pliki rezydentnymi. Więc plik o rozmiarze kilkuset bajtów (krótka notatka, skrót, mały skrypt) może
+w całości zmieścić się w swoim rekordzie o rozmiarze 1 024 bajtów.
+
+Dla biegłego ma to przyjemny skutek. Gdy taki plik zostaje usunięty, cała jego zawartość zostaje w zwolnionym
+rekordzie, dopóki nie zajmie go inny plik.
+
+### Pliki systemowe
+
+Własne dane porządkowe NTFS też trzyma w plikach, w pierwszych rekordach MFT:
+
+| Rekord | Plik | Co to jest |
+|---|---|---|
+| 0 | $MFT | Sama główna tablica plików |
+| 1 | $MFTMirr | Kopia zapasowa pierwszych czterech rekordów MFT |
+| 2 | $LogFile | Dziennik transakcji, dzięki któremu NTFS dochodzi do siebie po awarii |
+| 3 | $Volume | Nazwa i wersja woluminu |
+| 5 | `.` | Folder główny |
+| 6 | $Bitmap | Które klastry są zajęte, a które wolne |
+| 7 | $Boot | Rekord rozruchowy: rozmiar klastra, miejsce początku MFT |
+| 11 | $Extend | Folder z kolejnymi plikami systemowymi, w tym dziennikiem zmian $UsnJrnl |
+
+Narzędzia śledcze odczytują wszystkie te pliki bezpośrednio z obrazu.
 
 ## Znaczniki czasu: cztery czasy MACB
+
+### Co znaczą litery
 
 Narzędzia śledcze opisują czasy pliku czterema literami:
 
 - **M, modified (zmodyfikowano):** kiedy ostatnio zapisano zawartość.
-- **A, accessed (dostęp):** kiedy plik ostatnio odczytano.
-- **C, changed (zmiana metadanych):** kiedy zmieniły się metadane (w NTFS rekord MFT, w Linuksie i-węzeł).
+- **A, accessed (dostęp):** kiedy plik ostatnio odczytano lub otwarto.
+- **C, changed (zmiana metadanych):** kiedy zmieniły się metadane pliku. W NTFS to rekord MFT; w Linuksie i-węzeł
+  (uprawnienia, właściciel, dowiązania). Nie każdy system plików go ma.
 - **B, born (utworzono):** kiedy plik utworzono.
 
 > [!WARNING]
-> W Linuksie **ctime to nie czas utworzenia**. To czas ostatniej zmiany i-węzła. Mylenie ich to klasyczny błąd
-> początkujących.
+> W Linuksie **ctime to nie czas utworzenia**, choć litera „c” to sugeruje. To czas ostatniej zmiany i-węzła. Mylenie
+> ich to jeden z najczęstszych błędów początkujących w informatyce śledczej Linuksa.
 
 ### NTFS trzyma dwa komplety
 
-Plik w NTFS ma swoje cztery czasy dwa razy: w **$STANDARD_INFORMATION** ($SI) i w **$FILE_NAME** ($FN). Windows
-pokazuje czasy z $SI. Każdy program z odpowiednim dostępem może je ustawić, a atakujący wykorzystują to, żeby nowy plik
-wyglądał na stary: **timestomping** (ATT&CK T1070.006). Zmiana $FN jest dużo trudniejsza.
+Plik w NTFS ma swoje cztery czasy dwa razy: w **$STANDARD_INFORMATION** ($SI) i w **$FILE_NAME** ($FN). Windows pokazuje
+czasy z $SI — w Eksploratorze plików i w większości narzędzi. Czasy w $FN, piszą inżynierowie wsparcia Microsoftu, są
+aktualizowane rzadziej niż ich odpowiedniki w $SI.
 
-Czas utworzenia w $SI o lata wcześniejszy niż w $FN to więc klasyczne pytanie do zadania. To nie dowód: programy
-ustawiają czasy plików także z uczciwych powodów.
+Ta różnica ma znaczenie, bo czasy w $SI programy mogą ustawić na dowolne. Windows pozwala każdemu programowi
+z odpowiednim dostępem zmienić czas utworzenia, dostępu i zapisu pliku. Atakujący wykorzystują to, żeby nowy plik
+wyglądał na stary: MITRE ATT&CK nazywa tę sztuczkę **timestomping** (T1070.006), czyli fałszowaniem znaczników czasu.
+
+| Czasy w | Czego wymaga ich zmiana |
+|---|---|
+| $SI | Prostego wywołania API |
+| $FN | Zwykle dostępu do jądra albo przeniesienia lub zmiany nazwy pliku |
+
+Czas utworzenia w $SI o lata wcześniejszy niż czas utworzenia w $FN to więc klasyczne pytanie do zadania. Samo w sobie
+nie jest dowodem. Niektórzy atakujący zmieniają oba komplety, a każdy program z prawem zmiany znaczników czasu może to
+zrobić, także z uczciwych powodów. Jak rzetelnie to wychwytywać — w temacie o wykrywaniu zacierania śladów, dalej na
+ścieżce.
 
 ### Czasy, którym nie można w pełni ufać
 
-Windows często nie aktualizuje czasu ostatniego dostępu, więc najpierw sprawdź ustawienie. FAT zapisuje czas lokalny,
-a czas zapisu tylko z dokładnością do 2 sekund: kopia na pendrivie może „zyskać” do 2 sekund.
+- **Czas dostępu bywa wyłączony albo spóźniony.** NTFS odkłada zapis czasu ostatniego dostępu nawet o godzinę. Od
+  Windows Vista aktualizacje czasu dostępu są domyślnie wyłączone. Od Windows 10 w wersji 1803 NTFS decyduje przy
+  starcie („system managed”, zarządza system). Systemy klienckie włączają aktualizacje tylko po spełnieniu określonych
+  warunków dotyczących rozmiaru woluminu rozruchowego; serwerowe trzymają je wyłączone. Zanim oprzesz się na czasie
+  dostępu, sprawdź ustawienie (`NtfsDisableLastAccessUpdate` w `HKLM\SYSTEM\CurrentControlSet\Control\FileSystem`).
+- **APFS** przy odczycie aktualizuje czas dostępu pliku tylko wtedy, gdy jest wcześniejszy niż czas modyfikacji.
+  Wyjątek to wolumin ustawiony tak, by aktualizował go przy każdym odczycie.
+- **FAT zapisuje czas lokalny.** Plik ze znacznikiem 9:00 na pendrivie nadal pokazuje 9:00, gdy pendrive trafi do
+  strefy czasowej o godzinę do przodu. Więc plik jakby cofa się o godzinę. FAT zapisuje też czas zapisu
+  z dokładnością do 2 sekund, więc kopia na pendrivie może „zyskać” do 2 sekund.
+- **Dokładność bywa różna.** NTFS liczy czas w jednostkach po 100 nanosekund; FAT zapisuje tylko datę ostatniego
+  dostępu, bez godziny.
 
 | System plików | Jakie czasy zapisuje | Dokładność |
 |---|---|---|
@@ -389,117 +490,230 @@ a czas zapisu tylko z dokładnością do 2 sekund: kopia na pendrivie może „z
 
 ## Dziennik zmian $UsnJrnl
 
-NTFS prowadzi dziennik zmian dla każdego woluminu: **dziennik zmian USN**. Mieszka on w folderze systemowym $Extend,
-w pliku $UsnJrnl, a narzędzia śledcze czytają jego strumień o nazwie `$J`. Każdy wpis podaje plik i **Reason**
-(przyczynę) zmiany:
+NTFS prowadzi dziennik zmian dla każdego woluminu: **dziennik zmian USN** (update sequence number). Gdy pliki i foldery
+są dodawane, usuwane i modyfikowane, NTFS dopisuje do niego wpis z nazwą pliku i rodzajem zmiany. Mieszka on
+w folderze systemowym $Extend, w pliku $UsnJrnl. Narzędzia śledcze zwykle proszą o jego strumień o nazwie `$J`.
 
 <!-- pic: usn -->
 
+Każdy wpis ma **Reason** (przyczynę) złożoną z flag. Te spotkasz najczęściej:
+
 | Reason | Flaga | Co znaczy |
 |---|---|---|
-| File create | `0x00000100` | Utworzono |
-| Data extend | `0x00000002` | Dopisano dane |
+| File create | `0x00000100` | Utworzono plik lub folder |
+| Data extend | `0x00000002` | Dopisano do niego dane |
+| Data overwrite | `0x00000001` | Jego dane nadpisano |
 | Rename: old name / new name | `0x00001000` / `0x00002000` | Zmieniono nazwę; jeden wpis ma starą nazwę, drugi nową |
 | Basic info change | `0x00008000` | Zmieniono atrybuty lub znaczniki czasu |
 | Stream change | `0x00200000` | Dodano, usunięto lub przemianowano nazwany strumień |
-| File delete | `0x00000200` | Usunięto |
+| File delete | `0x00000200` | Usunięto plik lub folder |
 | Close | `0x80000000` | Plik zamknięto |
 
-Gdy plik jest otwarty, zmiany zbierają się w jednym wpisie, a przy zamknięciu powstaje ostatni wpis z **Close**.
+NTFS nie pisze nowego wpisu przy każdym zapisie. Gdy plik jest otwarty, zmiany zbierają się w jednym wpisie, a przy
+zamknięciu powstaje ostatni wpis z **Close**. „Data extend | Close” znaczy więc: gdy plik był otwarty, dopisano do
+niego dane, a tutaj go zamknięto.
 
-Dziennik przeżywa pliki, które opisuje: gdy rekord MFT pliku zajął już inny plik, dziennik wciąż może zawierać nazwę
-pliku i jego historię. NTFS przycina najstarsze wpisy, więc zabezpieczaj dziennik wcześnie.
+### Do czego się przydaje
+
+Dziennik istnieje osobno od plików, które opisuje. Nawet gdy rekord MFT usuniętego pliku zajął inny plik, dziennik
+wciąż może zawierać nazwę pliku i numer jego rekordu. A także jego historię: utworzony, przemianowany, zapisany,
+usunięty. Odnotowuje też zmiany nazw, dlatego to jeden z najlepszych sposobów, by śledzić plik, który
+zmienił nazwę, żeby się ukryć.
+
+### Jego granice
+
+Dziennik ma maksymalny rozmiar. Gdy przekroczy go o dodatkowy zapas, NTFS przycina najstarsze wpisy. To, jak daleko
+wstecz sięga, zależy od tego, jak intensywnie używany jest wolumin, więc zabezpieczaj go wcześnie.
 
 > [!NOTE]
-> NTFS prowadzi też **$LogFile**, dziennik do odtwarzania po awarii. Narzędzia też potrafią szukać w nim niedawnych
-> zmian.
+> NTFS ma drugi dziennik, **$LogFile**. To nie jest historia dla ludzi: NTFS zapisuje go, żeby po awarii dokończyć
+> albo wycofać zmiany. Narzędzia śledcze i tak potrafią go rozbierać w poszukiwaniu niedawnych zmian, ale to temat na
+> dalej na ścieżce.
 
 ## Alternatywne strumienie danych
 
-W NTFS plik może mieć kilka **strumieni** zawartości. Główny nie ma nazwy; dodatkowe nazwane to **alternatywne
-strumienie danych**, zapisywane jako `plik:strumień`. Eksplorator plików pokazuje rozmiar tylko głównego strumienia,
-więc plik, który wygląda na pusty, może nieść obok megabajty.
+W NTFS zawartość pliku to **strumień**, a plik może ich mieć kilka. Każdy plik ma główny strumień bez nazwy. Obok
+niego można dodać kolejne strumienie, każdy z własną nazwą: **alternatywne strumienie danych** (alternate data
+streams, ADS). Pełna nazwa strumienia to `plik:strumień`, więc `price-list.xlsx:Zone.Identifier` to strumień
+Zone.Identifier pliku `price-list.xlsx`.
+
+Rozmiar pliku w Eksploratorze plików to rozmiar wyłącznie głównego strumienia. Plik, który wygląda na pusty, może nieść
+megabajty w strumieniu obok.
 
 <!-- pic: streams -->
 
-Gdy przeglądarka zapisuje pobrany plik, dodaje strumień o nazwie **Zone.Identifier**, tzw. Mark of the Web („znak
-sieci”). `ZoneId=3` oznacza internet, **HostUrl** to adres, skąd pobrano plik, a **ReferrerUrl** — strona, która do
-niego prowadziła. To może powiedzieć, skąd wziął się podejrzany plik. Ale te pola może zapisać każdy program, więc
-traktuj je jak twierdzenie do sprawdzenia.
+### Mark of the Web: Zone.Identifier
 
-Eksplorator ich nie pokazuje, więc strumienie to też znana kryjówka (ATT&CK T1564.004). Zobaczysz je przez `dir /r`,
-`Get-Item -Stream *` albo narzędzie **Streams** z Sysinternals.
+Gdy przeglądarka zapisuje pobrany plik na NTFS, dodaje strumień o nazwie **Zone.Identifier**, tzw. Mark of the Web
+(„znak sieci”). To kilka wierszy tekstu:
+
+| Wiersz | Co mówi |
+|---|---|
+| `ZoneId=3` | Plik pochodzi ze strefy „Internet” |
+| **HostUrl** | Skąd pobrano plik |
+| **ReferrerUrl** | Strona, która do niego prowadziła |
+
+Te pola zapisują Edge i Chrome, a także programy Office i archiwizatory takie jak WinRAR.
+
+Dla śledztwa to złoto: może powiedzieć, skąd wziął się podejrzany plik. Własne wskazówki Microsoftu dla łowców
+zagrożeń dodają zastrzeżenie: te pola może zapisać każdy program, więc traktuj je jak twierdzenie do sprawdzenia, a nie
+jak dowód.
+
+### Kryjówka
+
+Eksplorator plików ich nie pokazuje, więc alternatywne strumienie danych to znana kryjówka. MITRE ATT&CK opisuje tę
+technikę jako T1564.004, z przykładami prawdziwego złośliwego oprogramowania, które trzyma w strumieniach ładunki
+i ustawienia. Żeby zobaczyć strumienie, użyj `dir /r` w wierszu polecenia, `Get-Item -Stream *` w PowerShell albo
+narzędzia **Streams** z pakietu Sysinternals Microsoftu.
 
 > [!WARNING]
-> FAT32 i exFAT nie mają strumieni. Skopiuj plik na taki pendrive, a jego strumienie przepadną, razem z Mark of the
-> Web.
+> FAT32 i exFAT nie mają strumieni. Skopiuj plik na pendrive z FAT32 lub exFAT, a jego strumienie przepadną, razem
+> z Mark of the Web. Brak Zone.Identifier nie dowodzi, że pliku nie pobrano.
 
-Na Macu pliki mają zamiast tego **atrybuty rozszerzone**. Pierwszy do sprawdzenia to **com.apple.quarantine**: ustawia
-go aplikacja, która pobrała plik, a sprawdza Gatekeeper (`xattr -l`). Apple nie dokumentuje jego formatu, więc czytaj
-go jak trop.
+### Na Macu: atrybuty rozszerzone
+
+macOS ma podobny pomysł: **atrybuty rozszerzone**, dodatkowe nazwane wartości zapisane razem z plikiem. Pierwszy, na
+który patrzą biegli, to **com.apple.quarantine**. Może go ustawić aplikacja, która pobrała plik, a Gatekeeper sprawdza
+go przed uruchomieniem aplikacji. Zobaczysz go poleceniem `xattr -l`. Apple nie dokumentuje formatu tej wartości, więc
+czytaj ją jak trop, a nie jak samodzielny dowód.
 
 ## FAT32 i exFAT: systemy plików pendrive'ów
 
-**FAT32** jest stary i prosty. Tablica alokacji plików ma jeden wpis na każdy klaster, a wpis wskazuje następny klaster
-pliku, więc klastry pliku tworzą łańcuch. 32-bajtowy **wpis katalogu** zawiera krótką nazwę, znaczniki czasu, pierwszy
-klaster i rozmiar. Pole rozmiaru ma 32 bity, więc żaden plik nie osiąga 4 GiB.
+### FAT32
 
-**exFAT** pozwala na bardzo duże pliki i dyski. **Mapa bitowa przydziału** mówi, które klastry są zajęte. Plik to
-**zestaw wpisów katalogu**, zaczynający się od wpisu File (typ `85h`). Każdy czas ma **przesunięcie względem UTC**, co
-naprawia problem FAT ze strefami czasowymi, o ile urządzenie, które zapisało plik, wypełniło to pole.
+FAT jest stary i prosty. Wolumin FAT32 ma trzy główne części:
+
+- **sektor rozruchowy**, który opisuje wolumin;
+- **tablicę alokacji plików** (FAT) z jednym wpisem na każdy klaster. Wpis zawiera numer następnego klastra pliku,
+  znacznik końca łańcucha albo 0 dla wolnego klastra. Klastry pliku tworzą łańcuch, który śledzi się w tablicy;
+- **wpisy katalogu** po 32 bajty: krótka nazwa, atrybuty, data i czas utworzenia, zapisu i dostępu, pierwszy klaster
+  i rozmiar.
+
+Pole rozmiaru ma 32 bity, więc pojedynczy plik nie może osiągnąć 4 GiB. Dlatego duże pliki wideo wymagają exFAT albo
+NTFS.
+
+### exFAT
+
+exFAT zachowuje prostotę FAT, ale pozwala na bardzo duże pliki i dyski: rozmiary mają 64 bity, a klastry mogą mieć do
+32 MB. Kilka rzeczy działa inaczej niż w FAT32:
+
+- **Mapa bitowa przydziału** mówi, które klastry są zajęte: 1 — zajęty, 0 — wolny.
+- Plik opisuje **zestaw wpisów katalogu**:
+  - wpis File (typ `85h`) ze znacznikami czasu;
+  - wpis Stream Extension z rozmiarem i pierwszym klastrem;
+  - wpisy File Name po 15 znaków, łącznie do 255 znaków.
+- Gdy plik leży w jednym ciągłym odcinku klastrów, exFAT tak go oznacza i w ogóle nie używa dla niego FAT. Wtedy
+  pierwszy klaster i rozmiar wystarczą, żeby znaleźć cały plik.
+- Każdy czas jest zapisany jako lokalny **z przesunięciem względem UTC**, w krokach co 15 minut. Flaga mówi, czy to
+  przesunięcie jest ważne. To naprawia problem FAT ze strefami czasowymi, o ile urządzenie, które
+  zapisało plik, wypełniło to pole.
+- Numer seryjny woluminu ma z założenia powstawać z daty i godziny formatowania.
+
+### Czego nie zapisują
+
+Ani FAT32, ani exFAT nie mają dziennika, właścicieli plików, twardych dowiązań ani alternatywnych strumieni danych.
+Z uprawnień mają tylko kilka flag, takich jak „tylko do odczytu” i „ukryty”.
 
 > [!NOTE]
-> Ani FAT32, ani exFAT nie mają dziennika, właścicieli plików ani alternatywnych strumieni danych. Pendrive nie
-> powie, kto skopiował plik: do tego patrzy się na komputer, do którego go podłączono.
+> Pendrive nie powie, który użytkownik skopiował plik. Do tego patrzy się na komputer, do którego go podłączono — to
+> temat o śladach aktywności użytkownika w Windowsie, dalej na ścieżce.
 
 ## ext4 w Linuksie
 
-ext4 trzyma metadane pliku w **i-węźle** (inode, domyślnie 256 bajtów): właściciela, uprawnienia, rozmiar, znaczniki
-czasu i miejsce, w którym leżą bloki danych. Wpis katalogu zawiera tylko nazwę i numer i-węzła (pokazuje go `ls -i`).
+### I-węzły
 
-I-węzeł ma `atime`, `mtime`, `ctime`, `crtime` (utworzenie) i `dtime` (usunięcie). `stat` we współczesnym Linuksie
-pokazuje czas utworzenia jako **Birth**; starsze narzędzia mogą go nie widzieć. **Dziennik** zmian metadanych w ext4
-może zawierać starsze kopie i-węzłów.
+ext4 to standardowy system plików w wielu systemach Linux. Jak inne uniksowe systemy plików trzyma metadane pliku
+w **i-węźle** (inode): właściciela, uprawnienia, rozmiar, znaczniki czasu i miejsce, w którym leżą bloki danych. Wpis
+katalogu zawiera nazwę i numer i-węzła. I-węzły są ponumerowane, a `ls -i` pokazuje numer pliku.
+
+- Domyślny rozmiar i-węzła to **256 bajtów**.
+- Położenie danych zapisuje się jako **ekstenty**: „kolejne 300 bloków, zaczynając od bloku 52 000” zamiast listy
+  każdego bloku.
+- Bloki mają zwykle **4 096 bajtów**.
+
+### Znaczniki czasu w ext4
+
+I-węzeł w ext4 ma `atime` (dostęp), `mtime` (modyfikacja zawartości), `ctime` (zmiana i-węzła), `crtime`
+(utworzenie) i `dtime` (usunięcie). Dokumentacja jądra zaznacza, że stare wywołanie `stat()` nie zwraca crtime ani
+dtime. Nowsze `statx()` zwraca czas utworzenia. Dlatego `stat` we współczesnym Linuksie pokazuje wiersz **Birth**,
+a starsze narzędzia mogą go nie widzieć.
+
+### Dziennik
+
+ext4 zapisuje zmiany przez **dziennik**, żeby awaria nie zostawiła systemu plików w połowie aktualizacji. Domyślnie
+przez dziennik przechodzą tylko metadane, a nie zawartość plików. Dla informatyki śledczej ważne jest to, że dziennik
+może zawierać kopie i-węzłów. To jedno z miejsc, w których szukają narzędzia do odzyskiwania.
 
 ## APFS na urządzeniach Apple
 
-Apple File System jest domyślny od iOS 10.3 i macOS High Sierra (10.13). Nigdy nie zmienia danych w miejscu: zmieniony
-obiekt trafia w nowe miejsce. Wynikają z tego dwie funkcje:
+Apple File System zastąpił HFS Plus jako domyślny system plików w iOS 10.3 i macOS High Sierra (10.13). Partycja
+zawiera jeden **kontener**, a kontener kilka **woluminów**, które dzielą jego wolne miejsce.
 
-- **Migawki** (snapshots) to widoki całego woluminu tylko do odczytu. Time Machine co godzinę robi lokalne migawki,
-  gdy kopie zapasowe tworzą się automatycznie, i trzyma je do 24 godzin. Usunięty plik może nadal być w migawce.
-- **Klony** to kopie, które dzielą te same bloki, dopóki jedna z nich się nie zmieni.
+### Kopiowanie przy zapisie, migawki i klony
 
-Na Macu z Apple silicon albo z układem T2 wbudowany dysk jest zawsze zaszyfrowany, nawet przy wyłączonym FileVault.
-iPhone daje każdemu plikowi osobny klucz. Surowa kopia kości flash bez tych kluczy jest bezużyteczna, więc biegli
-pracują przez samo urządzenie.
+APFS nigdy nie zmienia danych na dysku w miejscu. Zmieniony obiekt zawsze trafia w nowe miejsce i tak APFS chroni się
+przed skutkami awarii (copy-on-write, kopiowanie przy zapisie). Wynikają z tego dwie funkcje i obie mają znaczenie dla
+biegłego:
+
+- **Migawki** (snapshots) to widoki całego woluminu z jednej chwili, tylko do odczytu. Time Machine co godzinę robi
+  lokalne migawki na dyskach z APFS, gdy włączone jest **Back Up Automatically**. Trzyma je do 24 godzin albo do
+  chwili, gdy zabraknie miejsca. Plik usunięty po wykonaniu migawki może nadal w niej być.
+- **Klony** to kopie, które dzielą te same bloki, dopóki jedna z nich się nie zmieni. Dwie „kopie” pliku mogą być na
+  dysku jednym zestawem bloków.
+
+### Znaczniki czasu
+
+APFS przechowuje dla każdego pliku czas utworzenia, modyfikacji, zmiany atrybutów i dostępu, wszystkie liczone
+w nanosekundach od 1 stycznia 1970 roku UTC.
+
+### Szyfrowanie
+
+Na Macu z Apple silicon albo z układem T2 wbudowany dysk jest zaszyfrowany nawet przy wyłączonym FileVault. Klucz jest
+wtedy chroniony tylko sprzętowym identyfikatorem układu. iPhone idzie dalej — osobny klucz dla każdego pliku. Surowa
+kopia kości flash bez tych kluczy jest bezużyteczna, więc biegli pracują przez samo urządzenie. To już sprawa
+informatyki śledczej macOS i urządzeń mobilnych, dalej na ścieżce.
 
 > [!NOTE]
-> Na starszych Makach bez układu T2 i na nośnikach zewnętrznych dane zapisane i usunięte *przed* włączeniem FileVault
-> nie są zaszyfrowane. Mogą dać się odzyskać.
+> Apple podaje jeden wyjątek: starsze Maki bez układu T2, dyski, które nie były fabrycznie w Macu, i nośniki
+> zewnętrzne. Tam dane zapisane i usunięte *przed* włączeniem FileVault nie są zaszyfrowane i mogą dać się odzyskać
+> narzędziami śledczymi.
 
 ## Przestrzeń slack i przestrzeń nieprzydzielona
 
-Plik prawie nigdy nie wypełnia swojego ostatniego klastra. Nieużywana reszta to **przestrzeń slack pliku** (file
-slack): przestrzeń między końcem pliku a końcem jego ostatniego klastra.
+Plik prawie nigdy nie wypełnia swojego ostatniego klastra dokładnie. Nieużywana część tego klastra to **przestrzeń
+slack pliku** (file slack). NIST definiuje ją jako przestrzeń między logicznym końcem pliku a końcem ostatniej
+jednostki alokacji tego pliku.
 
 <!-- pic: slack -->
 
-**Przestrzeń nieprzydzielona** to wszystkie klastry, które nie należą do żadnego pliku. Tam żyją dalej usunięte pliki,
-w całości albo w kawałkach. Szukanie tam plików po ich zawartości, bez indeksu, nazywa się **wycinaniem plików**
-(carving). Z powodu obu przestrzeni biegli wykonują obraz całego dysku: obraz dysku to kopia bit po bicie, łącznie
-z wolną przestrzenią i przestrzenią slack.
+**Przestrzeń nieprzydzielona** to wszystkie klastry, które nie należą obecnie do żadnego pliku. To tam żyją dalej
+usunięte pliki: w całości, w kawałkach albo częściowo nadpisane nowszymi. Przeszukiwanie jej w poszukiwaniu plików po
+ich zawartości, bez pomocy indeksu, nazywa się **wycinaniem plików** (carving). Jak robić to dobrze — w temacie
+o odzyskiwaniu usuniętych danych, dalej na ścieżce.
+
+Obie są powodem, dla którego biegli wykonują obraz całego dysku, a nie kopiują widocznych plików. NIST definiuje obraz
+dysku jako kopię nośnika bit po bicie, łącznie z wolną przestrzenią i przestrzenią slack.
 
 ## Co naprawdę się dzieje, gdy usuwasz plik
 
-Na dysku twardym usunięcie pliku zwykle nie kasuje jego zawartości. System plików oznacza plik jako usunięty, a jego
-miejsce jako wolne.
+Przegląd informatyki śledczej NIST z 2022 roku mówi wprost. Gdy plik zostaje usunięty, system plików zwykle nie
+kasuje jego zawartości z dysku twardego. Oznacza plik jako usunięty i dopisuje jego miejsce do listy miejsca, którego
+można znów użyć. Właśnie na tym opierają się narzędzia śledcze.
 
-**Kosz** nie robi nawet tego. Eksplorator plików przenosi plik do ukrytego folderu `$Recycle.Bin`, do podfolderu
-nazwanego [SID-em](/pl/roadmap/topics/windows-basics/#sid-numer-za-nazwą) użytkownika. Plik `$R` przechowuje
-zawartość, a plik `$I` pierwotną ścieżkę i czas usunięcia.
+### Kosz
+
+Usunięcie pliku w Eksploratorze plików zwykle wcale go nie usuwa. Plik trafia do ukrytego folderu `$Recycle.Bin` na
+tym samym dysku, do podfolderu nazwanego
+[SID-em](/pl/roadmap/topics/windows-basics/#sid-numer-za-nazwą) użytkownika. Tam staje się dwoma plikami:
+
+- plikiem `$R` z zawartością;
+- plikiem `$I` z pierwotną ścieżką i czasem usunięcia.
+
+Kosz (Recycle Bin) potrafi więc powiedzieć, kto co usunął i kiedy.
 
 <!-- pic: delete -->
+
+### System plików po systemie plików
 
 | System plików | Co zmienia usunięcie | Co zwykle zostaje, dopóki miejsce nie zostanie zajęte |
 |---|---|---|
@@ -508,17 +722,46 @@ zawartość, a plik `$I` pierwotną ścieżkę i czas usunięcia.
 | exFAT | Bit „w użyciu” we wpisach jest zerowany (`85h` zmienia się w `05h`); klastry są zwalniane w mapie bitowej | Nazwa, rozmiar i pierwszy klaster; dla ciągłego pliku wszystko, czego trzeba, by go znaleźć |
 | ext4 | Liczba dowiązań i rozmiar spadają do 0, ekstenty są wymazywane, ustawiany jest czas usunięcia | Właściciel, uprawnienia, czasy utworzenia i usunięcia; zawartość w blokach |
 
-W testach narzędzi prowadzonych przez NIST na NTFS udało się odzyskać wszystkie usunięte pliki testowe, a na FAT
-ustalić tylko pierwszy klaster pliku. Tak wygląda przypadek ext4 na prawdziwym testowym systemie plików: plik
-o rozmiarze 23 bajtów usunięty poleceniem `rm`:
+Dlaczego te różnice mają znaczenie, widać w testach narzędzi prowadzonych przez NIST:
+
+- Na NTFS narzędzia odzyskały wszystkie usunięte pliki testowe.
+- Na FAT z tego, co zostało, dało się ustalić tylko pierwszy klaster usuniętego pliku.
+- Obsługa exFAT, ext3 i ext4 bywała niepełna.
+
+Podręcznik e2fsprogs mówi to samo o ext3 i ext4 z drugiej strony. Po usunięciu bloki danych i-węzła nie są już
+dostępne przez sam i-węzeł.
+
+> [!NOTE]
+> W exFAT wyzerowany bit „w użyciu” znaczy, że wpis może zostać ponownie użyty. Zwykle dlatego, że plik usunięto, ale
+> nie zawsze, więc sprawdź to, zanim napiszesz w raporcie „usunięty”.
+
+Tak to wygląda w ext4 na prawdziwym testowym systemie plików: plik o rozmiarze 23 bajtów zapisano, a potem usunięto
+poleceniem `rm`.
 
 <!-- pic: ext4del -->
 
-W Linuksie plik, który jakiś program wciąż trzyma otwarty, istnieje, dopóki program go nie zamknie. Dlatego biegły
-wciąż może skopiować usunięty plik działającego programu z [`/proc`](/pl/roadmap/topics/linux-basics/#zaglądamy-do-proc).
+### Linux: usunięty plik, który wciąż jest otwarty
 
-**Na SSD usunięte dane żyją krótko.** Poleceniem **TRIM** system mówi dyskowi, które bloki są wolne, a dysk później je
-kasuje. Windows robi to domyślnie. Na SSD wykonuj obraz jak najwcześniej.
+W Linuksie `rm` usuwa nazwę. Jeśli to była ostatnia nazwa pliku i żaden program nie trzyma go otwartego, plik zostaje
+usunięty, a jego miejsce można znów wykorzystać. Ale jeśli jakiś program wciąż ma plik otwarty, plik istnieje, dopóki
+program go nie zamknie. Tak działający program może usunąć własny plik i dalej pracować. I tak biegły wciąż może go
+skopiować z [`/proc`](/pl/roadmap/topics/linux-basics/#zaglądamy-do-proc).
+
+### SSD i TRIM
+
+Na SSD usunięte dane żyją znacznie krócej. Gdy system plików zwalnia miejsce, system operacyjny może powiadomić o tym
+dysk poleceniem **TRIM** (UNMAP na dyskach SCSI). Dysk później kasuje te bloki, kiedy mu pasuje.
+
+- **Windows** domyślnie wysyła takie „powiadomienia o usunięciu” na NTFS. Pokazuje to
+  `fsutil behavior query DisableDeleteNotify`: 0 oznacza, że są włączone.
+- **Linux** może robić TRIM przy każdym usunięciu z opcją montowania `discard` albo partiami poleceniem `fstrim`.
+  W Ubuntu 24.04 `fstrim.timer` uruchamia się raz w tygodniu.
+
+Przegląd NIST dodaje skutek dla obrazowania. Dwa skróty (hashe) tego samego SSD mogą się nie zgadzać, jeśli za
+pierwszym razem zwolnione przez TRIM dane nie były jeszcze skasowane.
+
+> [!TIP]
+> Na SSD usunięty plik to wyścig z czasem, więc wykonuj obraz jak najwcześniej.
 
 ## Jak to wygląda w pracy
 
@@ -539,24 +782,37 @@ $MFT  record 81437  $DATA: 3 runs
 $MFT  record 81437  Zone.Identifier: HostUrl=https://files.example.com/…
 ```
 
-1. **08:14:05, File create i Stream change:** plik pojawił się z Zone.Identifier i adresem pobrania. Wygląda to na
-   pobranie przez przeglądarkę; sprawdź też historię przeglądarki.
+Czytamy od góry:
+
+1. **08:14:05, File create i Stream change:** plik się pojawił, a w tej samej chwili dodano do niego nazwany strumień.
+   Rekord wciąż zawiera ten strumień — Zone.Identifier z adresem pobrania: wygląda to na pobranie przez przeglądarkę.
+   Te pola może zapisać każdy program, więc sprawdź też historię przeglądarki.
 2. **08:20:41, Basic info change:** coś zmieniło atrybuty albo znaczniki czasu pliku.
-3. **Dwa czasy „born”:** $SI mówi: styczeń 2023, $FN: chwila File create. To pasuje do timestompingu. Znajdź program,
-   który działał o 08:20:41.
-4. **08:31:17, File delete | Close:** plik usunięto. Brak pasującego pliku `$I` sugerowałby, że ominął Kosz.
-5. **„in use: no”, klastry wciąż wymienione:** rekord zwolniono, ale jeszcze nie zajęto, więc nadal mówi, które
-   klastry trzymały zawartość. Na SSD z TRIM mogą już być puste.
+3. **Dwa czasy „born”:** $SI mówi: styczeń 2023, $FN: 12 listopada 2026, chwila File create. Czas, który pokazałby
+   Eksplorator plików, cofnięto o ponad trzy lata. To pasuje do timestompingu. Nie mówi jednak jeszcze, kto i po co to
+   zrobił: znajdź program, który działał o 08:20:41.
+4. **08:31:17, File delete | Close:** plik usunięto. Jeśli w Koszu nie ma pasującego pliku `$I`, sugeruje to, że plik
+   do niego nie trafił: Shift+Delete, wiersz polecenia albo skrypt.
+5. **„in use: no”, sequence 7, klastry wciąż wymienione:** rekord zwolniono (jego numer sekwencyjny rośnie za każdym
+   razem), ale jeszcze nie zajęto. Więc nadal mówi, które klastry trzymały zawartość. Na dysku twardym mogą ją wciąż
+   trzymać. Na SSD z włączonym TRIM mogą już być puste: sprawdź, zanim cokolwiek obiecasz.
 
 Gdzie to się przydaje:
 
-- **Analitycy informatyki śledczej** budują takie osie czasu niemal w każdej sprawie z Windows.
-- **Osoby reagujące na incydenty** widzą w dzienniku, co atakujący utworzył, przemianował i usunął.
-- **Śledczy zajmujący się cyberprzestępczością** muszą wiedzieć, co pendrive'y zapisują, a czego nie.
+- **Analitycy informatyki śledczej** budują takie osie czasu z MFT i dziennika niemal w każdej sprawie z Windows.
+  Odzyskują też usunięte pliki z tego, co zostawił system plików.
+- **Osoby reagujące na incydenty** widzą w dzienniku, co atakujący utworzył, przemianował i usunął, często na kilka
+  godzin przed tym, jak ktoś to zauważył.
+- **Łowcy zagrożeń** szukają alternatywnych strumieni danych, w których jest coś więcej niż Mark of the Web.
+- **Analitycy SOC** czytają Zone.Identifier, żeby zobaczyć, skąd pobrano podejrzany plik.
+- **Śledczy zajmujący się cyberprzestępczością** pracują z pendrive'ami i kartami SD i muszą wiedzieć, co FAT32 i exFAT zapisują,
+  a czego nie.
 
 ## Spróbuj samodzielnie
 
-Około piętnastu minut na każdy system. Nic się nie zmieni poza plikiem testowym, który usuniesz na końcu.
+Około piętnastu minut na każdy system. Zajrzysz do ustawień własnego systemu plików, utworzysz mały plik testowy
+i zobaczysz, co system plików przechowuje i co naprawdę robi usunięcie. Nic się nie zmieni poza plikami testowymi,
+które usuniesz na końcu.
 
 > [!NOTE]
 > Polecenia i to, co wypisują, są podane po angielsku. Jeśli twój system jest po polsku, niektóre komunikaty i nazwy
@@ -564,7 +820,8 @@ Około piętnastu minut na każdy system. Nic się nie zmieni poza plikiem testo
 
 <!-- for: windows -->
 
-Otwórz PowerShell **jako administrator** (bez tego `fsutil` nie działa) i uruchamiaj po kolei:
+Otwórz PowerShell **jako administrator** (kliknij prawym przyciskiem **Windows PowerShell** albo **Terminal** w menu
+Start i wybierz **Run as administrator**, po polsku **Uruchom jako administrator**). Bez tego `fsutil` nie działa. Potem uruchamiaj po kolei:
 
 ```powershell
 Set-Location $env:TEMP
@@ -581,12 +838,20 @@ Remove-Item evidence.txt
 fsutil usn readjournal C: | Select-String "evidence.txt" -Context 0,6
 ```
 
-1. `Get-Item -Stream *` pokazuje dwa strumienie w jednym pliku: `:$DATA` i `notes`.
-2. Znacznik pobranego pliku odczytasz poleceniem `Get-Content "$env:USERPROFILE\Downloads\<nazwa pliku>" -Stream Zone.Identifier`.
-3. `ntfsinfo` pokazuje **Bytes Per Cluster** i **Bytes Per FileRecord Segment**.
-4. `disablelastaccess`: 0 lub 2 — aktualizacje czasu dostępu są włączone, 1 lub 3 — wyłączone. `DisableDeleteNotify`:
-   0 oznacza, że TRIM jest włączony.
-5. Dziennik pokazuje utworzenie twojego pliku, jego nowy strumień i **File delete | Close**, choć pliku już nie ma.
+Na co patrzeć:
+
+1. **Dwa strumienie w jednym pliku:** `Get-Item -Stream *` pokazuje `:$DATA` (główny strumień) i `notes`, każdy z własną
+   długością. Eksplorator plików pokazałby tylko pierwszy.
+2. **Twoje pobrane pliki:** wybierz plik z listy i odczytaj jego znacznik poleceniem
+   `Get-Content "$env:USERPROFILE\Downloads\<nazwa pliku>" -Stream Zone.Identifier`. Szukaj `ZoneId=3` i `HostUrl`.
+3. **`ntfsinfo`:** znajdź **Bytes Per Cluster** (najpewniej 4096) i **Bytes Per FileRecord Segment** (1024 albo 4096
+   na dysku z natywnymi sektorami po 4 KB).
+4. **`disablelastaccess`:** wartość to para flag: 1 oznacza, że aktualizacje czasu dostępu są wyłączone, 2 — że Windows
+   decyduje przy starcie („system managed”). Czyli 0 lub 2: włączone; 1 lub 3: wyłączone.
+5. **`DisableDeleteNotify`:** 0 oznacza, że Windows wysyła TRIM do dysków SSD.
+6. **Dziennik:** odczyt całego dziennika może potrwać minutę. Każde trafienie to wpis z **File name**, a dalej
+   **Reason** i **Time stamp**. Powinno się znaleźć utworzenie twojego pliku, dodanie strumienia i **File delete |
+   Close**, choć pliku już nie ma.
 
 <!-- for: macos -->
 
@@ -602,16 +867,23 @@ ls -l@ ~/Downloads | head -20
 rm evidence.txt
 ```
 
-1. **File System Personality:** najpewniej **APFS**, a `diskutil apfs list` pokazuje jeden kontener z kilkoma
-   woluminami.
-2. Jeśli Time Machine robi kopie automatycznie, zobaczysz migawki o nazwach `com.apple.TimeMachine.…local`.
-3. Cztery czasy nowego pliku to ta sama sekunda.
-4. Pliki z `@` mają atrybuty rozszerzone. `xattr -l ~/Downloads/<nazwa pliku>` pokazuje `com.apple.quarantine`.
+Na co patrzeć:
+
+1. **File System Personality:** najpewniej **APFS**.
+2. **`diskutil apfs list`:** jeden kontener z kilkoma woluminami, które dzielą jego wolne miejsce. Spójrz na ich role,
+   np. System i Data.
+3. **Migawki:** jeśli Time Machine robi kopie automatycznie, zobaczysz nazwy w rodzaju
+   `com.apple.TimeMachine.…local`. Każda to cały wolumin, „zamrożony” w tamtej chwili.
+4. **Cztery czasy:** czas utworzenia, modyfikacji, zmiany metadanych i dostępu nowego pliku, wszystkie w tej samej
+   sekundzie.
+5. **Atrybuty rozszerzone:** pliki z `@` po uprawnieniach mają atrybuty rozszerzone, wypisane pod każdym plikiem.
+   Wybierz pobrany plik i uruchom `xattr -l ~/Downloads/<nazwa pliku>`, żeby zobaczyć `com.apple.quarantine`.
 
 <!-- for: linux -->
 
-Testowy system plików o rozmiarze 64 MB w jednym pliku pokaże usuwanie na własne oczy. Do montowania potrzebne jest
-`sudo`. Uruchamiaj po kolei:
+Tu zobaczysz usuwanie na własne oczy — w testowym systemie plików o rozmiarze 64 MB, który mieści się w jednym pliku.
+Do montowania potrzebne jest `sudo`. Pełne ścieżki do `mkfs.ext4` i `debugfs` działają nawet tam, gdzie `/usr/sbin`
+nie ma w PATH, jak w Debianie. Uruchamiaj po kolei:
 
 ```sh
 cd /tmp
@@ -640,14 +912,20 @@ grep -a -c "Meeting moved" lab.img
 rm -r lab lab.img
 ```
 
-1. `stat` pokazuje **Inode** pliku (najpewniej 12; jeśli nie, wpisz swój numer) i jego czas **Birth**.
-2. `debugfs` pokazuje usunięty i-węzeł: **Links: 0**, **Size: 0**, bez ekstentów, z **crtime** i **dtime**.
-3. Pierwszy `grep` wypisuje `1`: pliku nie ma w żadnym indeksie, ale jego tekst wciąż jest w obrazie.
-4. Po `fstrim` wypisuje `0`. Tak SSD może potraktować usunięty plik.
+Na co patrzeć:
+
+1. **`stat`:** **Inode** pliku (najpewniej 12, pierwszy wolny dla plików) i jego cztery czasy, łącznie z **Birth**.
+   Jeśli twój i-węzeł ma inny numer niż 12, wpisz go w poleceniu `debugfs`.
+2. **`debugfs`:** usunięty i-węzeł wciąż tam jest, z **Links: 0**, **Size: 0**, bez ekstentów, z **crtime**
+   i **dtime**. `debugfs` otwiera obraz tylko do odczytu, chyba że dodasz `-w`.
+3. **Pierwszy `grep`:** wypisuje `1`. Pliku nie ma w żadnym indeksie, ale jego tekst wciąż jest w obrazie.
+4. **Drugi `grep`:** po `fstrim` wypisuje `0`. TRIM powiedział pamięci masowej pod systemem plików, że te bloki są wolne,
+   i zostały wyczyszczone. Tak SSD może potraktować usunięty plik.
 
 <!-- /for -->
 
-A teraz pytanie: co da się udowodnić o pliku po pierwszym `grep`, a czego nie?
+A teraz pytanie: co da się udowodnić o pliku po pierwszym `grep`, a czego nie? I dlaczego na SSD
+z TRIM odpowiedź jest zupełnie inna?
 
 ## Sprawdź się
 
@@ -655,13 +933,16 @@ A teraz pytanie: co da się udowodnić o pliku po pierwszym `grep`, a czego nie?
 
 ## Dowiedz się więcej
 
-- [The Sleuth Kit](https://wiki.sleuthkit.org/TSK-Tool-Overview/): darmowe narzędzia, które czytają systemy plików
-  z obrazu. `fls` wypisuje nazwy, także usuniętych plików (po angielsku).
-- [MFTECmd](https://github.com/EricZimmerman/MFTECmd): darmowy parser Erica Zimmermana, który zamienia `$MFT`, `$J`
-  i `$LogFile` w tabele do przeszukiwania (po angielsku).
+- [The Sleuth Kit](https://wiki.sleuthkit.org/TSK-Tool-Overview/): darmowe narzędzia wiersza poleceń, które czytają
+  NTFS, FAT, exFAT i ext z obrazu, warstwa po warstwie. `fls` wypisuje nazwy (także usuniętych plików), a `istat`
+  pokazuje rekord lub i-węzeł (po angielsku).
+- [MFTECmd](https://github.com/EricZimmerman/MFTECmd): darmowy parser `$MFT`, `$J`, `$LogFile` i `$Boot` autorstwa
+  Erica Zimmermana, który zamienia je w tabele do sortowania i przeszukiwania (po angielsku).
 - [Obrazy NIST CFReDS do odzyskiwania usuniętych plików](https://cfreds-archive.nist.gov/dfr-test-images.html): małe
-  obrazy testowe z usuniętymi plikami i tym, co powinno zostać odzyskane (po angielsku).
-- [Specyfikacja exFAT od Microsoftu](https://learn.microsoft.com/windows/win32/fileio/exfat-specification),
-  [dokumentacja jądra Linuksa o ext4](https://docs.kernel.org/filesystems/ext4/inodes.html) i
+  obrazy testowe FAT, exFAT, NTFS i ext z usuniętymi plikami. Dołączono do nich opis tego, co powinno zostać
+  odzyskane (po angielsku).
+- [Specyfikacja exFAT od Microsoftu](https://learn.microsoft.com/windows/win32/fileio/exfat-specification): cały system
+  plików, od sektora rozruchowego po wpisy katalogu, w jednym przystępnym dokumencie (po angielsku).
+- [Dokumentacja jądra Linuksa o ext4](https://docs.kernel.org/filesystems/ext4/inodes.html) i
   [Apple File System Reference](https://developer.apple.com/support/apple-file-system/Apple-File-System-Reference.pdf):
-  struktury na dysku od ich twórców (po angielsku).
+  struktury na dysku prosto od ich twórców (po angielsku).
