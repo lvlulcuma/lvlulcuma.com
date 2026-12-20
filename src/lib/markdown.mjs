@@ -11,6 +11,9 @@
 // 2. Margin notes. The paragraph and its note are wrapped together in <div class="noted">, so wide
 //    screens can show the note beside the paragraph (in the right margin) and smaller ones right after
 //    it. Several notes in a row become one note. A note with nothing before it stays a plain note.
+//    On Roadmap topic pages and guides, "Tip" and "Note" boxes go the same way (the owner's ask, 19 Dec 2026: use
+//    the right side): from 1340px each sits beside the paragraph, list or picture right before it, still a box;
+//    narrower screens show it where it's written. Warnings always stay in the text.
 //
 // 3. Code blocks get a caption bar ("PowerShell", "Terminal", "YAML", …). Shell commands
 //    also get a prompt (PS> or $), drawn by CSS so it isn't copied with the command:
@@ -93,7 +96,12 @@ export const callouts = {
   },
 };
 
-const isSide = (n) => n?.type === "element" && n.tagName === "aside" && [].concat(n.properties?.className ?? []).includes("side");
+const classes = (n) => (n?.type === "element" ? [].concat(n.properties?.className ?? []) : []);
+const isSide = (n) => n?.tagName === "aside" && classes(n).includes("side");
+/** A "Tip" or "Note" box that goes in the right margin on wide screens: on topic pages and guides only. */
+const MARGIN_BOXES = /\/content\/(roadmap\/topics|guides)\//;
+const isBox = (n) => n?.tagName === "aside" && classes(n).includes("callout") && (classes(n).includes("callout-tip") || classes(n).includes("callout-note"));
+const isNoted = (n) => n?.tagName === "div" && classes(n).includes("noted");
 /** Index of the next (d = 1) or previous (d = -1) element among `kids`, skipping line breaks; -1 if none. */
 const step = (kids, i, d) => {
   for (let j = i + d; j >= 0 && j < kids.length; j += d) if (kids[j].type === "element") return j;
@@ -110,7 +118,10 @@ const lines = (s, perLine) => Math.max(1, Math.ceil(s.trim().length / perLine));
 const kidsOf = (n) => (n.children || []).filter((k) => k.type === "element");
 function noteHeight(notes) {
   let h = 12 + 16; // padding above the text, and a gap below it
-  for (const n of notes) for (const p of kidsOf(n)) h += lines(textOf(p), 24) * 21 + 4;
+  for (const n of notes) {
+    if (isBox(n)) h += 22 + 12 + 12; // a box: its tab, its padding and the gap between boxes
+    for (const p of kidsOf(n)) h += lines(textOf(p), 24) * 21 + 4;
+  }
   return h;
 }
 function textHeight(n) {
@@ -120,20 +131,23 @@ function textHeight(n) {
 }
 
 export const sideNotes = {
-  name: "lvlulcuma-side-notes-2",  // change the number when the output changes, so cached pages are rebuilt
+  name: "lvlulcuma-side-notes-3",  // change the number when the output changes, so cached pages are rebuilt
   element: {
     filter: ["aside"],
     visit(node, ctx) {
+      const boxesMove = MARGIN_BOXES.test(String(ctx.fileURL ?? ""));
+      if (isBox(node) && boxesMove) return marginBoxes(node, ctx);
       if (!isSide(node)) return;
       const kids = ctx.parent(node).children, i = ctx.indexOf(node);
       const before = step(kids, i, -1);
-      if (before === -1 || isSide(kids[before])) return; // nothing to sit beside, or taken in by the note before it
+      // Nothing to sit beside, or taken in by the note (or margin box) before it.
+      if (before === -1 || isSide(kids[before]) || (boxesMove && isBox(kids[before]))) return;
       const notes = [node];
       let j = step(kids, i, 1);
       for (; j !== -1 && isSide(kids[j]); j = step(kids, j, 1)) notes.push(kids[j]);
       // The room beside the text: this paragraph and what follows, up to the paragraph of the next note.
       let next = j;
-      while (next !== -1 && !isSide(kids[next])) next = step(kids, next, 1);
+      while (next !== -1 && !isSide(kids[next]) && !(boxesMove && isBox(kids[next]))) next = step(kids, next, 1);
       const stop = next === -1 ? kids.length : step(kids, next, -1);
       let room = textHeight(kids[before]);
       for (let k = j; k !== -1 && k < stop; k = step(kids, k, 1)) room += textHeight(kids[k]);
@@ -143,6 +157,33 @@ export const sideNotes = {
     },
   },
 };
+
+/** "Tip" and "Note" boxes on topic pages and guides: wrapped with what comes right before them, like a margin note,
+ *  but kept as boxes. Boxes in a row sit together, with any margin notes right after them. A box with nothing (or a
+ *  heading) before it, or right after a margin note, stays where it is. */
+function marginBoxes(node, ctx) {
+  const kids = ctx.parent(node).children, i = ctx.indexOf(node);
+  // What's right before the box. A picture's marker (<!-- pic: name -->, replaced by the picture later) counts: the
+  // box then sits beside the picture. Any other marker (a system's box, <!-- for: … -->) keeps the box where it is.
+  let before = i - 1;
+  while (before >= 0 && kids[before].type === "text" && !kids[before].value.trim()) before--;
+  const marker = kids[before]?.type === "raw" || kids[before]?.type === "comment";
+  if (marker && !/^<!--\s*pic:/.test(kids[before].value.trim())) return;
+  if (before === -1 || (!marker && kids[before].type !== "element")) return;
+  if (isBox(kids[before]) || isSide(kids[before]) || isNoted(kids[before])) return;
+  if (!marker && (kids[before].tagName === "aside" || /^h[1-6]$/.test(kids[before].tagName))) return; // a box under a heading stays in the text
+  const boxes = [node];
+  let j = step(kids, i, 1);
+  for (; j !== -1 && (isBox(kids[j]) || isSide(kids[j])); j = step(kids, j, 1)) boxes.push(kids[j]);
+  let next = j;
+  while (next !== -1 && !isSide(kids[next]) && !isBox(kids[next])) next = step(kids, next, 1);
+  const stop = next === -1 ? kids.length : step(kids, next, -1);
+  let room = textHeight(kids[before]);
+  for (let k = j; k !== -1 && k < stop; k = step(kids, k, 1)) room += textHeight(kids[k]);
+  const cls = noteHeight(boxes) <= room ? ["noted", "hang", "noted-box"] : ["noted", "noted-box"];
+  ctx.wrapNode(kids[before], el("div", cls, [el("div", ["noted-boxes"], boxes.map(copy))]));
+  for (const b of boxes) ctx.removeNode(b);
+}
 
 const NAMES = { powershell: "PowerShell", ps1: "PowerShell", bash: "Bash", zsh: "zsh", yaml: "YAML", yml: "YAML", json: "JSON", http: "HTTP", toml: "TOML", ini: "INI" };
 const TERMINAL = ["sh", "shell", "console"];
