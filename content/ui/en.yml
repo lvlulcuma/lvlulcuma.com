@@ -274,8 +274,13 @@ whatToDo: "What to do"
 oneThing: "If you do one thing this week"   # the box under a weekly digest's intro
 weekStories: "This week's stories"   # heading above a weekly digest's stories
 srcs: "Sources"
-srcsMore: "Show {n} more"   # under the first three sources of a breakdown or CWE write-up; opens the rest
-srcsLess: "Show fewer"   # the same fold while it's open; closes it
+srcsMore: "Show {n} more"   # under the first three sources of a long list; opens the rest (with the script on, a button that shows up to 10 more)
+srcsLess: "Show fewer"   # the same fold while it's open, and the script's button that goes back to three
+srcsAll: "Show all"   # script button: every source at once
+srcsShown: "{n} of {total} shown"   # beside the script's buttons
+srcsFind: "Find a source or site"   # the find box above a list of 20 or more sources
+srcsFound: "{n} of {total} sources"   # under the find box while it has text
+srcsNone: "Nothing found."   # the same, when nothing matches
 prevWeek: "Previous week"
 nextWeek: "Next week"
 allWeeks: "All weeks"   # link to the list of every weekly digest (/news/weeks/)

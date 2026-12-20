@@ -297,7 +297,7 @@ Make a folder in `content/news/incidents/` (its name becomes the address, and it
 - `timeline:` dates like `2026-10-14`, or `2026-10` when only the month is known. The page shows them as "14 Oct" or "Oct" (with the year when it isn't the year the incident became public), and events on the same day share one date.
 - `attack:` one step per [MITRE ATT&CK](https://attack.mitre.org) technique, with `tactic`, `id` (like `T1190` or `T1003.001`), its official `name`, and what the attackers did. The ID links to the technique's page.
 - `detect:`, `check:` and `unknown:` are short lists. `jobs:` and `topics:` are Roadmap folder names; a misspelled one stops the build.
-- `sources:` primary sources first: the victim's statement, official advisories, court papers. The first three show at the end of the page; more fold under "N more". The text below the second `---` is the "What happened" section.
+- `sources:` primary sources first: the victim's statement, official advisories, court papers. The first three show at the end of the page; more fold under "Show N more" (with the script on: buttons that show 10 more at a time, and a find box for 20 or more). The text below the second `---` is the "What happened" section.
 
 **Made-up examples:** `example: true` marks a sample that only shows the layout. It's labelled as an example on the page (with an orange "Example" box, also above any list that holds one) and kept out of search engines, the sitemap, RSS and the home page. The made-up weeks and breakdowns that showed the layout before the first real ones have been removed; to start from a layout, copy a real breakdown such as `news/incidents/binance-crypto-theft`.
 

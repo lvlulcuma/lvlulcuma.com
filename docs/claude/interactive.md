@@ -148,3 +148,10 @@ a form that loads a code) is the example for save codes; its words are `save:` i
 Bug bounty steps (Dec 2026) are the second: a checkbox in each part's "Done when" box marks it done
 (`src/pages/[lang]/bug-bounty/[slug].astro`, items like `setup:2` under `lvl:bb`), and the hub's path shows the reader's
 own progress with a "Start over" button (`src/pages/[lang]/bug-bounty/index.astro`, words `path: you:`).
+
+Long source lists (`src/components/Sources.astro`, Dec 2026) are the example for an extra that only changes how a
+page's own content shows, with nothing stored: without the script, the sources after the first three fold under
+"Show N more" (a `<details>`); with it, they join one list (each keeps its number, `li.value`) with "Show 10 more",
+"Show all", "Show fewer" and "13 of 55 shown" under it, and lists of 20 or more get a find box that narrows them by
+name or site (from 1340px in the right column, level with the heading). The buttons and box are in the HTML, hidden
+until `.is-live`; their words are `srcs*` in `content/ui/<lang>.yml`, read from `data-*` on the list.
