@@ -5,6 +5,9 @@
 title: "Linux basics"
 summary: "The file system, users and permissions, processes and services, package managers, where logs live (/var/log), and everyday shell commands like ls, cd, grep, cat, tail, ps and ssh."
 date: 2026-11-15
+revisions:
+  - date: 2026-12-19
+    note: "Shorter and easier to read: 15 minutes instead of 32."
 sources:
   - name: "Canonical: Canonical releases Ubuntu 26.04 LTS Resolute Raccoon"
     url: "https://canonical.com/blog/canonical-releases-ubuntu-26-04-lts-resolute-raccoon"
@@ -36,8 +39,6 @@ sources:
     url: "https://manpages.debian.org/trixie/libcrypt-dev/crypt.5.en.html"
   - name: "Ubuntu manpages: login.defs(5)"
     url: "https://manpages.ubuntu.com/manpages/stonking/man5/login.defs.5.html"
-  - name: "Ubuntu manpages: pam_umask(8)"
-    url: "https://manpages.ubuntu.com/manpages/noble/man8/pam_umask.8.html"
   - name: "Ubuntu Server docs: User management"
     url: "https://documentation.ubuntu.com/server/how-to/security/user-management"
   - name: "Ubuntu Community Help: RootSudo"
@@ -52,8 +53,6 @@ sources:
     url: "https://www.gnu.org/s/coreutils/manual/html_node/Mode-Structure.html"
   - name: "GNU Coreutils manual: What information is listed (ls)"
     url: "https://gnu.org/software/coreutils/manual/html_node/What-information-is-listed.html"
-  - name: "GNU Coreutils manual: shred invocation"
-    url: "https://www.gnu.org/software/coreutils/shred"
   - name: "Arch manual pages: chmod(1)"
     url: "https://man.archlinux.org/man/chmod.1.txt"
   - name: "procps-ng: ps(1)"
@@ -112,8 +111,6 @@ sources:
     url: "https://man7.org/linux/man-pages/man8/sshd.8.html"
   - name: "Linux man-pages: sshd_config(5)"
     url: "https://man7.org/linux/man-pages/man5/sshd_config.5.html"
-  - name: "OpenSSH 9.5 release notes (Ed25519 keys by default)"
-    url: "https://www.openssh.com/txt/release-9.5"
   - name: "OpenSSH 9.8 release notes (sshd-session)"
     url: "https://www.openssh.com/txt/release-9.8"
   - name: "OpenSSH 10.0 release notes (sshd-auth)"
@@ -270,20 +267,11 @@ visuals:
 
 Think of a Linux computer as a big library.
 
-- Every room, shelf and book hangs off one map that starts at the front door, `/`: the **file system**. Even the
-  library's machines and the people working in it have an entry there. On Linux, almost everything is a file.
-- Everyone carries a **library card** with a number: a **user** and its **UID**. Cards belong to clubs, **groups**, so a
-  rule can name a whole club at once.
-- Every book has a label with three boxes: what its **owner**, its **group** and **everyone else** may do with it: read,
-  write or run. Those are **permissions**.
+- Every shelf and book hangs off one map that starts at the front door, `/`: the **file system**.
+- Everyone carries a **library card** with a number: a **user** and its **UID**.
+- Every book has a label saying what its **owner**, its **group** and **everyone else** may do with it: read, write or
+  run. Those are **permissions**.
 - One card opens every door: **root**, number 0. Staff borrow its powers for one job at a time with **sudo**.
-- The people working right now are **processes**. The night staff who start before anyone arrives are **services**,
-  and the head librarian who hires and watches them is **systemd**.
-- New books arrive in sealed, signed boxes from known suppliers: **packages**, unpacked by a **package manager** such
-  as apt.
-- Everything important goes into the daybook: the **logs**, in `/var/log` and in systemd's **journal**.
-- You talk to the library through a window at the desk, the **shell**. **SSH** is the same window, reached safely
-  from another building.
 
 <mark>On Linux, almost everything is a file in one tree that starts at `/`, and every file and every process belongs
 to a user. Three sets of read, write and execute permissions decide who can do what, and root, user 0, can do almost
@@ -292,102 +280,64 @@ touch, and what starts by itself?
 
 By the end of this page you'll be able to:
 
-- find your way around the file system and say what lives in `/etc`, `/home`, `/var/log`, `/tmp` and `/proc`;
+- find your way around the file system and its key folders;
 - read `/etc/passwd`, explain what a UID is and say who may use `sudo`;
-- read `ls -l` and modes like 755 and 600, and spot a risky setuid file;
-- list processes, read a process tree and check a suspicious process through `/proc`;
-- list services, timers and cron jobs, and name the places where programs start by themselves;
-- install, look up and check software with a package manager;
-- find the logs, read an SSH login line and search them with `journalctl` and `grep`;
-- chain everyday commands with pipes, and log in with SSH keys instead of a password.
+- read `ls -l` and modes like 755, and spot a risky setuid file;
+- list processes and services, and the places where programs start by themselves;
+- check where a program came from, and find and search the logs;
+- chain everyday commands with pipes, and log in with SSH keys.
 
 ## Words you'll need
 
-- **Kernel:** the core of the system that runs programs and talks to the hardware. Strictly speaking, "Linux" is only
-  the kernel.
-- **Distribution (distro):** the kernel plus programs, settings and a package manager, ready to install: Ubuntu,
-  Debian, Red Hat Enterprise Linux (RHEL), Fedora, Kali.
-- **Terminal and shell:** the terminal is the window; the shell is the program inside it that reads your commands.
-  Most Linux systems use **bash**.
-- **Path:** a file's address in the tree, like `/home/alex/notes.txt`.
-- **root:** the all-powerful account, user 0. The same word also names the top of the tree, `/`, and root's own home
-  folder, `/root`.
-- **Daemon:** a program that runs in the background, often with a name ending in d: `sshd`, `systemd-journald`.
-- **Package:** a program packed with its files, its version and a list of what else it needs, ready for the package
-  manager to install.
+- **Kernel:** the core of the system that runs programs and talks to the hardware.
+- **Distribution (distro):** the kernel plus programs, ready to install: Ubuntu, Debian, Red Hat Enterprise Linux
+  (RHEL), Fedora, Kali.
+- **Shell:** the program in the terminal window that reads your commands, usually **bash**.
+- **Daemon:** a program that runs in the background, often with a name ending in d: `sshd`.
 
 > [!NOTE]
-> This page uses Ubuntu 26.04 LTS ("Resolute Raccoon", released April 23, 2026, supported until April 2031) and
-> Debian 13 "trixie" (August 9, 2025) for its examples. Ubuntu is built on Debian, and Kali Linux on Debian's testing
-> branch, so what works on one mostly works on the others. Where Red Hat Enterprise Linux and Fedora do things
-> differently, the page says so.
+> The examples come from Ubuntu 26.04 LTS (April 2026) and Debian 13 (August 2025). Ubuntu and Kali are built on
+> Debian, so what works on one mostly works on the others.
 
 ## The file system
 
 ### One tree from `/`
 
-Windows has drive letters; Linux has one tree. Everything hangs from its top, `/`, called the **root directory**. A
-second disk or a USB stick doesn't get a letter: it's **mounted**, attached to a folder inside the tree, such as one
-under `/mnt` or `/media`.
+Windows has drive letters; Linux has one tree. Everything hangs from its top, `/`, and a file's address, its **path**,
+starts there: `/home/alex/notes.txt`. `~` is your home folder and `..` the folder above.
 
-- An **absolute path** starts at the top: `/var/log/syslog`. A **relative path** starts where you are: from
-  `/var`, `log/syslog` is the same file.
-- `.` means the folder you're in, `..` the one above it, and `~` your home folder: `~/notes.txt` is
-  `/home/alex/notes.txt` for alex.
-- Names are **case-sensitive**: `Report.txt` and `report.txt` are two different files.
-- A name that starts with a dot is **hidden**: `.bashrc`, `.ssh`. Plain `ls` skips them; `ls -a` shows them. Hidden
-  isn't secret, it only keeps settings out of the way, but it's also an easy place to tuck a file nobody looks at.
+- Names are **case-sensitive**: `Report.txt` and `report.txt` are two files.
+- A name that starts with a dot is **hidden**: `.ssh`. `ls -a` shows it. Hidden isn't secret, but it's an easy place
+  to tuck a file.
 
 ### The folders worth knowing
 
-Where things go is set by the **Filesystem Hierarchy Standard** (FHS 3.0, 2015) and, on systems with systemd, by its
-file-hierarchy rules. You'll find the same folders on almost every Linux computer:
+The **Filesystem Hierarchy Standard** (FHS 3.0) puts the same folders on almost every Linux computer:
 
 | Folder | What's in it | Why it matters in security |
 |---|---|---|
-| `/etc` | Settings for the whole system, as text files | Accounts, sudo rules, the SSH server, cron: change a file here and you change the system |
-| `/home` | One folder per person: `/home/alex` | Their files, hidden settings, SSH keys and shell history |
-| `/root` | Root's own home folder, kept outside `/home` | The same things, for the most powerful account |
-| `/var/log` | Logs that survive a reboot | The first place to look after something happened |
-| `/tmp` | Temporary files anyone may write; usually emptied at boot | A favorite drop spot: every user can write there |
-| `/var/tmp` | Temporary files that survive a reboot | The same, but files stay after a restart |
-| `/dev/shm` | Shared memory, kept in RAM, emptied at boot | Writable by everyone, and gone after a reboot |
-| `/usr/bin`, `/usr/sbin` | Programs. `/bin` and `/sbin` are now links to these | Where trusted programs live; a "system" program elsewhere is odd |
-| `/opt` | Add-on software, often from outside the distribution | Check where each program came from |
-| `/usr/local` | Software the administrator installed by hand | No package database vouches for these files |
-| `/boot` | The kernel and the files that start the system | Whatever changes here runs before everything else |
-| `/proc` | Not on any disk: the kernel shows each running process as a folder | Live evidence about every process |
-| `/dev` | Devices shown as files: disks, terminals, `/dev/null` | |
-| `/run` | Data programs need while running, kept in memory | Cleared at every boot |
+| `/etc` | Settings, as text files | Change a file here and you change the system |
+| `/home`, `/root` | One folder per person; `/root` is root's | Files, SSH keys and shell history |
+| `/var/log` | Logs | The first place to look after something happened |
+| `/tmp`, `/var/tmp`, `/dev/shm` | Temporary files | Every user can write there: a favorite drop spot |
+| `/usr/bin` | Programs | A "system" program somewhere else is odd |
+| `/proc` | Each running process as a folder | Live evidence about every process |
 
-systemd's rules list the only places a normal user can write to: `/tmp`, `/var/tmp`, `/dev/shm`, their home folder
-and a small per-user folder under `/run`. That short list is exactly where an attacker who gets in as a normal user
-puts their files, which is why defenders look there first.
+A normal user can write to only a few places: the temporary folders, their home folder and a small folder under
+`/run`. That's where an attacker who gets in as a normal user puts their files, so defenders look there first.
 
 > [!NOTE]
-> Debian 13 changed two of these. `/tmp` now lives in memory (a **tmpfs**), so it's empty after every reboot, and
-> files nobody has used are deleted automatically: after 10 days in `/tmp` and 30 days in `/var/tmp`. Evidence in
-> those folders has a short life.
+> On Debian 13, `/tmp` is emptied at every reboot, and unused files are deleted after 10 days (30 in `/var/tmp`).
+> Evidence there has a short life.
 
-### Everything is a file
-
-Linux shows almost everything as a file: settings are text files in `/etc`, devices are files in `/dev`, and running
-processes are folders in `/proc`. That's why the same few tools, `cat`, `grep` and `ls`, work on almost all of it. The
-first character of `ls -l` tells you what kind of file you're looking at:
-
-| Character | Type |
-|---|---|
-| `-` | A regular file |
-| `d` | A directory (folder) |
-| `l` | A symbolic link: a pointer to another path |
-| `c`, `b` | A device: character (a terminal) or block (a disk) |
-| `p`, `s` | A pipe or a socket: ways for programs to talk to each other |
+Settings are text files and devices are files in `/dev`: on Linux, almost everything is a file. That's why the same
+few tools, `cat`, `grep` and `ls`, work on almost all of it.
 
 ## Users, groups and root
 
 ### Accounts are lines in a text file
 
-Every account is one line in `/etc/passwd`, a file **everyone can read**. A line has seven fields separated by colons:
+Every account is one line in `/etc/passwd`, a file **everyone can read**, with seven fields:
 
 ```
 alex:x:1000:1000:Alex Example:/home/alex:/bin/bash
@@ -396,33 +346,25 @@ alex:x:1000:1000:Alex Example:/home/alex:/bin/bash
 | Field | Here | What it means |
 |---|---|---|
 | Name | `alex` | The login name |
-| Password | `x` | The hash isn't here; it's in `/etc/shadow` |
+| Password | `x` | The hash is in `/etc/shadow` |
 | UID | `1000` | The user's number: Linux checks this, not the name |
-| GID | `1000` | The number of the user's main group |
-| Comment | `Alex Example` | Usually the person's full name |
-| Home | `/home/alex` | Where the user starts |
-| Shell | `/bin/bash` | The program that runs at login. Service accounts get `/usr/sbin/nologin`: no login at all |
+| GID | `1000` | The user's main group |
+| Comment | `Alex Example` | Usually the full name |
+| Home | `/home/alex` | The home folder |
+| Shell | `/bin/bash` | Runs at login; `/usr/sbin/nologin` means no login |
 
-The password hashes live in **`/etc/shadow`**, which normal users must not be able to read. On Debian and Ubuntu it's
-`-rw-r-----`, owned by root and the group shadow. Its second field shows how the password was hashed:
-
-- `$y$…` is **yescrypt**, the default since Debian 11 and the method the libxcrypt library recommends for new hashes.
-- `$6$…` is **SHA-512 crypt**, an older method you'll still find on many systems.
-- A field that is `!` or `*`, or starts with `!`, means no password works: the account can't log in with one. New
-  accounts that never got a password look like that.
+The password hashes live in **`/etc/shadow`**, which normal users can't read. `$y$` marks **yescrypt**, Debian's
+default since Debian 11; `$6$` the older **SHA-512 crypt**.
 
 ### UIDs: the number behind the name
 
 | UID | Who |
 |---|---|
 | `0` | root. Any account with UID 0 has root's powers, whatever its name |
-| `1`–`999` | System and service accounts, such as `www-data` for the web server. New ones get 101–999 by default |
-| `1000` and up | People. The first person's account usually gets 1000 |
+| `1`–`999` | System and service accounts, such as `www-data` |
+| `1000` and up | People |
 
-A second account with UID 0 is a classic hiding place: a harmless-looking name with root's powers. A quick check is
-whether any line in `/etc/passwd` other than root's has `0` in its third field.
-
-`id` shows who you are right now:
+A second account with UID 0 is a classic hiding place. `id` shows who you are:
 
 ```sh
 id
@@ -432,27 +374,17 @@ id
 uid=1000(alex) gid=1000(alex) groups=1000(alex),4(adm),27(sudo)
 ```
 
-### Groups
+### Groups, root and sudo
 
-Every user has a main group (on Debian and Ubuntu, a group with their own name) and can be in more groups, listed in
-`/etc/group`. A few groups carry real power:
+Users belong to **groups**, listed in `/etc/group`. Members of **sudo** (Debian, Ubuntu) or **wheel** (Red Hat,
+Fedora) may run commands as root, and **adm** may read the whole system journal.
 
-- **sudo** (Debian, Ubuntu) and **wheel** (Red Hat, Fedora): may run commands as root with `sudo`.
-- **adm** and **systemd-journal**: may read the whole system journal, not just their own messages.
+root can read and change any file, so everyday work is done as a normal user:
 
-### root and sudo
-
-root can read and change any file and stop any process: the permission checks you'll meet next barely apply to it.
-That's why everyday work is done as a normal user, and root's powers are borrowed only when needed.
-
-- On **Ubuntu**, root's password is locked: nobody can log in as root. The first account made during installation is
-  in the **sudo** group instead.
-- **`sudo`** runs one command as root after asking for **your own** password. Who may use it is set in
-  `/etc/sudoers` and the files in `/etc/sudoers.d/`. On Ubuntu, the line `%sudo ALL=(ALL:ALL) ALL` lets the sudo
-  group run anything; on Red Hat, `%wheel ALL=(ALL) ALL` does the same for wheel. Edit these files only with
-  `visudo`, which checks them for mistakes before saving: a broken sudoers file can stop sudo from working at all.
-- **`sudo -l`** lists what you may run with sudo. It's one of the first commands an attacker runs after getting in,
-  for the same reason a defender should check it.
+- On **Ubuntu**, root's password is locked. The first account made during installation is in the **sudo** group.
+- **`sudo`** runs one command as root after asking for **your own** password. Who may use it is set in `/etc/sudoers`;
+  edit it only with `visudo`, which checks for mistakes.
+- **`sudo -l`** lists what you may run with sudo. Attackers run it right after getting in.
 
 <!-- pic: sudo -->
 
@@ -466,20 +398,13 @@ That's why everyday work is done as a normal user, and root's powers are borrowe
 
 ### Reading `ls -l`
 
-Every file has an **owner**, a **group** and a **mode**: three sets of three bits, for the owner, the group and
-everyone else (often called "others"). Each set says whether that person may **r**ead, **w**rite or e**x**ecute the
-file.
+Every file has an **owner**, a **group** and a **mode**: three sets of bits, for the owner, the group and everyone
+else. Each set says who may **r**ead, **w**rite or e**x**ecute the file.
 
 <!-- pic: lsl -->
 
-On a **folder**, the same letters mean something slightly different, and it trips up beginners:
-
-- **r** lets you list the names inside.
-- **w** lets you create, delete and rename files inside, even files you can't write to yourself.
-- **x** lets you go into the folder and reach the files in it. Without it, knowing a file's name doesn't help.
-
-Linux checks only one set: if you're the owner, the owner's bits apply; if not but you're in the file's group, the
-group's; otherwise the others' bits. Root skips these checks.
+On a **folder**, **r** lets you list the names inside. **w** lets you create and delete files in it, even files you
+can't write to. **x** lets you go into it.
 
 ### Modes as numbers
 
@@ -487,15 +412,14 @@ Each letter has a value: **r = 4, w = 2, x = 1**. Add them up for each set and y
 
 | Mode | Letters | Typical use |
 |---|---|---|
-| `755` | `rwxr-xr-x` | Programs and folders everyone may use but only the owner may change |
+| `755` | `rwxr-xr-x` | Programs: everyone runs, only the owner changes |
 | `644` | `rw-r--r--` | Ordinary files: the owner edits, everyone reads |
-| `640` | `rw-r-----` | `/etc/shadow`: root writes, the shadow group reads, nobody else |
-| `600` | `rw-------` | Private files, such as SSH private keys |
+| `600` | `rw-------` | Private files, such as SSH keys |
 | `700` | `rwx------` | Private folders, such as `~/.ssh` |
 | `1777` | `rwxrwxrwt` | `/tmp`: everyone writes, the sticky bit protects each file |
 | `777` | `rwxrwxrwx` | Anyone may change it: almost always a mistake |
 
-You change modes with `chmod` and owners with `chown` (which needs root):
+`chmod` changes the mode and `chown` the owner:
 
 ```sh
 chmod 600 ~/.ssh/id_ed25519
@@ -503,53 +427,35 @@ chmod u+x backup.sh
 sudo chown alex:alex report.txt
 ```
 
-`u+x` means "add execute for the user who owns it"; `g` is the group, `o` the others, `a` all three.
-
-New files get their mode from the **umask**, which removes bits from the starting point (666 for files, 777 for
-folders). The usual default is `022`, giving `644` files and `755` folders. On Ubuntu, a normal user whose main group
-has their own name gets `002` instead, so their new files are `664`: the group may write too.
-
 ### Three special bits
 
-A fourth digit in front adds three more bits. They're rare, and that's what makes them worth checking:
+- **setuid** (`4000`, an `s`): the program runs as **the file's owner**, not as you. `passwd` needs it to change
+  `/etc/shadow`.
+- **setgid** (`2000`): the same for the group.
+- **sticky bit** (`1000`, a `t`): in a shared folder, only a file's owner (or the folder's owner, or root) may delete
+  it.
 
-- **setuid** (`4000`, an `s` in the owner's x spot): the program runs as **the file's owner**, not as whoever started
-  it. `passwd` needs this to change `/etc/shadow`.
-- **setgid** (`2000`, an `s` in the group's x spot): the same idea for the group.
-- **sticky bit** (`1000`, a `t` in the others' x spot): in a folder everyone can write to, only a file's owner (or
-  the folder's owner, or root) may delete or rename it. `/tmp` has it.
-
-A setuid-root program that can be made to run other commands, or that has a bug, hands out root. Attackers search for
-them first (ATT&CK T1548.001), and so should you:
+A setuid-root program with a bug, or one that can run other commands, hands out root. Attackers search for them first
+(ATT&CK T1548.001), and so should you:
 
 ```sh
 find / -perm -4000 -type f 2>/dev/null
 ```
 
-`-perm -4000` means "has the setuid bit", and `2>/dev/null` throws away the "Permission denied" errors from folders
-you can't open. In `/usr/bin` on a small Ubuntu 24.04 install, for example, there are ten: `chfn`, `chsh`,
-`fusermount3`, `gpasswd`, `mount`, `newgrp`, `passwd`, `su`, `sudo` and `umount`. Keep a list of what's normal: a new
-setuid file, above all one in `/tmp` or a home folder, needs an explanation.
+In `/usr/bin` on a small Ubuntu 24.04 install there are ten, such as `passwd` and `sudo`. A new one, above all in `/tmp` or a home folder,
+needs an explanation.
 
 > [!WARNING]
-> `chmod 777` "fixes" a permission error by letting everyone change the file. If root or a service ever runs that file,
-> anyone on the computer can now run their own code with those powers. Give the one account that needs it the one bit
-> it needs.
+> `chmod 777` "fixes" a permission error by letting everyone change the file. If root ever runs it, anyone can run
+> their own code as root.
 
 ## Processes
 
 ### What a process has
 
-A **process** is a running program. Each one has:
-
-- a **PID** (process ID) and a **PPID**, its parent's PID: every process is started by another one;
-- a **user** it runs as, which decides what it may touch;
-- a **command line**: the program and everything typed after it;
-- a program file it was started from, and the files and network connections it has open.
-
-The first process, PID 1, is **systemd**: it starts everything else in user space. PID 2 is **kthreadd**, which
-starts the kernel's own helpers, the **kernel threads**. They have no program file and no command line, so `ps` shows
-their names in brackets: `[kworker/0:1]`.
+A **process** is a running program. Each has a **PID** (process ID), a parent (**PPID**), a **user** it runs as and a
+command line. PID 1 is **systemd**, which starts everything else. PID 2, **kthreadd**, starts the kernel's own helpers,
+**kernel threads**, which `ps` shows in brackets: `[kworker/0:1]`.
 
 ### Seeing them
 
@@ -559,94 +465,58 @@ ps -ef --forest
 top
 ```
 
-- `ps -ef` lists every process with its user (UID), PID, PPID, start time and command. You'll also see `ps aux` in
-  tutorials: the same list in the older BSD style, with CPU and memory columns.
-- `--forest` draws the list as a tree, so you can see who started whom.
-- `top` shows the busiest processes live; press `q` to leave it.
-
-The `STAT` column of `ps aux` uses letters worth knowing: **R** running, **S** sleeping (waiting for something),
-**D** waiting on the disk and can't be interrupted, **T** stopped, **Z** a zombie (finished, but its parent hasn't
-collected it yet) and **I** an idle kernel thread.
+`ps -ef` lists every process; `--forest` draws them as a tree of who started whom. `top` shows the busiest live.
 
 <!-- pic: ptree -->
 
 ### Looking inside `/proc`
 
-`ps` gets everything it shows by reading `/proc`, and you can read it too. Each process has a folder, `/proc/<PID>`;
-two entries in it are worth knowing from day one:
-
-- **`/proc/<PID>/exe`** is a link to the program file the process was started from. If that file has been deleted
-  since, the link ends in ` (deleted)`, a common trick of malware that wants to leave nothing on the disk. The
-  process still has the file open, so you can copy it back out of `/proc/<PID>/exe` while it runs.
-- **`/proc/<PID>/cmdline`** holds the command line the process was started with. A program can choose the name it
-  shows there, so `ps` may print `[kworker/0:2]` for anything; the `exe` link, kept by the kernel, still points to the
-  real file.
-
-`$$` is your own shell's PID, so `ls -l /proc/$$/exe` shows which program your shell is.
+Each process has a folder, `/proc/<PID>`. Its **`exe`** links to the program file. If the file was deleted, a common
+malware trick, the link ends in ` (deleted)`, and you can still copy it from there while the process runs. A program
+can fake the name `ps` shows; the `exe` link, kept by the kernel, still points to the real file.
 
 ### Stopping a process: signals
 
-You stop or nudge a process by sending it a **signal**. `kill` sends one; despite its name, it doesn't always kill.
+`kill` sends a process a **signal**:
 
 | Signal | Number | What it asks |
 |---|---|---|
-| SIGTERM | 15 | "Please stop." What `kill` sends by default; the program may clean up first, or ignore it |
-| SIGINT | 2 | Interrupt from the keyboard: what Ctrl+C sends |
-| SIGHUP | 1 | The terminal it belonged to has closed |
-| SIGKILL | 9 | Stop now. It can't be caught, blocked or ignored |
+| SIGTERM | 15 | "Please stop": the default; the program may ignore it |
+| SIGINT | 2 | What Ctrl+C sends |
+| SIGKILL | 9 | Stop now. It can't be ignored |
 
 ```sh
 kill 2290
 kill -9 2290
 ```
 
-You can also give the name instead of the number: `kill -KILL 2290` is the same as `kill -9 2290`.
-
 > [!TIP]
-> In an investigation, don't rush to `kill -9`. A process's memory and its deleted program file disappear with it.
-> Collect first (copy `/proc/<PID>/exe`, note its command line, user and network connections), then stop it.
+> In an investigation, don't rush to `kill -9`: the process's memory and deleted file go with it. Collect first.
 
 ## Services and systemd
 
 ### Units
 
-A **service** is a program that runs in the background, usually from boot, whether or not anyone is logged in. On
-Debian, Ubuntu, Red Hat, Fedora and most other distributions, **systemd** starts, stops and restarts them. It
-describes each thing it manages in a small text file called a **unit**: `ssh.service` for the SSH server on Ubuntu,
-`apt-daily.timer` for the timer that checks for updates every day.
-
-Unit files live in three main places:
-
-| Folder | Who puts them there |
-|---|---|
-| `/usr/lib/systemd/system` | Packages |
-| `/etc/systemd/system` | The administrator. A unit here wins over one with the same name from a package |
-| `~/.config/systemd/user` | A single user, for their own services |
+A **service** is a program that runs in the background, usually from boot. **systemd** describes each one in a small
+text file, a **unit**, such as `ssh.service`. A unit in `/etc/systemd/system` wins over a package's unit of the
+same name in `/usr/lib/systemd/system`.
 
 <!-- pic: unit -->
-
-The commands you'll use most:
 
 ```sh
 systemctl status ssh
 systemctl list-units --type=service --state=running
 systemctl list-unit-files --state=enabled
-sudo systemctl restart ssh
 sudo systemctl enable ssh
 systemctl list-timers
 ```
 
-`status` shows whether a service runs, its PID, its unit file and its last log lines. `enable` makes it start at every
-boot (by creating links the `[Install]` section asks for), and `disable` undoes that; `start`, `stop` and `restart` act
-right away. The SSH server's unit is `ssh` on Debian and Ubuntu, and `sshd` on Red Hat and Fedora.
-
-A **timer** is a unit that starts a service on a schedule: every day, an hour after boot, every Monday.
-`systemctl list-timers` shows each timer, when it last ran and when it runs next.
+`status` shows whether a service runs, `enable` makes it start at every boot, and a **timer** starts one on a schedule.
+The SSH server's unit is `ssh` on Debian and Ubuntu, `sshd` on Red Hat and Fedora.
 
 ### cron
 
-Before systemd timers, there was **cron**, and it's still common. Each line of a **crontab** has five time fields
-and a command:
+The older **cron** is still common. Each line of a **crontab** has five time fields and a command:
 
 ```
 # minute  hour  day of month  month  day of week   command
@@ -654,30 +524,19 @@ and a command:
   @reboot                                          /home/alex/start.sh
 ```
 
-The first line runs every day at 02:30 (`*` means "every"); the second runs once each time cron starts, which means
-at every boot. The fields go
-minute 0–59, hour 0–23, day of month 1–31, month 1–12, and day of week 0–7, where both 0 and 7 mean Sunday.
-
-- `crontab -l` lists your own crontab and `crontab -e` edits it. Every user can have one, and root can read anyone's
-  with `sudo crontab -l -u alex`.
-- `/etc/crontab` and the files in `/etc/cron.d/` are system-wide. Their lines have one more field before the
-  command: the user to run it as.
+The first line runs daily at 02:30 (`*` means "every"), the second at every boot. `crontab -l` lists yours; root can
+read anyone's with `sudo crontab -l -u alex`.
 
 ### Where programs start by themselves
 
-Services, timers, cron and shell startup files do on Linux what services, scheduled tasks and Run keys do on Windows.
-Attackers use them for the same reason: whatever they plant comes back after a reboot or a new login. Defenders call
-that **persistence**.
+Services, timers, cron and shell startup files bring a program back after every reboot. Attackers use them for
+**persistence**, the way they use services and Run keys on Windows.
 
 <!-- pic: persist -->
 
 ## Package managers
 
-### Packages and where they come from
-
-On Linux, you rarely download programs from websites. You install **packages** from your distribution's
-**repositories**, online stores of packages it builds and signs, with a **package manager** that also installs what
-each package needs and updates everything at once.
+Programs come as **packages** from your distribution's signed **repositories**, installed by a **package manager**.
 
 | Family | Package files | Tools | Used by |
 |---|---|---|---|
@@ -691,65 +550,37 @@ sudo apt upgrade
 sudo apt install nmap
 ```
 
-`apt update` downloads the newest lists of packages; `apt upgrade` installs newer versions of what you already have;
-`apt install` adds a package. On Red Hat and Fedora the same jobs are `sudo dnf upgrade` and `sudo dnf install nmap`.
-
-Before apt trusts a repository, it checks the digital signature on the repository's list of packages, and it refuses
-repositories that aren't signed unless you force it. That's what makes "sealed boxes from known suppliers" true.
-Adding someone else's repository, or installing a `.deb` file from a website, means trusting its author with root:
-installing a package runs with root's powers.
-
-### Whose file is this, and has it changed?
-
-The package manager remembers which package put each file where. That answers two questions defenders ask all the
-time:
+`update` gets the newest list, `upgrade` installs newer versions, `install` adds one. A package installs with root's
+powers, so adding someone else's repository means trusting its author with root. The package manager also remembers
+which package put each file where:
 
 ```sh
 dpkg -S /usr/bin/ls
-dpkg -L coreutils
 sudo dpkg --verify coreutils
 ```
 
-- `dpkg -S` names the package a file came from: here, `coreutils: /usr/bin/ls`. A program in `/usr/bin` that belongs
-  to no package deserves a closer look; the usual harmless exception is a link to `/etc/alternatives`, such as
-  `/usr/bin/editor`. Ask with the `/usr/bin` path: `dpkg -S /bin/ls` finds nothing on current systems, because `/bin`
-  is only a link.
-- `dpkg -L` lists every file a package installed.
-- `dpkg --verify` compares the files with the checksums recorded when they were installed. It prints nothing when all
-  is well. A line like `??5??????   /usr/bin/ls` means the contents changed; `missing` means the file is gone.
-
-On Red Hat and Fedora, `rpm -qf /usr/bin/ls` answers the first question and `rpm -V coreutils` the last one, with codes
-such as `S` (size), `5` (checksum) and `T` (modification time) for what differs.
+`dpkg -S` names the package a file came from: `coreutils: /usr/bin/ls`. A program in `/usr/bin` from no package
+deserves a closer look. `dpkg --verify` prints nothing when the files match their install checksums; `??5??????`
+means the contents changed. On Red Hat and Fedora: `rpm -qf` and `rpm -V`.
 
 > [!WARNING]
-> dpkg itself calls `--verify` an integrity check, not security verification. An attacker who is root can change the
-> package database as easily as the files, so a clean result means "nothing obvious", not "safe".
-
-Debian and Ubuntu also log every change to their packages in `/var/log/dpkg.log` and `/var/log/apt/history.log`,
-which tells you what was installed, and when.
+> An attacker who is root can change the package database too, so a clean `--verify` means "nothing obvious", not
+> "safe".
 
 ## Logs: where they live
 
 ### Two kinds of log
 
-A Linux system keeps logs in up to two places at once:
+- **The journal**, kept by systemd, holds messages from the kernel and every service. You read it with
+  **`journalctl`**.
+- **Text files in `/var/log`** are written by **rsyslog**. You read them with `less`, `tail` and `grep`.
 
-- **The journal**, kept by systemd's `systemd-journald`. It collects messages from the kernel, from every service and
-  from programs, in its own binary format, and you read it with **`journalctl`**. It's on disk in
-  `/var/log/journal` when that folder exists; otherwise only in memory, in `/run/log/journal`, and gone at the next
-  reboot.
-- **Text files in `/var/log`**, written by a separate program, **rsyslog**, which receives a copy of the messages
-  and sorts them into files. You read these with `less`, `tail` and `grep`.
-
-Which you have depends on the distribution. Since Debian 12, rsyslog **isn't installed by default**: Debian keeps only
-the journal. Red Hat Enterprise Linux runs both, with the journal passing messages on to rsyslog. On Ubuntu, rsyslog,
-when it's installed, writes `auth.log` and `syslog`. Check with `ls /var/log`.
+Since Debian 12, rsyslog **isn't installed by default**, so Debian has only the journal. Red Hat runs both.
 
 | What | Debian and Ubuntu, with rsyslog | Red Hat (RHEL) |
 |---|---|---|
 | Logins, SSH and other security messages | `/var/log/auth.log` | `/var/log/secure` |
 | Almost everything else | `/var/log/syslog` | `/var/log/messages` |
-| Scheduled jobs | (in `syslog`) | `/var/log/cron` |
 | Installed packages | `/var/log/dpkg.log`, `/var/log/apt/history.log` | |
 
 ### Reading the journal
@@ -758,62 +589,35 @@ when it's installed, writes `auth.log` and `syslog`. Check with `ls /var/log`.
 journalctl -u ssh --since today
 journalctl -f
 journalctl -b -p err
-journalctl -k
 ```
 
-- `-u` shows one unit (here, the SSH server) and `--since` limits the time: `today`, `yesterday` or a date and time
-  such as `"2026-11-12 09:00"`.
-- `-f` follows new messages as they arrive, like `tail -f` on a file.
-- `-b` shows only this boot, and `-p err` only errors and worse.
-- `-k` shows the kernel's messages.
-
-Every user may read their own messages, but the whole system journal is for root and members of the **adm**,
-**systemd-journal** and **wheel** groups. That's why you'll often type `sudo journalctl`.
+`-u` picks one unit, `--since` the time, `-f` follows new messages and `-b -p err` shows this boot's errors. Reading
+the whole journal takes root or a group such as **adm**.
 
 <!-- pic: logline -->
 
 > [!NOTE]
-> Since OpenSSH 9.8 (July 2024), the SSH server is split in two: `sshd` only listens, and **`sshd-session`** handles
-> each connection, so many login messages now carry its name instead of `sshd`. OpenSSH 10.0 (April 2025) split off
-> **`sshd-auth`** as well. Searches and detection rules written for `sshd` alone can miss them, so match all three.
+> Since OpenSSH 9.8 (2024), many SSH login messages come from **`sshd-session`**, and since 10.0 (2025) some from
+> **`sshd-auth`**. Searches for `sshd` alone can miss them.
 
-### Other places that remember
-
-- **`~/.bash_history`**: the commands a user typed in bash. bash writes it when the shell exits, so a session that's
-  still open isn't there yet, and anyone can empty their own history. Missing history is a clue in itself.
-- **Logins**: the tools `last` and `lastlog` list past logins from older binary files. On Debian 13 they're no longer
-  part of the default tools; the **wtmpdb** and **lastlog2** packages replace them. The journal has the logins either
-  way.
-
-How long logs are kept, how to collect them in one place and how to add detailed auditing comes further down the path.
+**`~/.bash_history`** keeps a user's typed commands. Anyone can empty their own, so missing history is a clue too.
 
 ## Everyday commands
 
-### The ones you'll use every day
-
 | Command | What it does | Example |
 |---|---|---|
-| `pwd` | Shows which folder you're in | `pwd` |
-| `ls` | Lists a folder: `-l` with details, `-a` with hidden files | `ls -la ~` |
-| `cd` | Changes folder; `cd` alone goes home | `cd /var/log` |
-| `cat` | Prints a file | `cat /etc/os-release` |
-| `less` | Reads a long file page by page; `q` quits | `less /etc/passwd` |
-| `head`, `tail` | The first or last 10 lines; `tail -f` follows a growing file | `tail -n 50 auth.log` |
-| `grep` | Lines that contain a text: `-i` any case, `-r` in a folder, `-c` count | `grep -i error syslog` |
-| `find` | Files by name, owner, size, age or mode | `find /tmp -type f` |
-| `file` | What a file really is, whatever its name says | `file /usr/bin/ls` |
-| `wc -l` | Counts lines | `wc -l /etc/passwd` |
-| `sort`, `uniq -c` | Sorts lines; counts lines that repeat | `sort names.txt` |
-| `cp`, `mv`, `rm`, `mkdir` | Copy, move or rename, delete, make a folder | `cp a.txt b.txt` |
-| `ps`, `kill` | List processes, send them signals | `ps -ef` |
-| `ssh` | Log in to another computer | `ssh alex@203.0.113.10` |
+| `pwd` | Shows where you are | `pwd` |
+| `ls` | Lists a folder: `-l` details, `-a` hidden files | `ls -la ~` |
+| `cd` | Changes folder | `cd /var/log` |
+| `cat`, `less` | Prints a file, or pages through it | `less /etc/passwd` |
+| `tail` | The last lines; `-f` follows a growing file | `tail -f auth.log` |
+| `grep` | Lines that contain a text: `-i` any case | `grep -i error syslog` |
+| `find` | Files by name, owner, age or mode | `find /tmp -type f` |
+| `cp`, `mv`, `rm` | Copy, move, delete | `cp a.txt b.txt` |
 | `man` | The manual for a command | `man grep` |
 
-### Pipes and redirection
-
-The real power is in joining small commands together. `|` (a **pipe**) sends one command's output into the next one;
-`>` writes output into a file (replacing it) and `>>` adds to the end of a file. This line counts the failed SSH
-passwords per address since midnight and shows the top five:
+The real power is in joining commands: `|` (a **pipe**) sends one command's output into the next. This line counts
+the failed SSH passwords per address since midnight:
 
 ```sh
 journalctl -u ssh --since today | grep 'Failed password' | grep -o 'from [0-9.]*' | sort | uniq -c | sort -rn | head -5
@@ -825,61 +629,35 @@ journalctl -u ssh --since today | grep 'Failed password' | grep -o 'from [0-9.]*
      22 from 198.51.100.77
 ```
 
-Read it left to right: the journal's SSH messages, only the failed passwords, only the "from" and the address, sorted
-so equal lines sit together, counted, sorted by count from the highest (`-rn`), the top five. (These numbers are made
-up.) With rsyslog, `grep 'Failed password' /var/log/auth.log` replaces the first two steps.
-
-### Finding your way
-
-- `man ls` opens the manual; `ls --help` gives a shorter summary. Both work offline.
-- **Tab** completes commands and file names; press it twice to see the choices.
-- The **Up** arrow brings back earlier commands; **Ctrl+C** stops the one that's running.
+Left to right: SSH messages, failed passwords only, the address only, sorted, counted, highest first, top five. (The
+numbers are made up.)
 
 > [!WARNING]
-> `rm` doesn't move files to a trash folder: there's no undo, and `rm -r` deletes a folder with everything in it.
-> Read any command with `sudo` and `rm` twice before you press Enter. (For forensics, the twist is the other way
-> round: deleting a file only removes the entry that points to its data, which often stays on the disk until it's
-> overwritten. How investigators get it back comes with file systems, further down the path.)
+> `rm` has no undo, and `rm -r` deletes a whole folder. Read any `sudo` or `rm` command twice before you press Enter.
 
 ## SSH: logging in from elsewhere
 
-**SSH** (Secure Shell) gives you an encrypted shell on another computer. The server listens on **TCP port 22**. On
-Linux, both sides are almost always **OpenSSH**: the client is `ssh`, the server is `sshd`.
+**SSH** (Secure Shell) gives you an encrypted shell on another computer, on **TCP port 22**. The client is `ssh` and the
+server `sshd`; on Linux, both almost always come from **OpenSSH**.
 
 ```sh
 ssh alex@203.0.113.10
 ```
 
-### Host keys: is this the right server?
-
-Every SSH server has its own **host key**. The first time you connect, ssh shows the key's fingerprint and asks
-whether to trust it; if you say yes, it saves it in **`~/.ssh/known_hosts`**. Every later time, ssh compares. If a
-server's key ever changes, ssh warns you loudly and turns off password logins for that connection, because the other
-side might be someone pretending to be your server.
-
-### Keys instead of passwords
-
-A **key pair** is better than a password: the server only ever holds your public key, and only you hold the private
-one, so nothing a server or an eavesdropper sees lets them log in as you.
+ssh saves each server's **host key** in `~/.ssh/known_hosts` and warns you loudly if it ever changes: someone may be
+pretending to be your server. A **key pair** beats a password: the server holds only your public key, which can't log
+anyone in.
 
 ```sh
 ssh-keygen -t ed25519
 ```
 
-This makes `~/.ssh/id_ed25519` (the private key, mode `600`) and `~/.ssh/id_ed25519.pub` (the public key). Ed25519 has
-been ssh-keygen's default since OpenSSH 9.5, so `-t ed25519` only makes it explicit. You add the public key, one line,
-to `~/.ssh/authorized_keys` in your account on the server. When you connect, your ssh proves it holds the private key
-by signing with it, and the server checks the signature with the public key.
+This makes `~/.ssh/id_ed25519` (private, mode `600`) and `id_ed25519.pub` (public), which you add to
+`~/.ssh/authorized_keys` on the server.
 
 <!-- pic: ssh -->
 
-Permissions matter here. ssh ignores a private key that other users can read, and the server, by default
-(`StrictModes yes`), refuses keys when your home folder, `~/.ssh` (which should be `700`) or `authorized_keys` (`600`)
-can be changed by others.
-
-### The server side
-
-The SSH server reads `/etc/ssh/sshd_config`. Three of its defaults matter most for security:
+The server's settings are in `/etc/ssh/sshd_config`:
 
 | Setting | OpenSSH default | What it means |
 |---|---|---|
@@ -887,15 +665,12 @@ The SSH server reads `/etc/ssh/sshd_config`. Three of its defaults matter most f
 | `PasswordAuthentication` | `yes` | Passwords are allowed, so they can be guessed |
 | `PubkeyAuthentication` | `yes` | Key logins are allowed |
 
-Distributions and cloud images may change these, so check the server in front of you: `sudo sshd -T` prints the
-settings it actually uses. A server that accepts
-passwords on port 22 of the internet gets password guesses all day long (ATT&CK T1110.001): MITRE suggests watching for
-repeated failed logins followed by a success from the same address. Turning passwords off, limiting who may log in and
-the rest of SSH hardening come further down the path.
+`sudo sshd -T` prints what the server really uses. One that takes passwords on the internet gets guesses all day
+long (ATT&CK T1110.001).
 
 ## How it shows up on the job
 
-Here's a made-up check of a web server after an alert for "many failed SSH logins". Every line is one command and its
+A made-up check of a web server after an alert for "many failed SSH logins". Every line is one command and its
 answer:
 
 ```
@@ -916,61 +691,43 @@ $ sudo ls -l /home/deploy/.ssh/authorized_keys
 -rw------- 1 deploy deploy 189 Nov 12 09:44 /home/deploy/.ssh/authorized_keys
 ```
 
-Read it from the top:
+1. **1,873 failed passwords:** someone is guessing. On its own, that's background noise.
+2. **One `Accepted password` for deploy**, from the same address: a guess worked.
+3. **A `[kworker/0:2]` owned by deploy, with parent 1:** real kernel threads belong to root and come from kthreadd.
+   This is a program wearing their name (ATT&CK T1036.004).
+4. **Its file is `/dev/shm/.k (deleted)`:** it's still in `/proc/2290/exe`. Copy it now.
+5. **`@reboot` in deploy's crontab:** a second copy starts at every boot (ATT&CK T1053.003).
+6. **`authorized_keys` changed at 09:44:** very likely the attacker's key (ATT&CK T1098.004), so a new password alone
+   wouldn't lock them out.
 
-1. **1,873 failed passwords today:** someone is guessing (ATT&CK T1110.001). On its own, that's background noise on
-   any server with SSH open to the internet.
-2. **One `Accepted password` for deploy**, from the address that did most of the guessing. This is the line that turns
-   noise into an incident: a guess worked.
-3. **A `[kworker/0:2]` that belongs to deploy, with parent 1:** real kernel threads belong to root and are started by
-   kthreadd, PID 2. This is a program wearing a kernel thread's name (ATT&CK T1036.004).
-4. **Its file is `/dev/shm/.k (deleted)`:** it ran from a folder in memory, then deleted itself. It's still in
-   `/proc/2290/exe`, so copy it now, before anything stops the process.
-5. **`@reboot` in deploy's crontab:** a second copy, hidden in `.cache`, starts at every boot (ATT&CK T1053.003).
-6. **`authorized_keys` changed at 09:44,** three minutes after the login: very likely a key of the attacker's
-   (ATT&CK T1098.004). Changing deploy's password alone wouldn't lock them out.
+Where it comes up:
 
-On a real case, you'd isolate the server, collect the program from `/proc`, the journal, the crontab and the key file,
-and only then clean up. The next questions are what else deploy could reach (`sudo -l -U deploy`), and why an account
-with a guessable password could log in with it from the internet at all.
-
-- **Security operations (SOC):** you read alerts like this one, run `journalctl` and `grep` on the server, and decide
-  in minutes whether a login was a guess that worked.
-- **Incident response and forensics:** you collect processes, files from `/proc`, logs and crontabs before anything is
-  rebooted, and rebuild the timeline from the journal, shell history and file times. Linux forensics goes deeper further
-  down the path.
-- **Penetration testing and red teaming:** with permission, your first commands on a Linux machine are `id`, `sudo -l`
-  and the hunt for setuid files and writable scripts that root runs.
-- **Detection engineering and threat hunting:** you write rules for new setuid files, unexpected units and timers,
-  crontab changes, programs running from `/tmp` or `/dev/shm`, and logins after a burst of failures.
-- **System and cloud security:** you set permissions, keep the sudo group small, turn SSH passwords off and keep
-  packages updated on the servers you look after, in the office or in the cloud.
-- **Malware analysis:** you watch which files, units, cron lines and keys a Linux sample creates, because that's what a
-  defender will search for.
+- **SOC:** decide in minutes whether a login was a guess that worked.
+- **Incident response:** collect processes, `/proc` files, logs and crontabs before anything reboots.
+- **Penetration testing:** with permission, start with `id`, `sudo -l` and setuid files.
+- **Detection engineering:** alert on new setuid files, units and crontab lines, and on programs in `/tmp` or
+  `/dev/shm`.
 
 ## Try it yourself
 
-Twenty minutes in a Linux terminal. Every command here only reads, except `ssh-keygen` at the end, which makes two
-files in your home folder that you delete again.
+Every command here only reads, except `ssh-keygen`, which makes two files you then delete.
 
 ### Get a Linux terminal
 
 <!-- for: windows -->
 
-The quickest way is WSL 2, which runs a real Ubuntu inside Windows, with systemd switched on by default for current
-Ubuntu versions. Once it's set up, open **Ubuntu** from the Start menu.
+Use WSL 2: it runs a real Ubuntu inside Windows, systemd included. Then open **Ubuntu** from the Start menu.
 <!-- guide: set-up-wsl2-ubuntu -->
 
 <!-- for: macos -->
 
-macOS's Terminal runs many of the same commands (`ls`, `cd`, `grep`, `ssh`), but macOS isn't Linux: it has no systemd,
-no apt and no `/proc`. For this page, use a Linux virtual machine, such as Kali in UTM on a Mac with Apple silicon.
+macOS isn't Linux: it has no systemd, no apt and no `/proc`. Use a Linux virtual machine, such as Kali in UTM.
 <!-- guide: set-up-kali-utm -->
 
 <!-- for: linux -->
 
-Open your Terminal app. If you'd rather practice where nothing can break, a Kali virtual machine works the same way;
-the [lab's Get started](/en/lab/start/) compares the options.
+Open your Terminal app, or a Kali virtual machine to practice where nothing can break
+([the lab's Get started](/en/lab/start/)).
 <!-- guide: set-up-kali-virtualbox, set-up-kali-vmware -->
 
 <!-- /for -->
@@ -984,20 +741,11 @@ id
 ls -l /etc/passwd /etc/shadow
 ls -ld /tmp
 sudo -l
-```
-
-Which hidden files are in your home folder? Which groups does `id` list, and is sudo one of them? Compare the modes of
-`/etc/passwd` and `/etc/shadow`: who may read each? Find the `t` at the end of `/tmp`'s mode. Then read what `sudo -l`
-allows you to run.
-
-### Programs that run as root
-
-```sh
 find /usr/bin -perm -4000 -type f
-ls -l /usr/bin/passwd
 ```
 
-How many setuid programs are there, and do you recognize the names? Why does `passwd` need the `s`?
+Is sudo among your groups? Who may read `/etc/shadow`? Find the `t` in `/tmp`'s mode. How many setuid programs are
+there?
 
 ### What's running and what starts by itself
 
@@ -1009,9 +757,7 @@ systemctl list-timers
 crontab -l
 ```
 
-In the tree, find your own shell and walk up its parents: what started it? Scroll to the top to see kthreadd and its
-kernel threads in brackets. `ls -l /proc/$$/exe` shows your shell's program file. Which services run, and which timer
-runs next? `crontab -l` probably tells you that you have no crontab: that's fine.
+Find your shell in the tree and walk up its parents. `/proc/$$/exe` is your own shell's program file.
 
 ### Packages and logs
 
@@ -1020,26 +766,19 @@ dpkg -S /usr/bin/ls
 sudo dpkg --verify coreutils
 ls /var/log
 sudo journalctl -b -p err
-journalctl -u ssh -u sshd --since today
 ```
 
-Which package does `ls` come from, and does `--verify` print anything? Do you have `auth.log` and `syslog`, or only the
-`journal` folder? Which errors did this boot log? If no SSH server is installed, the last command shows no entries. On
-Fedora, use `rpm -qf /usr/bin/ls` instead of `dpkg -S`.
+Which package does `ls` come from? Do you have `auth.log`, or only the journal? (On Fedora: `rpm -qf`.)
 
 ### Make an SSH key
 
 ```sh
-ssh -V
 ssh-keygen -t ed25519 -f ~/practice_key -C practice
 ls -l ~/practice_key ~/practice_key.pub
-cat ~/practice_key.pub
 rm ~/practice_key ~/practice_key.pub
 ```
 
-Press Enter twice when ssh-keygen asks for a passphrase (this key is only for practice). Compare the two modes: why
-is the private key `-rw-------` and the public one `-rw-r--r--`? The `.pub` line is what you'd add to
-`authorized_keys` on a server. Then the last line deletes both files.
+Press Enter twice at the passphrase. Why is the private key `-rw-------` and the public one `-rw-r--r--`?
 
 ## Check yourself
 
@@ -1049,11 +788,10 @@ Try to answer before you open each one.
 
 ## Learn more
 
-- **[OverTheWire: Bandit](https://overthewire.org/wargames/bandit/)**: a free game made for absolute beginners. You
-  log in over SSH and use `ls`, `cat`, `find`, `grep` and pipes to find the password for each next level.
+- **[OverTheWire: Bandit](https://overthewire.org/wargames/bandit/)**: a free game for beginners, played over SSH
+  with `ls`, `cat`, `find` and `grep`.
 - **[Linux Foundation: Introduction to Linux (LFS101)](https://training.linuxfoundation.org/training/introduction-to-linux/)**:
-  a free, self-paced course from the Linux Foundation, the organization that hosts the Linux kernel's development.
-- **[TryHackMe's free learning path](https://tryhackme.com/resources/blog/free_path)**: it includes Linux
-  Fundamentals Part 1, a free hands-on room that walks you through your first commands on a real Linux machine.
-- **[The Linux man-pages project](https://man7.org/linux/man-pages/)**: the manual pages online, searchable and kept
-  up to date. Most links on this page point there; `man` shows the same pages offline.
+  a free, self-paced course.
+- **[TryHackMe's free learning path](https://tryhackme.com/resources/blog/free_path)**: includes the free room Linux
+  Fundamentals Part 1.
+- **[The Linux man-pages project](https://man7.org/linux/man-pages/)**: the manual pages online.
