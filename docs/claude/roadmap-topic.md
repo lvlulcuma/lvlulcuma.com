@@ -39,10 +39,10 @@ Work on `claude/roadmap-topic-<slug>`.
 
 "Comprehensive" means a reader who has only this page can do what the summary promises, in a job interview or on the
 first day of the job. Cover every term the summary names, the ideas that hold them together, the numbers people are
-expected to know by heart, the mistakes beginners make, and where the topic shows up in security work, **and nothing
-more** (the owner's rule, 19 Dec 2026: less, but accurate, beats more). A detail a beginner won't need in the first
-month goes, or becomes a link under "Learn more". Leave out what belongs to a later, more advanced topic on the same
-path, and say where it goes deeper ("further down the path"), without promising pages that don't exist yet.
+expected to know by heart, the mistakes beginners make, and where the topic shows up in security work. Leave out what
+belongs to a later, more advanced topic on the same path, and say where it goes deeper ("further down the path"),
+without promising pages that don't exist yet. "Less, but accurate" (the owner's rule, 19 Dec 2026) is about the
+wording: say each thing once, plainly. It's not a reason to drop a fact the topic needs.
 
 ## 4. The page itself
 
@@ -80,16 +80,24 @@ Style:
   or plain text.
 - Pictures: three to nine, drawn from words under `visuals:` and placed with `<!-- pic: <name> -->`, the same kinds as
   the guides (`docs/claude/guide.md`, section 5). A diagram goes where the text needs it, never as decoration.
-- **Length: 15 minutes at most**, as the page's box shows it ("Reading", 200 words a minute; code blocks and
-  `[!ASIDE]` notes don't count), so about 3,000 words. When there's more to say, cut detail before clarity: one example
-  instead of three, a table instead of a paragraph of numbers, a link under "Learn more" instead of a side topic.
-- **No stretch of more than about 250 words without a picture, a table, a box or a code block.** Every section must
-  earn its place.
-- The ten pages written before 19 Dec 2026 run 18–32 minutes. They're cut to this length one per pull request, longest
-  first: linux-basics (32), file-systems (29), cryptography-basics (27), windows-basics (23), networking-basics (22),
-  bug-bounty-basics (21), web-basics (21), common-attacks (19), security-fundamentals (19), forensic-fundamentals (18).
-  A cut keeps every fact that stays exactly as it was (with its source), keeps the summary's promise, and changes all
-  three languages the same way.
+- **No reading-time limit** (the owner's decision, 19 Dec 2026: a cap trims important sections). A page is as long as
+  its topic needs. What counts is that it's **simple and easy to follow**:
+  - **Small parts.** Split each `##` section into `###` parts of one idea each, so a reader always knows where they
+    are.
+  - **Lead with the point.** Each part opens with one plain sentence that says what it is or why it matters. Details
+    and numbers come after.
+  - **Short paragraphs:** two to four short sentences, one idea per sentence, none over 25 words
+    (`python3 scripts/sentences.py <files>` lists the long ones).
+  - **Show it** (CLAUDE.md): a set of things becomes cards, settings or numbers a table or a window, a process a route
+    or numbered steps, a "watch out" a box. No stretch of more than about 250 words without a picture, a table, a box,
+    numbered steps or a code block.
+  - **Cut repetition, filler and hedging, never facts.** A fact the topic needs stays, with its source. A side story
+    goes in `> [!ASIDE]`, so the main line stays easy to follow.
+- The ten pages written before 19 Dec 2026 are reworked this way one per pull request: linux-basics and file-systems
+  first (their 15-minute cuts, #202 and #204, are undone: the cut facts come back in the new layout), then
+  cryptography-basics, windows-basics, networking-basics, bug-bounty-basics, web-basics, common-attacks,
+  security-fundamentals and forensic-fundamentals. A rework keeps every fact as it was (with its source), keeps the
+  summary's promise, and changes all three languages the same way.
 
 ## 5. Front matter
 
