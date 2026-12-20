@@ -153,5 +153,5 @@ Long source lists (`src/components/Sources.astro`, Dec 2026) are the example for
 page's own content shows, with nothing stored: without the script, the sources after the first three fold under
 "Show N more" (a `<details>`); with it, they join one list (each keeps its number, `li.value`) with "Show 10 more",
 "Show all", "Show fewer" and "13 of 55 shown" under it, and lists of 20 or more get a find box that narrows them by
-name or site (from 1340px in the right column, level with the heading). The buttons and box are in the HTML, hidden
+name or site (on the heading's line, ending where the sources end; under the heading on phones). The buttons and box are in the HTML, hidden
 until `.is-live`; their words are `srcs*` in `content/ui/<lang>.yml`, read from `data-*` on the list.

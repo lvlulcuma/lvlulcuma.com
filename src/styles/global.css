@@ -1306,14 +1306,15 @@ td:first-child { font-weight: 600; white-space: nowrap; }
 .srcs-find label { flex: 0 1 300px; min-width: 0; }
 .srcs-find input { display: block; width: 100%; margin: 0; padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 0; background: var(--panel); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.4; appearance: none; }
 .srcs-find input::placeholder { color: var(--muted); opacity: 1; }
-@media (min-width: 1340px) {
-  /* Wide screens: the find box in the right column, level with the "Sources" heading (-42px: the box centred on
-     the heading's line). Taken out of the flow, so the list starts right under the heading, as without the script. */
-  .srcs-list:has(> .srcs-find) { position: relative; }
-  .srcs-find { position: absolute; top: -42px; left: calc(100% + 56px); width: 224px; display: grid; gap: 6px; margin: 0; }
-  .srcs-find label { flex: none; }
+/* Room enough (a list 540px wide or more): the find box on the heading's line, ending where the sources end, with
+   its count to its left. Taken out of the flow (-42px: the box centred on the heading's line), so the list starts
+   right under the heading, as without the script. */
+.srcs-list:has(> .srcs-find) { container-type: inline-size; position: relative; }
+@container (min-width: 540px) {
+  .srcs-find { position: absolute; top: -42px; right: 0; flex-direction: row-reverse; flex-wrap: nowrap; gap: 12px; margin: 0; }
+  .srcs-find label { flex: none; width: 250px; }
+  .srcs-found { white-space: nowrap; }
 }
-@media (min-width: 1400px) { .srcs-find { width: 256px; } }
 
 /* Hover: one look for everything that leads to another page, the same on every page.
    Cards  (a bordered box that is one link): the box lights up with the site's glow, like "New this week" and
