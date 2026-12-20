@@ -67,7 +67,10 @@ A short how-to used inside a step (checking a hash) is a link in that step, not 
   and what the reader should see afterwards when that helps them know they're on track.
 - Commands in code blocks with their language (`powershell`, `sh`), exactly as typed, with a sentence saying what
   each does. Nothing the reader has to edit without saying so.
-- Boxes for what trips people up: `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`.
+- Boxes for what trips people up: `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`. From 1340px a Note or Tip sits in the right
+  column beside what's right before it (a paragraph, a step's text, a picture), so write it straight after that and
+  keep it short (under about 60 words). A Warning stays in the text. A box right after a heading, a "Step by step" line
+  or a system's box stays in the text too.
 - Lab guides keep Get started's safety rules: vulnerable machines on host-only or internal networks, NAT only while
   updating, never bridged, container ports bound to `127.0.0.1`; link `/en/lab/rules/` where practice could reach
   real systems.

@@ -54,7 +54,9 @@ The spine, as in `networking-basics` (`##` headings are numbered by the page and
 3. **The teaching sections**, one per part of the summary, in the order a beginner can follow. Each explains what it
    is, how it works, why it matters for security, and the numbers and names to remember. Use `###` inside a section,
    tables for things people look up (ports, record types, sizes), `> [!NOTE]`, `> [!TIP]` and `> [!WARNING]` for what
-   trips people up, and `> [!ASIDE] Label` for a side story.
+   trips people up, and `> [!ASIDE] Label` for a side story. From 1340px a Note or Tip sits in the right column beside
+   what's right before it (a paragraph, a list, a picture), like an aside: write it straight after that and keep it
+   under about 60 words. A Warning stays in the text, and so does a box right after a heading.
 4. **How it shows up on the job.** One concrete example (a log line, an alert, a request) read piece by piece, then a
    bullet per kind of job that uses the topic.
 5. **Try it yourself.** Ten minutes on the reader's own computer, safe commands only, each system in its own box

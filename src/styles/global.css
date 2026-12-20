@@ -370,7 +370,7 @@ mark { background: var(--mark); color: inherit; padding: 0 .2em; }
    in the right margin beside that paragraph; where there's no room for a margin, they follow it as a quiet note,
    a little closer to their own paragraph than to the next one. */
 .side { margin: 0 0 20px; padding: 1px 0 1px 14px; border-left: 2px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--muted); }
-.noted > .side { margin-top: -6px; }
+.noted > .side, .noted-boxes > .side { margin-top: -6px; }
 .side p { margin: 0; }
 .side p + p { margin-top: 4px; }
 .side .side-label { margin-bottom: 1px; font-size: 13px; font-weight: 600; color: var(--ink); }
@@ -413,6 +413,13 @@ kbd { display: inline-block; min-width: 1.9em; padding: 0 6px; font-family: var(
 .guide ol > li:last-child { padding-bottom: 4px; }
 .guide ol > li > :last-child { margin-bottom: 0; }
 .guide ol > li > p { margin-bottom: 0; }
+/* A step's paragraph wrapped with its Tip or Note box (.noted, src/lib/markdown.mjs) keeps the step's spacing. */
+.guide ol > li > .noted > p { margin-bottom: 0; }
+.guide ol > li > .noted > :first-child { margin-top: 0; }
+@media (max-width: 1339px) {
+  .guide ol > li > .noted > .noted-boxes > .callout:is(:first-child, .callout + .callout) { margin-top: 12px; }
+  .guide ol > li > .noted:last-child > .noted-boxes > .callout:last-child { margin-bottom: 0; }
+}
 /* Space between the blocks of a step (its text, a box, a picture). Not between words in a short step without
    paragraphs: there a key (<kbd>) after bold text would get the space too and push its line down. */
 .guide ol > li > * + *:not(kbd, code, strong, em, a, b, i, sup, sub, abbr, mark) { margin-top: 12px; }
@@ -1632,6 +1639,16 @@ dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transp
      hangs down beside the text that follows instead of pushing it apart. */
   .noted.hang { display: block; position: relative; margin-right: 0; }
   .noted.hang > .side { position: absolute; top: 5px; left: calc(100% + 56px); width: 224px; margin: 0; }
+  /* "Tip" and "Note" boxes on topic pages and guides (noted-box, set in src/lib/markdown.mjs): the same places, still
+     boxes, in smaller type; boxes in a row stack in the column. 14px down leaves room for the first box's tab. */
+  .noted-box > .noted-boxes { display: grid; gap: 26px; margin: 14px 0 16px; }
+  .noted-box.hang > .noted-boxes { position: absolute; top: 14px; left: calc(100% + 56px); width: 224px; margin: 0; }
+  .noted-boxes > .callout { margin: 0; padding: 20px 12px 10px; font-size: 14px; line-height: 1.5; }
+  .noted-boxes > .side { margin: 0; padding: 7px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  /* Inside a guide's box for one system (.lane: 20px padding + 1px border on the right), 21px further out, so the
+     boxes still line up with the rest of the column. */
+  .guide .lane > .noted-box.hang > .noted-boxes { left: calc(100% + 77px); }
+  .guide .lane > .noted-box:not(.hang) { column-gap: 77px; margin-right: -301px; }
   .noted > :is(h2, h3) { margin-top: 0; }
   .noted:has(> h2) { margin-top: 44px; }
   .noted:has(> h3) { margin-top: 28px; }
@@ -1658,7 +1675,8 @@ dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transp
   .news-week > .fun { width: 256px; }
   .noted { grid-template-columns: minmax(0, 1fr) 232px; margin-right: -288px; }
   .noted.hang { margin-right: 0; }
-  .noted.hang > .side { width: 232px; }
+  .noted.hang > .side, .noted-box.hang > .noted-boxes { width: 232px; }
+  .guide .lane > .noted-box:not(.hang) { margin-right: -309px; }
 }
 /* Box and screen height (see .tb near the top). data-tight is the screen height, rounded up to 50px, that the
    box needs to show all of it as it is; data-unstick the height it needs with its rows tightened. On a shorter
