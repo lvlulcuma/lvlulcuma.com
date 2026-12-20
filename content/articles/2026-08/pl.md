@@ -12,7 +12,7 @@ related: "lab/web-app-hacking"
 W czerwcu 2024 roku niewielki zespół badaczy bezpieczeństwa zbudował narzędzie, które działało w dwóch krokach. Wpisać
 numer rejestracyjny samochodu Kia, odczekać około 30 sekund i wysłać do auta polecenie: otwórz, uruchom, zatrąb,
 zlokalizuj. Działało to na samochodach Kia wyprodukowanych po 2013 roku, niezależnie od tego, czy właściciel płacił za
-usługi łączności Kia, a właściciel nie dostawał żadnej wiadomości, że coś się zmieniło
+usługi łączności Kia. Właściciel nie dostawał żadnej wiadomości, że coś się zmieniło
 ([Sam Curry i zespół](https://samcurry.net/hacking-kia);
 [Malwarebytes](https://www.malwarebytes.com/blog/news/2024/09/millions-of-kia-vehicles-were-vulnerable-to-remote-attacks-with-just-a-license-plate-number)).
 
@@ -20,11 +20,11 @@ Nikt nie dotykał samochodu. Nikt nie kopiował kluczyka ani nie nagrywał sygna
 żądaniem do serwera Kia, takim samym, jakie przeglądarka wysyła, gdy logujesz się w sklepie internetowym.
 
 Kia naprawiła błąd i twierdzi, że nigdy nie wykorzystano go przeciwko prawdziwym właścicielom. Ale Kia nie była jedyna.
-Od listopada 2022 do sierpnia 2026 roku badacze opublikowali dziewięć przypadków, w których obcy mogli sterować cudzymi
-autami albo je śledzić przez systemy internetowe producentów samochodów i firm z branży technologii motoryzacyjnych.
-Zestawione obok siebie składają się w wyraźny obraz: <mark>żaden z dziewięciu nie wymagał samochodu, kluczyka ani hasła
-właściciela. Wystarczał co najwyżej numer rejestracyjny, VIN, imię i nazwisko albo e-mail, a w pięciu przypadkach droga
-prowadziła przez drzwi zbudowane dla personelu.</mark>
+Od listopada 2022 do sierpnia 2026 roku badacze opublikowali dziewięć przypadków, w tym ten z Kią. W każdym obcy mogli
+sterować cudzymi autami albo je śledzić przez systemy internetowe producentów samochodów i firm z branży technologii
+motoryzacyjnych. Zestawione obok siebie składają się w wyraźny obraz: <mark>żaden z dziewięciu nie wymagał samochodu,
+kluczyka ani hasła właściciela. Wystarczał co najwyżej numer rejestracyjny, VIN, imię i nazwisko albo e-mail. W pięciu
+przypadkach droga prowadziła przez drzwi zbudowane dla personelu.</mark>
 
 > [!ASIDE] VIN
 > 17-znakowy numer seryjny samochodu. Jest umieszczony na desce rozdzielczej i widać go przez lewy dolny róg przedniej
@@ -57,14 +57,14 @@ Aplikacja właściciela to tylko jedna z nich.
 
 ## Dziewięć przypadków obok siebie
 
-Tabela pokazuje każdy przypadek opublikowany od listopada 2022 do sierpnia 2026 roku, w którym osoby z zewnątrz mogły
-przez system internetowy sterować samochodami albo ustalać, gdzie są, a badacze wskazali system z błędem. „Personel”
+Tabela pokazuje każdy przypadek opublikowany od listopada 2022 do sierpnia 2026 roku, w którym ktoś z zewnątrz mógł
+przez system internetowy sterować samochodami albo ustalać, gdzie są. W każdym badacze wskazali system z błędem. „Personel”
 oznacza drzwi zbudowane dla własnych ludzi firmy: dealerów, obsługi klienta, administratorów albo narzędzi
 wewnętrznych.
 
 > [!ASIDE] Jak dobrano przypadki
-> Raport z 2023 roku, z którego pochodzą wiersze o Spireon i Reviver, wymienia też Porsche, Forda, Nissana i Kię, ale
-> nie wyjaśnia, który system zawiódł ani jak, więc nie zostały policzone. Pominięto też wycieki samych danych, bez
+> Raport z 2023 roku, z którego pochodzą wiersze o Spireon i Reviver, wymienia też Porsche, Forda, Nissana i Kię. Nie
+> wyjaśnia jednak, który system zawiódł ani jak, więc nie zostały policzone. Pominięto też wycieki samych danych, bez
 > możliwości sterowania autami czy ich namierzania.
 
 <div class="tablewrap">
@@ -85,57 +85,67 @@ wewnętrznych.
 
 ## Co pokazuje tabela
 
-**Nie trzeba było niczego tajnego.** Auta Hyundai i Genesis dało się przejąć, znając e-mail właściciela
+### Nie trzeba było niczego tajnego
+
+Auta Hyundai i Genesis dało się przejąć, znając e-mail właściciela
 ([The Record](https://therecord.media/researchers-find-bugs-allowing-access-remote-control-of-cars/)). Usługa SiriusXM
 traktowała sam VIN jako dowód, że wolno ci wysyłać polecenia
-([The Register](https://www.theregister.com/2022/11/30/siriusxm_connected_cars_hacking/)), a portal Audi pozwalał każdemu
-kontu dodać dowolne auto jako gość, podając jego VIN ([Decoder](https://decoder.cloud/2026/05/08/oh-myaudi/)). Portal
-Subaru wyszukiwał auta po nazwisku i kodzie pocztowym. Narzędzie wyszukiwania nienazwanego producenta szukało wyłącznie
-po imieniu i nazwisku
-([TechCrunch](https://techcrunch.com/2025/08/10/security-flaws-in-a-carmakers-web-portal-let-one-hacker-remotely-unlock-cars-from-anywhere/)).
-Logowanie do panelu Spireon można było ominąć przez SQL injection, stary trik, który przemyca polecenia bazy danych do
-formularza logowania, a narzędzie VW nie pytało o nic. Wszystko to łatwo znaleźć: na przedniej szybie, w dowodzie
-rejestracyjnym, na wizytówce albo w publicznym profilu. Silne hasło chroni konto. Nie ochroni jednak samochodu przed
-serwerem, który nigdy o nie nie pyta.
-
-**Drzwi dla personelu są najszersze.** Przeszło przez nie pięć z dziewięciu przypadków, w tym cztery z pięciu
-opublikowanych od 2024 roku. Biorąc się za Subaru, badacze zaczęli od aplikacji dla właścicieli i uznali, że jest dobrze
-zabezpieczona. Błąd tkwił w portalu administracyjnym dla pracowników Subaru: reset hasła nie sprawdzał kodu resetu,
-a drugi krok logowania działał tylko w przeglądarce ([Sam Curry i Shubham Shah](https://samcurry.net/hacking-subaru)).
-W Kii zespół też zaczął od strony i aplikacji dla właścicieli, a do środka dostał się przez portal dealerski, gdzie do
-rejestracji jako dealer wystarczało jedno spreparowane żądanie.
-
-Narzędzia dla personelu są potężne z założenia. Dealer musi móc przypisać dowolne auto do dowolnego kupującego.
-Pracownik obsługi klienta musi móc znaleźć dowolnego klienta. Pisząc o portalu Subaru, Sam Curry zauważył, że cały system
-„opiera się na zaufaniu”, a Subaru potwierdziło magazynowi Wired, że jego pracownicy nadal mogą przez ten system śledzić
-auta klientów
-([Kelley Blue Book](https://www.kbb.com/car-news/security-researchers-we-could-remotely-start-track-subarus)). Jeden
-błąd w takim narzędziu oddaje więc osobie z zewnątrz dostęp wszystkich naraz. W przypadku VW Group odsłonięte były dane
-około 800 000 aut elektrycznych, z dokładną lokalizacją mniej więcej 460 000
-([Engadget](https://www.engadget.com/transportation/evs/huge-volkswagen-data-leak-exposed-the-locations-of-460000-ev-drivers-194000006.html)).
-Portal nienazwanego producenta obsługiwał ponad 1000 salonów dealerskich
-([Eaton Zveare](https://eaton-works.com/2025/10/13/def-con-33/)).
-
-Wycieki samych danych układają się podobnie. W raporcie z 2023 roku badacze dotarli do BMW i Rolls-Royce'a przez
-logowanie dla pracowników, do Mercedes-Benz przez narzędzia wewnętrzne, a do Ferrari przez jego zaplecze biurowe
-([Sam Curry i zespół](https://samcurry.net/web-hackers-vs-the-auto-industry)). Tata Motors zostawiła klucze do swojej
-chmury w kodzie własnego sklepu z częściami ([Eaton Zveare](https://eaton-works.com/2025/10/28/tata-motors-hack/)).
-
-**Właścicieli nikt nie uprzedził.** W teście Subaru badacze dodali się jako użytkownicy auta swojej znajomej i je
-otworzyli. Nie dostała żadnego powiadomienia, SMS-a ani e-maila. W Kii nic nie informowało właściciela, że ktoś
-uzyskał dostęp do auta ani że zmienił, kto nim steruje.
+([The Register](https://www.theregister.com/2022/11/30/siriusxm_connected_cars_hacking/)). Portal Audi pozwalał każdemu
+kontu dodać dowolne auto jako gość, podając jego VIN ([Decoder](https://decoder.cloud/2026/05/08/oh-myaudi/)).
 
 > [!ASIDE] Jeden dostawca, wiele marek
 > W 2022 roku SiriusXM podawało, że jego usługi łączności działają w ponad 12 mln aut w Ameryce Północnej, od Acury i BMW po Subaru
 > i Toyotę ([SecurityWeek](https://www.securityweek.com/several-car-brands-exposed-hacking-flaw-sirius-xm-connected-vehicle-service/)).
 > Lukę potwierdzono w czterech z tych marek.
 
+Portal Subaru wyszukiwał auta po nazwisku i kodzie pocztowym. Narzędzie wyszukiwania nienazwanego producenta szukało
+wyłącznie po imieniu i nazwisku
+([TechCrunch](https://techcrunch.com/2025/08/10/security-flaws-in-a-carmakers-web-portal-let-one-hacker-remotely-unlock-cars-from-anywhere/)).
+Logowanie do panelu Spireon można było ominąć przez SQL injection, stary trik, który przemyca polecenia bazy danych do
+formularza logowania. Narzędzie VW nie pytało o nic.
+
+Wszystko to łatwo znaleźć: na przedniej szybie, w dowodzie rejestracyjnym, na wizytówce albo w publicznym profilu. Silne
+hasło chroni konto. Nie ochroni jednak samochodu przed serwerem, który nigdy o nie nie pyta.
+
+### Drzwi dla personelu są najszersze
+
+Przeszło przez nie pięć z dziewięciu przypadków, w tym cztery z pięciu opublikowanych od 2024 roku. W Subaru badacze
+zaczęli od aplikacji dla właścicieli i uznali, że jest dobrze zabezpieczona. Błąd tkwił w portalu administracyjnym dla
+pracowników Subaru. Reset hasła nie sprawdzał tam kodu resetu, a drugi krok logowania działał tylko w przeglądarce
+([Sam Curry i Shubham Shah](https://samcurry.net/hacking-subaru)). W Kii zespół też zaczął od strony i aplikacji dla
+właścicieli. Do środka dostał się przez portal dealerski, gdzie do rejestracji jako dealer wystarczało jedno
+spreparowane żądanie.
+
+Narzędzia dla personelu są potężne z założenia. Dealer musi móc przypisać dowolne auto do dowolnego kupującego.
+Pracownik obsługi klienta musi móc znaleźć dowolnego klienta. Pisząc o portalu Subaru, Sam Curry zauważył, że cały system
+„opiera się na zaufaniu”. Subaru potwierdziło magazynowi Wired, że jego pracownicy nadal mogą przez ten system śledzić
+auta klientów
+([Kelley Blue Book](https://www.kbb.com/car-news/security-researchers-we-could-remotely-start-track-subarus)).
+
+Jeden błąd w takim narzędziu oddaje więc osobie z zewnątrz dostęp wszystkich naraz. W przypadku VW Group odsłonięte były
+dane około 800 000 aut elektrycznych, z dokładną lokalizacją mniej więcej 460 000
+([Engadget](https://www.engadget.com/transportation/evs/huge-volkswagen-data-leak-exposed-the-locations-of-460000-ev-drivers-194000006.html)).
+Portal nienazwanego producenta obsługiwał ponad 1000 salonów dealerskich
+([Eaton Zveare](https://eaton-works.com/2025/10/13/def-con-33/)).
+
+> [!ASIDE] Wycieki samych danych
+> Układają się podobnie. W raporcie z 2023 roku badacze dotarli do BMW i Rolls-Royce'a przez logowanie dla pracowników.
+> Do Mercedes-Benz dotarli przez narzędzia wewnętrzne, a do Ferrari przez jego zaplecze biurowe
+> ([Sam Curry i zespół](https://samcurry.net/web-hackers-vs-the-auto-industry)). Tata Motors zostawiła klucze do swojej
+> chmury w kodzie własnego sklepu z częściami ([Eaton Zveare](https://eaton-works.com/2025/10/28/tata-motors-hack/)).
+
+### Właścicieli nikt nie uprzedził
+
+W teście Subaru badacze dodali się jako użytkownicy auta swojej znajomej i je otworzyli. Nie dostała żadnego
+powiadomienia, SMS-a ani e-maila. W Kii nic nie informowało właściciela, że ktoś uzyskał dostęp do auta ani że zmienił,
+kto nim steruje.
+
 ## Jak szybko naprawiono
 
 Po zgłoszeniu większość firm działała szybko, ale nie wszystkie:
 
 - **W ciągu doby:** SiriusXM ([The Register](https://www.theregister.com/2022/11/30/siriusxm_connected_cars_hacking/)),
-  Reviver, Subaru (około 16 godzin po zgłoszeniu) i Cariad, firma programistyczna VW Group, która załatała dziurę
+  Reviver, Subaru (około 16 godzin po zgłoszeniu) i Cariad, firma programistyczna VW Group. Cariad załatał dziurę
   w ciągu kilku godzin ([futurezone](https://futurezone.at/digital-life/datenleck-bei-vw-bewegungprofile-kundendaten-volkswagen-e-auto-oesterreich/402992558)).
 - **Mniej więcej w tydzień:** Spireon
   ([The Record](https://therecord.media/ferrari-bmw-rolls-royce-porsche-and-more-fix-vulnerabilities-giving-car-takeover-capabilities/))
@@ -166,8 +176,8 @@ nastąpiła tam, a właściciele nie musieli niczego instalować. Kilka rzeczy j
    Potem przywróć ustawienia fabryczne i anuluj albo przenieś subskrypcje usług łączności, bo sam reset może ich nie
    zakończyć ([FTC](https://consumer.ftc.gov/blog/2018/08/selling-your-car-clear-your-personal-data-first)).
 3. **Kupujesz używane? Upewnij się, że poprzedni właściciel został odłączony.** W 2020 roku kierowca opowiedział
-   KrebsOnSecurity, że cztery lata po zwrocie leasingowanego Forda jego stary login nadal pokazywał, gdzie jest auto,
-   i pozwalał je uruchamiać, zamykać i otwierać. Ford odpowiedział, że dealerzy powinni resetować używane auta, co
+   KrebsOnSecurity o leasingowanym Fordzie, którego oddał cztery lata wcześniej. Jego stary login nadal pokazywał, gdzie
+   jest auto, i pozwalał je uruchamiać, zamykać i otwierać. Ford odpowiedział, że dealerzy powinni resetować używane auta, co
    odcina wcześniejsze konta
    ([KrebsOnSecurity](https://krebsonsecurity.com/2020/02/when-your-used-car-is-a-little-too-mobile/)). Poproś
    sprzedającego o potwierdzenie, a potem załóż własne konto.
@@ -197,8 +207,8 @@ z 2023 roku) opisuje dla każdego API ([OWASP](https://owasp.org/www-project-api
 
 Błąd z API1 ma tu własną stronę: [IDOR: gdy zmiana ID pokazuje cudze dane](/pl/cwe/639/). Warto wyciągnąć pięć lekcji:
 
-- **Portal dla personelu to produkt w internecie.** Daj mu te same kontrole po stronie serwera co API dla klientów
-  i dawaj każdemu kontu tylko to, czego wymaga jego praca: dealer widzi swoich klientów, a nie cały kraj. Eaton Zveare
+- **Portal dla personelu to produkt w internecie.** Daj mu te same kontrole po stronie serwera co API dla klientów.
+  Dawaj każdemu kontu tylko to, czego wymaga jego praca: dealer widzi swoich klientów, a nie cały kraj. Eaton Zveare
   nazwał funkcje pozwalające adminom działać w imieniu innych użytkowników „koszmarami bezpieczeństwa, które tylko
   czekają, by się wydarzyć”
   ([TechCrunch](https://techcrunch.com/2025/08/10/security-flaws-in-a-carmakers-web-portal-let-one-hacker-remotely-unlock-cars-from-anywhere/)).
@@ -207,12 +217,12 @@ Błąd z API1 ma tu własną stronę: [IDOR: gdy zmiana ID pokazuje cudze dane](
 - **Niech właściciel będzie alarmem.** Wysyłaj wiadomość za każdym razem, gdy dochodzi nowy użytkownik, zmienia się
   właściciel albo wykonywane jest zdalne polecenie. W przypadkach Subaru i Kii taka wiadomość byłaby dla właściciela
   jedynym ostrzeżeniem.
-- **Znaj każdy swój host.** Dane VW Group znaleziono dzięki wyszukiwaniu subdomen firmy, które doprowadziło do swobodnie
+- **Znaj każdy swój host.** Dane VW Group znaleziono dzięki wyszukiwaniu subdomen firmy. Doprowadziło ono do swobodnie
   dostępnego zrzutu pamięci ([heise](https://heise.de/-10246010)) z kluczami do chmury zapisanymi w nim otwartym
   tekstem
   ([CSO](https://www.csoonline.com/article/3631055/volkswagen-massive-data-leak-caused-by-a-failure-to-secure-aws-credentials.html)).
 - **Nie zostawiaj kluczy w niczym, co wypuszczasz na zewnątrz.** Zaplecze Ferrari miało dane logowania w kodzie
-  JavaScript, a sklep Tata Motors trzymał klucze do chmury w kodzie strony, potrzebne tylko do pobrania 4-kilobajtowego
+  JavaScript. Sklep Tata Motors trzymał klucze do chmury w kodzie strony, potrzebne tylko do pobrania 4-kilobajtowego
   pliku z kodami podatkowymi. Klucz, który może odczytać przeglądarka, może odczytać każdy.
 
 > [!ASIDE] Przepisy nadrobiły zaległości
