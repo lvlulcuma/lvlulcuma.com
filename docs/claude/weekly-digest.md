@@ -33,12 +33,31 @@ Work on the branch `claude/digest-$week`, starting from the latest `main`.
 
 ## 3. Write the English file
 
+**Short sentences, everywhere in the digest** (the owner's rule, 19 Dec 2026: less, but accurate, in plain English).
+One idea per sentence: about 15 words on average, none over 25. Split a long sentence where it joins two facts
+("and", "but", "which", a colon, a semicolon, a dash), and don't stack a day, a date, a place and an organization in
+front of the news. For example, 39 words:
+
+> On Thursday, 10 December, at the Black Hat Europe conference in London, the US researcher Eaton Zveare showed how
+> flaws in the immigration systems of Nigeria, Ethiopia, Fiji, Sri Lanka, Zambia and Ghana let him in without an
+> account.
+
+becomes three sentences, with the facts kept:
+
+> On 10 December at Black Hat Europe in London, US researcher Eaton Zveare showed how flaws let him into six
+> countries' immigration systems. He didn't need an account. The six: Nigeria, Ethiopia, Fiji, Sri Lanka, Zambia and
+> Ghana.
+
+Before you commit, run `python3 scripts/sentences.py content/news/weeks/$week/*.md` and split every sentence it
+lists. A list of names or a quote that can't be split is the only exception.
+
 Copy `content/news/weeks/<latest week>/en.md` to `content/news/weeks/$week/en.md` and follow the comments in
 it. Fields:
 
 - `title:` **a catchy line**, not a list of attacks. Build it on the week's most striking outcome or detail
   (a number, a refusal, an irony), short enough for one or two lines. Example: "A 14-year-old bug and a $50 million “no”".
-- `dek:` the three biggest stories in one sentence, then "Plus …" for the rest. Search engines show it under the title.
+- `dek:` the three biggest stories in two or three short sentences, then "Plus …" for the rest. Search engines show
+  it under the title.
 - `date:` the day you publish (today).
 - `action:` the one thing readers should do this week, in one sentence (no "If you only do one thing" lead-in;
   the box label says it).
@@ -64,7 +83,8 @@ it. Fields:
 ## 4. Ukrainian and Polish
 
 Write `ua.md` and `pl.md` with the same structure. Translate the idea, not the words: the title has to be catchy in
-each language too. Follow `docs/claude/translation.md` (terms, quotes, dashes, russia lowercase).
+each language too. Keep the sentences as short as the English ones: never join two into one (`scripts/sentences.py`
+reads `ua.md` and `pl.md` too). Follow `docs/claude/translation.md` (terms, quotes, dashes, russia lowercase).
 
 ## 5. Fun story of the week
 
@@ -104,7 +124,9 @@ Every story gets its own full page, `content/news/incidents/<folder>/{en,ua,pl}.
 
 1. `npm ci`, `npm run build:all-langs`, `npm run build`, `npm run check:links`: all must pass.
 2. Re-read every file once more, the week and each breakdown: every number, name, time and date against your
-   sources; russia lowercase; nothing personal; no story from outside the week.
+   sources; russia lowercase; nothing personal; no story from outside the week. Then run
+   `python3 scripts/sentences.py` on every file of the week and its breakdowns, in all three languages: no sentence
+   over 25 words is left, except a list of names or a quote.
 3. The branch holds only `content/news/weeks/$week/` and the new breakdown folders (`git status` clean, nothing
    else changed). Commit messages: `News: week NN digest`, then `News: <short name> breakdown` for each breakdown.
 4. Push `claude/digest-$week` and open a pull request into `main`, titled `News: week NN digest`. In the

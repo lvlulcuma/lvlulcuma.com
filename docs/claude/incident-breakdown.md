@@ -37,7 +37,12 @@ as `binance-crypto-theft` shows the layout: copy its structure (the fields and t
 
 ## 3. The fields
 
-- `title:` plain and specific, can be catchy; `dek:` one sentence with the key facts.
+Short sentences in every field and in the text below them, in all three languages: one idea per sentence, about 15
+words on average, none over 25 (the rule and an example are in `weekly-digest.md`, section 3). Run
+`python3 scripts/sentences.py content/news/incidents/<folder>/*.md` and split every sentence it lists; a list of names
+or a quote that can't be split is the only exception.
+
+- `title:` plain and specific, can be catchy; `dek:` one short sentence with the key facts (25 words at most).
 - `type:` the closest of: ransomware, breach, supply-chain, accounts, vulnerability, phishing, ddos, espionage,
   takedown, rules.
 - `status:` **unfolding** while facts are still coming in (most new breakdowns), **confirmed** once the victim or
@@ -54,7 +59,7 @@ as `binance-crypto-theft` shows the layout: copy its structure (the fields and t
 - `jobs:` and `topics:` existing folder names from `content/roadmap/jobs/` and `content/roadmap/topics/`
   (`ls` them; a wrong name stops the build).
 - `sources:` primary sources first; `name` is "Outlet: headline" in the outlet's own language.
-- Below the second `---`: "What happened", a few short paragraphs in plain words.
+- Below the second `---`: "What happened", a few short paragraphs in plain words and short sentences.
 - When you update a published breakdown, change `status:` or the text and add a `revisions:` line (date + note).
 
 ## 4. Linking it from a week
