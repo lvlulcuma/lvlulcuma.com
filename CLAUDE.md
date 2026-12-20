@@ -40,7 +40,9 @@ Don't commit `dist/`, `node_modules/`, temporary files or screenshots. `content/
 
 ## Rules for everything you write
 
-- **Plain, friendly English**: short sentences, everyday words, explain a term in a few words the first time.
+- **Plain, friendly English**: short sentences (one idea each, about 15 words on average, none over 25;
+  `python3 scripts/sentences.py <files>` lists the long ones), everyday words, explain a term in a few words the
+  first time. Less text, said accurately, beats more text (the owner's rule, 19 Dec 2026).
   US spelling (organization, behavior). Concrete beats general: name the tool, the number, the date.
 - **Three languages**: every page is written in English (`en.md`), Ukrainian (`ua.md`) and Polish (`pl.md`),
   guides included. Ukrainian is labelled **`ua`** (not `uk`) in folders, URLs and labels.
@@ -158,5 +160,6 @@ The owner's rule for every section of the site:
 `src/scripts/terminal.ts`, words and menu in `src/lib/terminal.ts`. The CTF hunt's flags and where each one hides: `src/lib/ctf-flags.json` (the build checks
   them with `scripts/check-ctf.mjs`; change a flag there and in its hiding place together). Save codes: `src/scripts/saves.ts`,
   with each feature's items in `src/lib/save-ids.json` (new items only ever go at the end of a list). Content schemas: `src/content.config.ts`.
-- `scripts/`: build steps (`check-csp.mjs`, …), `check-links.mjs`, `build-all-langs.mjs`, and `scripts/roadmap/`
+- `scripts/`: build steps (`check-csp.mjs`, …), `check-links.mjs`, `build-all-langs.mjs`, `sentences.py` (lists the
+  sentences over 25 words in the files you give it), and `scripts/roadmap/`
   (`next_job.py`, `next_topic.py`, `topic_inventory.py`, `write_job.py`).
