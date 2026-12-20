@@ -292,8 +292,13 @@ whatToDo: "Що робити"
 oneThing: "Якщо встигнете зробити лише одне"   # the box under a weekly digest's intro
 weekStories: "Новини тижня"   # heading above a weekly digest's stories
 srcs: "Джерела"
-srcsMore: "Показати ще {n}"   # under the first three sources of a breakdown or CWE write-up; opens the rest
-srcsLess: "Показати менше"   # the same fold while it's open; closes it
+srcsMore: "Показати ще {n}"   # under the first three sources of a long list; opens the rest (with the script on, a button that shows up to 10 more)
+srcsLess: "Показати менше"   # the same fold while it's open, and the script's button that goes back to three
+srcsAll: "Показати всі"   # script button: every source at once
+srcsShown: "Показано {n} з {total}"   # beside the script's buttons
+srcsFind: "Знайти джерело або сайт"   # the find box above a list of 20 or more sources
+srcsFound: "Знайдено {n} з {total}"   # under the find box while it has text
+srcsNone: "Нічого не знайдено."   # the same, when nothing matches
 prevWeek: "Попередній тиждень"
 nextWeek: "Наступний тиждень"
 allWeeks: "Усі огляди"   # link to the list of every weekly digest (/news/weeks/)

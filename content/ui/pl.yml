@@ -292,8 +292,13 @@ whatToDo: "Co zrobić"
 oneThing: "Jeśli zrobisz tylko jedno"   # the box under a weekly digest's intro
 weekStories: "Wiadomości tygodnia"   # heading above a weekly digest's stories
 srcs: "Źródła"
-srcsMore: "Pokaż jeszcze {n}"   # under the first three sources of a breakdown or CWE write-up; opens the rest
-srcsLess: "Pokaż mniej"   # the same fold while it's open; closes it
+srcsMore: "Pokaż jeszcze {n}"   # under the first three sources of a long list; opens the rest (with the script on, a button that shows up to 10 more)
+srcsLess: "Pokaż mniej"   # the same fold while it's open, and the script's button that goes back to three
+srcsAll: "Pokaż wszystkie"   # script button: every source at once
+srcsShown: "Pokazano {n} z {total}"   # beside the script's buttons
+srcsFind: "Znajdź źródło lub stronę"   # the find box above a list of 20 or more sources
+srcsFound: "Znaleziono {n} z {total}"   # under the find box while it has text
+srcsNone: "Nic nie znaleziono."   # the same, when nothing matches
 prevWeek: "Poprzedni tydzień"
 nextWeek: "Następny tydzień"
 allWeeks: "Wszystkie przeglądy"   # link to the list of every weekly digest (/news/weeks/)

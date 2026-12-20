@@ -3,9 +3,14 @@
 // opens and closes by itself, so no JavaScript is needed.
 // - fold="box" (a story in a weekly digest): a small framed box, "Sources 3", that opens across the story into
 //   the full list (headline and site of each, as written in `name`: "Outlet: headline").
-// - fold="list" (the Sources section at the end of an incident breakdown or a CWE write-up): the first three in
-//   full, the rest folded under "Show N more", which reads "Show fewer" while it's open (both words are in the
-//   page; CSS shows one). Four or fewer show in full.
+// - fold="list" (the Sources section at the end of a Roadmap topic, an incident breakdown, a CWE write-up, a Bug
+//   bounty step): the first three in full, the rest folded under "Show N more", which reads "Show fewer" while
+//   it's open (both words are in the page; CSS shows one). Four or fewer show in full.
+// With the script on (an extra, docs/claude/interactive.md), a folded list becomes one list with buttons under it:
+// "Show 10 more", "Show all", "Show fewer" and "13 of 55 shown". A list of 20 or more also gets a find box that
+// narrows it to the sources whose name or site has what the reader typed (on the heading's line, ending where
+// the sources end; under the heading on phones). The buttons and the box are in the HTML but hidden until the script runs (.is-live), so a reader
+// without JavaScript gets today's fold and nothing that doesn't work.
 import { ui, type Lang } from "../i18n/ui";
 
 type Source = { name: string; url: string };
@@ -14,24 +19,141 @@ const { sources, lang, fold } = Astro.props;
 const t = ui[lang];
 const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
 const SHOW = 3;
+const FIND = 20;
 const folded = fold === "list" && sources.length > SHOW + 1;
+const findable = folded && sources.length >= FIND;
 const first = folded ? sources.slice(0, SHOW) : sources;
 const rest = folded ? sources.slice(SHOW) : [];
-if (fold === "list" && !(t.srcsMore && t.srcsLess)) throw new Error(`content/ui/${lang}.yml: "srcsMore" or "srcsLess" (the fold under the first three sources) is missing.`);
+if (fold === "list") {
+  const missing = ["srcsMore", "srcsLess", "srcsAll", "srcsShown", "srcsFind", "srcsFound", "srcsNone"].filter((k) => !(t as Record<string, unknown>)[k]);
+  if (missing.length) throw new Error(`content/ui/${lang}.yml: ${missing.join(", ")} (the words under a list of sources) missing.`);
+}
 ---
 {fold === "box" ? (
   <details class="src-box">
     <summary><span class="k">{t.srcs}</span><span class="n">{sources.length}</span></summary>
     <ol class="srcs">{sources.map((s) => <li><a href={s.url} rel="noopener">{s.name}</a><span class="host">{host(s.url)}</span></li>)}</ol>
   </details>
+) : !folded ? (
+  <ol class="srcs">{first.map((s) => <li><a href={s.url} rel="noopener">{s.name}</a><span class="host">{host(s.url)}</span></li>)}</ol>
 ) : (
-  <>
-    <ol class="srcs">{first.map((s) => <li><a href={s.url} rel="noopener">{s.name}</a><span class="host">{host(s.url)}</span></li>)}</ol>
-    {rest.length > 0 && (
-      <details class="srcs-more">
-        <summary><span class="srcs-open">{t.srcsMore.replace("{n}", String(rest.length))}</span><span class="srcs-close">{t.srcsLess}</span></summary>
-        <ol class="srcs" start={SHOW + 1}>{rest.map((s) => <li><a href={s.url} rel="noopener">{s.name}</a><span class="host">{host(s.url)}</span></li>)}</ol>
-      </details>
+  <div class="srcs-list" data-more={t.srcsMore} data-shown={t.srcsShown} data-found={t.srcsFound} data-none={t.srcsNone}>
+    {findable && (
+      <div class="srcs-find">
+        <label><span class="vh">{t.srcsFind}</span><input type="search" placeholder={t.srcsFind} autocomplete="off" spellcheck="false" /></label>
+        <span class="srcs-found" aria-live="polite"></span>
+      </div>
     )}
-  </>
+    <ol class="srcs">{first.map((s) => <li><a href={s.url} rel="noopener">{s.name}</a><span class="host">{host(s.url)}</span></li>)}</ol>
+    <details class="srcs-more">
+      <summary><span class="srcs-open">{t.srcsMore.replace("{n}", String(rest.length))}</span><span class="srcs-close">{t.srcsLess}</span></summary>
+      <ol class="srcs" start={SHOW + 1}>{rest.map((s) => <li><a href={s.url} rel="noopener">{s.name}</a><span class="host">{host(s.url)}</span></li>)}</ol>
+    </details>
+    <div class="srcs-ctl">
+      <button type="button" class="srcs-step"></button>
+      <button type="button" class="srcs-all">{t.srcsAll}</button>
+      <button type="button" class="srcs-less">{t.srcsLess}</button>
+      <span class="srcs-count" aria-live="polite"></span>
+    </div>
+  </div>
 )}
+
+<script>
+  // Long source lists: show 10 more at a time, and find a source or site in lists of 20 or more. Only an extra:
+  // without it the page has every source in its <details> fold. Nothing is stored or sent.
+  const FIRST = 3;
+  const STEP = 10;
+  const fill = (s: string, v: Record<string, number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+
+  for (const root of document.querySelectorAll<HTMLElement>(".srcs-list")) {
+    const list = root.querySelector<HTMLOListElement>(":scope > ol.srcs");
+    const fold = root.querySelector<HTMLDetailsElement>(":scope > .srcs-more");
+    const ctl = root.querySelector<HTMLElement>(".srcs-ctl");
+    const stepBtn = root.querySelector<HTMLButtonElement>(".srcs-step");
+    const allBtn = root.querySelector<HTMLButtonElement>(".srcs-all");
+    const lessBtn = root.querySelector<HTMLButtonElement>(".srcs-less");
+    const count = root.querySelector<HTMLElement>(".srcs-count");
+    if (!list || !fold || !ctl || !stepBtn || !allBtn || !lessBtn || !count) continue;
+    const words = { more: root.dataset.more ?? "", shown: root.dataset.shown ?? "", found: root.dataset.found ?? "", none: root.dataset.none ?? "" };
+
+    // One list, numbered as before: the folded sources join the first three, and each keeps its own number, so
+    // hiding some never renumbers the rest.
+    for (const li of fold.querySelectorAll("li")) list.append(li);
+    fold.remove();
+    const items = [...list.children] as HTMLLIElement[];
+    items.forEach((li, i) => { li.value = i + 1; });
+    const total = items.length;
+    // What a search looks through: each source's name and its site.
+    const text = items.map((li) => [...li.children].map((el) => el.textContent ?? "").join(" ").toLowerCase());
+    let shown = FIRST;
+
+    const showUpTo = (n: number) => {
+      shown = Math.max(FIRST, Math.min(total, n));
+      items.forEach((li, i) => { li.hidden = i >= shown; });
+      const next = Math.min(STEP, total - shown);
+      stepBtn.textContent = fill(words.more, { n: next });
+      stepBtn.hidden = shown >= total;
+      // "Show all" only when it shows more than the next step would.
+      allBtn.hidden = total - shown <= STEP;
+      lessBtn.hidden = shown <= FIRST;
+      count.textContent = fill(words.shown, { n: shown, total });
+    };
+
+    stepBtn.addEventListener("click", () => {
+      const before = shown;
+      showUpTo(shown + STEP);
+      // Carry on from the first new source, as if the list had always been that long.
+      items[before]?.querySelector("a")?.focus();
+    });
+    allBtn.addEventListener("click", () => {
+      const before = shown;
+      showUpTo(total);
+      items[before]?.querySelector("a")?.focus();
+    });
+    lessBtn.addEventListener("click", () => {
+      showUpTo(FIRST);
+      // The list just got much shorter: bring its heading back into view if the buttons went out of sight.
+      const r = ctl.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) {
+        const head = root.closest(".prose")?.querySelector("#sources") ?? root;
+        head.scrollIntoView({ block: "start" });
+      }
+      stepBtn.focus({ preventScroll: true });
+    });
+
+    const find = root.querySelector<HTMLInputElement>(".srcs-find input");
+    const found = root.querySelector<HTMLElement>(".srcs-found");
+    if (find && found) {
+      let timer = 0;
+      const run = () => {
+        const q = find.value.trim().toLowerCase();
+        clearTimeout(timer);
+        if (!q) {
+          ctl.hidden = false;
+          found.textContent = "";
+          showUpTo(shown);
+          return;
+        }
+        let n = 0;
+        items.forEach((li, i) => {
+          li.hidden = !text[i].includes(q);
+          if (!li.hidden) n++;
+        });
+        ctl.hidden = true;
+        // Said once the reader pauses, so a screen reader doesn't read every keystroke's count.
+        timer = window.setTimeout(() => { found.textContent = n ? fill(words.found, { n, total }) : words.none; }, 300);
+      };
+      find.addEventListener("input", run);
+      find.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && find.value) {
+          e.preventDefault();
+          find.value = "";
+          run();
+        }
+      });
+    }
+
+    showUpTo(FIRST);
+    root.classList.add("is-live");
+  }
+</script>
