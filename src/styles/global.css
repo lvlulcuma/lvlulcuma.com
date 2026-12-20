@@ -1290,6 +1290,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
 .srcs-more[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
 .srcs-more > summary:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .srcs-more[open] > summary { margin-bottom: 7px; }
+.srcs-more[open] > summary .srcs-open, .srcs-more:not([open]) > summary .srcs-close { display: none; }
 
 /* Hover: one look for everything that leads to another page, the same on every page.
    Cards  (a bordered box that is one link): the box lights up with the site's glow, like "New this week" and
