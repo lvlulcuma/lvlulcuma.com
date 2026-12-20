@@ -4,7 +4,8 @@
 // - fold="box" (a story in a weekly digest): a small framed box, "Sources 3", that opens across the story into
 //   the full list (headline and site of each, as written in `name`: "Outlet: headline").
 // - fold="list" (the Sources section at the end of an incident breakdown or a CWE write-up): the first three in
-//   full, the rest folded under "N more", like "New this week" on the home page. Four or fewer show in full.
+//   full, the rest folded under "Show N more", which reads "Show fewer" while it's open (both words are in the
+//   page; CSS shows one). Four or fewer show in full.
 import { ui, type Lang } from "../i18n/ui";
 
 type Source = { name: string; url: string };
@@ -16,7 +17,7 @@ const SHOW = 3;
 const folded = fold === "list" && sources.length > SHOW + 1;
 const first = folded ? sources.slice(0, SHOW) : sources;
 const rest = folded ? sources.slice(SHOW) : [];
-if (fold === "list" && !t.srcsMore) throw new Error(`content/ui/${lang}.yml: "srcsMore" (the fold under the first three sources) is missing.`);
+if (fold === "list" && !(t.srcsMore && t.srcsLess)) throw new Error(`content/ui/${lang}.yml: "srcsMore" or "srcsLess" (the fold under the first three sources) is missing.`);
 ---
 {fold === "box" ? (
   <details class="src-box">
@@ -28,7 +29,7 @@ if (fold === "list" && !t.srcsMore) throw new Error(`content/ui/${lang}.yml: "sr
     <ol class="srcs">{first.map((s) => <li><a href={s.url} rel="noopener">{s.name}</a><span class="host">{host(s.url)}</span></li>)}</ol>
     {rest.length > 0 && (
       <details class="srcs-more">
-        <summary>{t.srcsMore.replace("{n}", String(rest.length))}</summary>
+        <summary><span class="srcs-open">{t.srcsMore.replace("{n}", String(rest.length))}</span><span class="srcs-close">{t.srcsLess}</span></summary>
         <ol class="srcs" start={SHOW + 1}>{rest.map((s) => <li><a href={s.url} rel="noopener">{s.name}</a><span class="host">{host(s.url)}</span></li>)}</ol>
       </details>
     )}
