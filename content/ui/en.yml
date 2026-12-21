@@ -328,3 +328,8 @@ cweSources: "Sources"
 cweOwasp: "OWASP's page"
 cweOnMitre: "CWE-{n} on MITRE's site"
 cweOfficial: "Official name of CWE-{n}:"
+
+# A page's video, right under its title (src/components/PageVideo.astro; which pages have one: src/lib/videos.ts)
+video: "Video"                          # the small label under a page's video
+videoLine: "This page in a short video, {n} min."   # under the player; {n} is how long it runs
+videoGet: "Download the video (MP4)"   # only for browsers that can't play video

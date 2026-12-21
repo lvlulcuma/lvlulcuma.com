@@ -1,7 +1,7 @@
 ---
 # How this site is secured → lvlulcuma.com/pl/colophon/
 # Keep every sentence true. The header list is filled in from public/_headers automatically.
-updated: 2026-12-19
+updated: 2026-12-21
 intro: "Strona specjalisty od bezpieczeństwa powinna przejść te same testy, które sam przeprowadziłby u klienta. Poniżej opisuję zastosowane zabezpieczenia — możesz je sprawdzić samodzielnie."
 key:   # the big fact at the top of the box beside the page
   label: "Zewnętrzne skrypty"
@@ -14,7 +14,7 @@ Statyczny HTML zbudowany w Astro i serwowany przez Cloudflare. Nie ma kodu po st
 
 ## Prywatność
 
-Bez ciasteczek, analityki i zapytań do zewnętrznych serwisów. Czcionki są hostowane lokalnie, więc przeglądarka łączy się tylko z tą domeną.
+Bez ciasteczek, analityki i zapytań do zewnętrznych serwisów. Czcionki są hostowane lokalnie, więc przeglądarka łączy się tylko z tą domeną. Filmy wczytują się z media.lvlulcuma.com, własnego magazynu strony, i dopiero wtedy, gdy je uruchomisz.
 
 ## Nagłówki odpowiedzi
 

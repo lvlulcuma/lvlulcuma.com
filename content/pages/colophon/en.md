@@ -1,7 +1,7 @@
 ---
 # How this site is secured → lvlulcuma.com/en/colophon/
 # Keep every sentence true. The header list is filled in from public/_headers automatically.
-updated: 2026-12-19
+updated: 2026-12-21
 intro: "A security professional's own site should pass the checks they'd run on a client's. These are the controls in place, and you're welcome to verify them."
 key:   # the big fact at the top of the box beside the page
   label: "Third-party scripts"
@@ -14,7 +14,7 @@ Static HTML built with Astro and served by Cloudflare. There is no server-side c
 
 ## Privacy
 
-No cookies, analytics or third-party requests. Fonts are self-hosted, so your browser never talks to anyone but this domain.
+No cookies, analytics or third-party requests. Fonts are self-hosted, so your browser never talks to anyone but this domain. Videos come from media.lvlulcuma.com, the site's own storage, and only once you press play.
 
 ## Response headers
 

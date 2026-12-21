@@ -354,3 +354,8 @@ cweSources: "Źródła"
 cweOwasp: "Strona OWASP"
 cweOnMitre: "CWE-{n} na stronie MITRE"
 cweOfficial: "Oficjalna nazwa CWE-{n}:"
+
+video: "Film"
+videoLine: "Ta strona w krótkim filmie, {n} min."
+videoInEnglish: "Film jest po angielsku, z angielskimi napisami."
+videoGet: "Pobierz film (MP4)"
