@@ -105,6 +105,7 @@ stories:
         text: "The attackers steal your files before they encrypt them. Then they ask for money twice over: to unlock the systems, and not to publish what they took."
     why: "Without servers and money, the group has to rebuild, and that takes time. But ransomware groups often come back under a new name, and nobody has announced a free decryption tool."
     do: "Akira often got in with stolen VPN passwords or old flaws in firewalls and backup software. Patch those first, and turn on multi-factor authentication for every VPN account. If you were hit, report it: fewer than 1 in 5 victims do."
+    incident: akira-ransomware-takedown
     sources:
       - name: "US Department of Justice: U.S. and Foreign Partners Disrupt One of the World's Largest Ransomware Networks"
         url: "https://www.justice.gov/opa/pr/us-and-foreign-partners-disrupt-one-worlds-largest-ransomware-networks"

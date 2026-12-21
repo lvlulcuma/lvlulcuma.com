@@ -105,6 +105,7 @@ stories:
         text: "Перш ніж шифрувати файли, нападники їх крадуть. А потім вимагають гроші двічі: за розблокування систем і за те, щоб не публікувати викрадене."
     why: "Без серверів і грошей групі доведеться відбудовуватися, а на це потрібен час. Але вимагачі часто повертаються під новою назвою, а безкоштовного дешифратора ніхто не оголосив."
     do: "Akira часто заходила з викраденими паролями VPN або через старі вади у фаєрволах і програмах резервного копіювання. Оновіть насамперед їх і ввімкніть багатофакторну автентифікацію для кожного VPN-акаунта. Якщо вас атакували, повідомте поліцію: це робить менш як одна жертва з п'яти."
+    incident: akira-ransomware-takedown
     sources:
       - name: "US Department of Justice: U.S. and Foreign Partners Disrupt One of the World's Largest Ransomware Networks"
         url: "https://www.justice.gov/opa/pr/us-and-foreign-partners-disrupt-one-worlds-largest-ransomware-networks"
