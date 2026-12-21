@@ -56,7 +56,7 @@ attack:
     text: "Składali wszystko w jednym folderze, C:\\ProgramData\\zz9911probe, gotowe do wysłania."
 detect:
   - "Szukaj folderu `C:\\ProgramData\\zz9911probe` i każdego pliku z `zz9911` w nazwie."
-  - "Sprawdź dwa miejsca, z których Windows uruchamia pliki: folder Autostart wszystkich użytkowników i `C:\\Windows\\SysWOW64\\GroupPolicy\\Machine\\Scripts\\Startup`."
+  - "Sprawdź dwa miejsca, z których Windows uruchamia pliki: folder Autostart wszystkich użytkowników i folder skryptów startowych zasad grupy, `GroupPolicy\\Machine\\Scripts\\Startup` w `C:\\Windows\\SysWOW64`."
   - "W logach serwera proxy szukaj żądań POST do `deutz-diagnose[.]de/zz9911b/c.php`. To znak, że komputer próbował wysłać dane."
   - "Ustaw alert, gdy narzędzie aktualizacji jakiegoś programu zapisuje skrypty w folderze Autostart albo uruchamia `wscript.exe` lub PowerShell."
 check:

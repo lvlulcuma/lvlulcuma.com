@@ -56,7 +56,7 @@ attack:
     text: "Gathered everything in one folder, C:\\ProgramData\\zz9911probe, ready to be sent."
 detect:
   - "Search for the folder `C:\\ProgramData\\zz9911probe` and for any file with `zz9911` in its name."
-  - "Check two places Windows starts files from: the Startup folder for all users, and `C:\\Windows\\SysWOW64\\GroupPolicy\\Machine\\Scripts\\Startup`."
+  - "Check two places Windows starts files from: the Startup folder for all users, and the Group Policy startup folder, `GroupPolicy\\Machine\\Scripts\\Startup` inside `C:\\Windows\\SysWOW64`."
   - "In web proxy logs, look for POST requests to `deutz-diagnose[.]de/zz9911b/c.php`. They're a sign that the computer tried to send data."
   - "Alert when a program's update tool writes scripts to a Startup folder or launches `wscript.exe` or PowerShell."
 check:

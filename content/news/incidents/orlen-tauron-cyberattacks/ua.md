@@ -1,7 +1,7 @@
 ---
 # An incident breakdown → lvlulcuma.com/ua/news/incidents/orlen-tauron-cyberattacks/
 title: "Orlen і Tauron: дві кібератаки на польську енергетику за один день"
-dek: "17 грудня 2026 року атака зупинила нафтобази Orlen і оплату карткою, а Tauron повідомила, що дані її клієнтів могли викрасти."
+dek: "17 грудня 2026 року атака зупинила нафтобази Orlen і порушила оплату карткою, а Tauron повідомила, що дані її клієнтів могли викрасти."
 type: ransomware
 status: unfolding       # unfolding | confirmed | report (the victim or investigators published a full report)
 date: 2026-12-17        # when it became public

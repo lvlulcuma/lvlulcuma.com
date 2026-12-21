@@ -1,7 +1,7 @@
 ---
 # An incident breakdown → lvlulcuma.com/pl/news/incidents/orlen-tauron-cyberattacks/
 title: "Orlen i Tauron: dwa cyberataki na polską energetykę jednego dnia"
-dek: "17 grudnia 2026 roku atak zatrzymał bazy paliw Orlenu i płatności kartą, a Tauron podał, że dane jego klientów mogły zostać przejęte."
+dek: "17 grudnia 2026 roku atak zatrzymał bazy paliw Orlenu i zakłócił płatności kartą, a Tauron podał, że dane jego klientów mogły zostać przejęte."
 type: ransomware
 status: unfolding       # unfolding | confirmed | report (the victim or investigators published a full report)
 date: 2026-12-17        # when it became public
@@ -83,4 +83,4 @@ Same rafinerie nie stanęły. Zawiodły systemy biurowe wokół nich: sprzedaż,
 
 Kilka godzin po Orlenie swój incydent zgłosił Tauron. Ktoś mógł dotrzeć do danych osobowych dużej liczby jego klientów. Tauron podaje, że bieżącej pracy firmy nic nie zagraża. Spółka powiadomiła Urząd Ochrony Danych Osobowych. Klientom zaleciła zastrzeżenie numeru PESEL, żeby nikt nie wziął kredytu na ich dane.
 
-Ten sam dzień, ta sama branża: wyglądało to na jedną kampanię. Rząd mówi, że nią nie było. Wiceminister cyfryzacji Dariusz Standerski opisał dwa różne ataki. W Tauronie zaszyfrowano dane i żądano pieniędzy. Atak na Orlen był według niego złożony, precyzyjnie wymierzony i nastawiony na zniszczenie. Sposób działania może wskazywać na rosyjskie służby, mówi, ale sprawców muszą dopiero ustalić służby. Minister cyfryzacji Krzysztof Gawkowski potwierdził ransomware w Orlenie i ostrzegł, by nikogo nie obwiniać, zanim fakty nie zostaną sprawdzone.
+Ten sam dzień, ta sama branża: wyglądało to na jedną kampanię. Rząd mówi, że nie. Wiceminister cyfryzacji Dariusz Standerski opisał dwa różne ataki. W Tauronie zaszyfrowano dane i żądano pieniędzy. Atak na Orlen był według niego złożony, precyzyjnie wymierzony i nastawiony na zniszczenie. Sposób działania może wskazywać na rosyjskie służby, mówi, ale sprawców muszą dopiero ustalić służby. Minister cyfryzacji Krzysztof Gawkowski potwierdził ransomware w Orlenie i ostrzegł, by nikogo nie obwiniać, zanim fakty nie zostaną sprawdzone.

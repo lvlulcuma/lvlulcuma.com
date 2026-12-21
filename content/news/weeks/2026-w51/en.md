@@ -1,11 +1,11 @@
 ---
 # A weekly digest → lvlulcuma.com/en/news/2026-w51/ (the folder name is the year and ISO week number)
 title: "Cash only at the pump, and hackers reading the fix-it list"
-dek: "Cyberattacks hit Poland's fuel giant Orlen and the power company Tauron on the same day. The US Justice Department confirmed that one of its systems was hacked. Britain and Poland blamed one russian spy unit for attacks on their energy sectors. Plus a perfect-10 Cisco firewall flaw, police against the Akira ransomware group, and hijacked updates for engine software."
+dek: "Cyberattacks hit Poland's fuel giant Orlen and the power company Tauron on the same day. The US Justice Department confirmed that one of its systems was hacked. Britain and Poland blamed one russian spy unit for attacks on their energy sectors. Plus a perfect-10 Cisco firewall flaw, a police operation against the Akira ransomware group, and hijacked updates for engine software."
 date: 2026-12-21   # when this digest was published
 action: "If your Cisco ASA or FTD firewall offers remote access VPN, update it now: attackers use the flaw, and there's no workaround."
 stories:
-  - title: "Cyberattacks hit Poland's Orlen and Tauron on the same day, and drivers can't pay by card"
+  - title: "Cyberattacks hit Poland's Orlen and Tauron on the same day, and cards stop working at some gas stations"
     type: ransomware
     text:
       - "Orlen is Poland's biggest fuel company, with refineries and gas stations in several countries. On 17 December it reported a serious cyberattack. Card payments failed at some stations, and its fuel depots stopped handing out fuel. Some stations in Lithuania and Slovakia closed for a while. Planes at Warsaw's Chopin Airport waited longer to refuel. The refineries kept working. By the evening of 18 December, Orlen said all its depots were running and stations took cards again."

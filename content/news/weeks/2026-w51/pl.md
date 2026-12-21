@@ -5,7 +5,7 @@ dek: "Cyberataki uderzyły tego samego dnia w paliwowego giganta Orlen i energet
 date: 2026-12-21   # when this digest was published
 action: "Jeśli twój firewall Cisco ASA lub FTD przyjmuje zdalne połączenia VPN, zaktualizuj go teraz: luka jest już wykorzystywana, a obejścia nie ma."
 stories:
-  - title: "Cyberataki uderzają tego samego dnia w Orlen i Tauron, a kierowcy nie mogą płacić kartą"
+  - title: "Cyberataki uderzają tego samego dnia w Orlen i Tauron, a na części stacji nie działają karty"
     type: ransomware
     text:
       - "Orlen to największa firma paliwowa w Polsce, z rafineriami i stacjami w kilku krajach. 17 grudnia poinformował o poważnym cyberataku. Na części stacji nie działały płatności kartą, a bazy paliw przestały wydawać paliwo. Niektóre stacje na Litwie i Słowacji na jakiś czas zamknięto. Samoloty na warszawskim Lotnisku Chopina dłużej czekały na tankowanie. Rafinerie pracowały bez przerwy. Wieczorem 18 grudnia Orlen podał, że wszystkie bazy znów działają, a na stacjach można płacić kartą."
@@ -32,7 +32,7 @@ stories:
   - title: "Departament Sprawiedliwości USA potwierdza włamanie kilka dni po załataniu NemesIIS"
     type: breach
     text:
-      - "16 grudnia Departament Sprawiedliwości USA potwierdził cyberatak na stary, wycofywany już system i go wyłączył. Według Forbesa system ten rozsyła pracownikom alarmy w nagłych sytuacjach. Włamanie zauważyła firma Gambit, bo napastnicy zostawili własne logi otwarte w internecie. Gambit podaje, że weszli 10 grudnia przez NemesIIS, lukę w serwerze WWW Microsoftu załataną dwa dni wcześniej. Skopiowali bazy danych, w których najpewniej są numery telefonów i wiadomości tekstowe. Sam departament nie potwierdził kradzieży danych."
+      - "16 grudnia Departament Sprawiedliwości USA potwierdził cyberatak na stary, wycofywany już system i go wyłączył. Według Forbesa system ten rozsyła pracownikom alarmy w nagłych sytuacjach. Włamanie zauważyła firma Gambit, bo napastnicy zostawili własne logi otwarte w internecie. Gambit podaje, że weszli 10 grudnia przez NemesIIS, lukę w serwerze WWW Microsoftu załataną dwa dni wcześniej. Według firmy skopiowali bazy danych, w których najpewniej są numery telefonów i wiadomości tekstowe. Sam departament nie potwierdził kradzieży danych."
       - "Nie jest jedyny. 14 grudnia Reuters podał, że zhakowano dziesiątki urzędów federalnych, stanowych i lokalnych, wśród nich NASA i Departament Energii. 17 grudnia okazało się, że Departament Stanu wyłączył część systemów po „potencjalnym incydencie bezpieczeństwa”. Przyczyna nie jest znana, a departament twierdzi, że jego dane ochroniło szybkie łatanie. W wielu atakach przez NemesIIS badacze widzą ślady ARTEX, narzędzia, w którym włamują się agenci AI."
     notes:
       - label: "Co zaskakuje"
