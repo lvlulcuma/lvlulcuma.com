@@ -85,6 +85,7 @@ stories:
         text: "Sposób na dotarcie do sieci firmowej z dowolnego miejsca, przez szyfrowane połączenie ze stroną na firewallu. Ta strona musi być widoczna w internecie, więc napastnicy też do niej dotrą."
     why: "Firewall widzi cały ruch i często przechowuje hasła oraz klucze VPN. Kto nim steruje, ten jest już w sieci, choć nie dotknął żadnego komputera."
     do: "Zaktualizuj ASA i FTD do poprawionej wersji. Cisco poleca nowsze wydania z osobnego biuletynu o SSL VPN, bo zamykają więcej dziur. Potem sprawdź, czy od listopada nie było niewyjaśnionych awarii i restartów. Luka to CVE-2026-131524."
+    incident: cisco-asa-ftd-vpn-flaw
     sources:
       - name: "Cisco: Secure Firewall ASA and FTD Software VPN Web Server Remote Code Execution Vulnerability"
         url: "https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-asaftd-vpn-rce-r4rHZ4QV.html"

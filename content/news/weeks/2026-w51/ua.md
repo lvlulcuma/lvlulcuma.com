@@ -85,6 +85,7 @@ stories:
         text: "Спосіб дістатися до офісної мережі звідусіль — через зашифроване з'єднання з вебсторінкою на фаєрволі. Ця сторінка має бути відкрита в інтернет, тож дістатися до неї можуть і нападники."
     why: "Фаєрвол бачить увесь трафік і часто зберігає паролі та ключі VPN. Хто керує ним, той уже всередині мережі, не торкнувшись жодного комп'ютера."
     do: "Оновіть ASA та FTD до виправленої версії. Cisco радить новіші версії з окремого бюлетеня про SSL VPN, бо вони закривають більше дірок. Потім перевірте, чи не було з листопада незрозумілих збоїв і перезапусків. Номер вади — CVE-2026-131524."
+    incident: cisco-asa-ftd-vpn-flaw
     sources:
       - name: "Cisco: Secure Firewall ASA and FTD Software VPN Web Server Remote Code Execution Vulnerability"
         url: "https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-asaftd-vpn-rce-r4rHZ4QV.html"

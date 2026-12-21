@@ -85,6 +85,7 @@ stories:
         text: "A way to reach the office network from anywhere, through an encrypted connection to a web page on the firewall. That page has to face the internet, so attackers can reach it too."
     why: "A firewall sees all the traffic and often holds VPN passwords and keys. Whoever controls it is inside the network without touching a single computer."
     do: "Update ASA and FTD software to a fixed release. Cisco recommends the newer releases from its separate SSL VPN advisory, because they close more holes. Then check for unexplained crashes and restarts since November. The flaw is CVE-2026-131524."
+    incident: cisco-asa-ftd-vpn-flaw
     sources:
       - name: "Cisco: Secure Firewall ASA and FTD Software VPN Web Server Remote Code Execution Vulnerability"
         url: "https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-asaftd-vpn-rce-r4rHZ4QV.html"

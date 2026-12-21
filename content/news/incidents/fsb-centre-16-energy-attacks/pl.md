@@ -24,7 +24,7 @@ timeline:
   - date: 2026-12-14
     text: "Londyn ogłasza, że czerwcowy atak „niemal na pewno” przeprowadziło Centrum 16, i wpisuje je na listę sankcji: aktywa jednostki zamrożono."
   - date: 2026-12-14
-    text: "Polskie MSZ podaje, że jednostka z bardzo wysokim prawdopodobieństwem zorganizowała i przeprowadziła ataki z grudnia 2025 roku. Rzecznik kremla nazywa oskarżenia „całkowicie bezpodstawnymi”."
+    text: "Polskie MSZ podaje, że jednostka z bardzo wysokim prawdopodobieństwem zorganizowała i przeprowadziła ataki z grudnia 2025 roku. Rzecznik Kremla nazywa oskarżenia „całkowicie bezpodstawnymi”."
 attack:
   - tactic: "Dostęp początkowy"
     id: T1133
