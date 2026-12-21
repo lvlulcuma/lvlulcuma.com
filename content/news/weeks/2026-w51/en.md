@@ -17,6 +17,7 @@ stories:
         text: "Poland's national ID number. People can lock it for free in the mObywatel app, so a bank shouldn't give anyone a loan in their name. Tauron told its customers to do this."
     why: "One attack on office and payment systems was felt at pumps in several countries within hours, even though the refineries never stopped. And Tauron sells power to about 6 million customers, so a leak there could feed scams for months."
     do: "Tauron customers: lock your PESEL number. Don't trust calls, texts or emails about the attack that ask for codes, passwords or payments. Companies: test how you'd sell and deliver with your IT switched off."
+    incident: orlen-tauron-cyberattacks
     sources:
       - name: "Notes from Poland: Polish state energy firms Orlen and Tauron hit by cyberattacks"
         url: "https://notesfrompoland.com/2026/12/18/polish-state-energy-firms-orlen-and-tauron-hit-by-cyberattacks/"

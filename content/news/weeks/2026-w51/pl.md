@@ -17,6 +17,7 @@ stories:
         text: "Bezpłatna blokada, którą włącza się w aplikacji mObywatel, w banku, urzędzie gminy albo na poczcie. Dzięki niej bank nie powinien udzielić kredytu na twoje dane. Właśnie to Tauron zaleca swoim klientom."
     why: "Jeden atak na systemy biurowe i płatnicze w kilka godzin dało się odczuć na stacjach w kilku krajach, choć rafinerie nie stanęły. A Tauron ma około 6 mln klientów, więc wyciek może miesiącami karmić oszustów."
     do: "Klienci Taurona: zastrzeżcie numer PESEL. Nie ufajcie telefonom, SMS-om ani mailom o ataku, które proszą o kody, hasła lub pieniądze. Firmy: sprawdźcie, jak sprzedawać i dostarczać towar przy wyłączonych systemach IT."
+    incident: orlen-tauron-cyberattacks
     sources:
       - name: "Notes from Poland: Polish state energy firms Orlen and Tauron hit by cyberattacks"
         url: "https://notesfrompoland.com/2026/12/18/polish-state-energy-firms-orlen-and-tauron-hit-by-cyberattacks/"
