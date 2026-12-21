@@ -41,6 +41,7 @@ stories:
         text: "Безкоштовний фреймворк для зламу, який роздає завдання ШІ-агентам: знайти ціль, написати атаку, спробувати ще раз. У жовтні його прибрали з GitHub, але копії й далі ходять мережею."
     why: "Від виправлення до зламу минуло лише два дні. Коли чорнову роботу робить ШІ, оновлення, яке чекає на вікно обслуговування наступного тижня, може вже запізнитися."
     do: "Якщо у вас IIS з ASP.NET, встановіть грудневі оновлення Microsoft, перезапустіть сервер і змініть його машинні ключі. Потім пошукайте сліди зламу, починаючи з 8 грудня. Звіти про вразливості бережіть так само, як паролі."
+    incident: us-justice-department-alert-hack
     sources:
       - name: "Cybersecurity Dive: Hackers breach DOJ emergency alert system with NemesIIS exploit"
         url: "https://www.cybersecuritydive.com/news/justice-department-cyberattack-emergency-alert-system-nemesiis/886163/"

@@ -41,6 +41,7 @@ stories:
         text: "Darmowy framework do włamań, który rozdziela zadania agentom AI: znajdź cel, napisz atak, spróbuj jeszcze raz. W październiku usunięto go z GitHuba, ale kopie wciąż krążą."
     why: "Od poprawki do włamania minęły tylko dwa dni. Gdy żmudną robotę wykonuje AI, łatka, która czeka na okno serwisowe w przyszłym tygodniu, może się spóźnić."
     do: "Jeśli używasz IIS z ASP.NET, zainstaluj grudniowe aktualizacje Microsoftu, uruchom serwer ponownie i zmień jego klucze maszynowe. Potem szukaj śladów włamania od 8 grudnia. Raporty o podatnościach chroń tak samo jak hasła."
+    incident: us-justice-department-alert-hack
     sources:
       - name: "Cybersecurity Dive: Hackers breach DOJ emergency alert system with NemesIIS exploit"
         url: "https://www.cybersecuritydive.com/news/justice-department-cyberattack-emergency-alert-system-nemesiis/886163/"

@@ -41,6 +41,7 @@ stories:
         text: "A free hacking framework that gives tasks to AI agents: find a target, write the attack, try again. It was removed from GitHub in October, but copies are still going around."
     why: "The attackers needed two days from the fix to the break-in. With AI tools doing the legwork, a patch that waits for next week's maintenance window can already be too late."
     do: "If you run IIS with ASP.NET, install Microsoft's December updates, restart the server and change its machine keys. Then look for signs of a break-in since 8 December. Keep vulnerability reports as secret as passwords."
+    incident: us-justice-department-alert-hack
     sources:
       - name: "Cybersecurity Dive: Hackers breach DOJ emergency alert system with NemesIIS exploit"
         url: "https://www.cybersecuritydive.com/news/justice-department-cyberattack-emergency-alert-system-nemesiis/886163/"
