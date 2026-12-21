@@ -12,6 +12,7 @@
 import { getCollection, render } from "astro:content";
 import Base from "../../../layouts/Base.astro";
 import GuideVisual from "../../../components/GuideVisual.astro";
+import PageVideo from "../../../components/PageVideo.astro";
 import Related from "../../../components/Related.astro";
 import Sources from "../../../components/Sources.astro";
 import { HTML_LANG, LANGS, ui, type Lang, type Platform } from "../../../i18n/ui";
@@ -193,6 +194,7 @@ const near = [
   <p class="kicker"><a class="tag" href={`${hub}#path`}>{t.nav["bug-bounty"]}</a><span class="mono">{label} · <a href={`${hub}#phase-${phase.n}`}>{fill(t.bbPhaseN, { n: phase.n })}</a> · {t.bbTypes[step.type]}</span></p>
   <h1>{d.title}</h1>
   <p class="dek">{d.dek}</p>
+  <PageVideo page={`bug-bounty/${step.slug}`} lang={lang} />
 
   <div class="prose guide bbstep">
     {parts.map((p, i) => (i % 2 ? <GuideVisual name={p} d={vis[p]} file={file} /> : <Fragment set:html={p} />))}

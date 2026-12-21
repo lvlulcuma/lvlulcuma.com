@@ -20,6 +20,7 @@
 import Base from "../../../layouts/Base.astro";
 import FindingRow from "../../../components/FindingRow.astro";
 import LabIdeaCard from "../../../components/LabIdeaCard.astro";
+import PageVideo from "../../../components/PageVideo.astro";
 import { HTML_LANG, langPaths, ui, type Lang } from "../../../i18n/ui";
 import { iso } from "../../../lib/articles";
 import { countWord, dayMonth } from "../../../lib/block";
@@ -130,6 +131,7 @@ const medium = (await getSettings()).medium;
   <div class="bb-hub">
   <h1>{d.title}</h1>
   <p class="lede">{d.intro}</p>
+  <PageVideo page="bug-bounty" lang={lang} />
 
   <div class="bb-start">
     <div class="bb-first">

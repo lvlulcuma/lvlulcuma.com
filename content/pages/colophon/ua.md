@@ -1,7 +1,7 @@
 ---
 # How this site is secured → lvlulcuma.com/ua/colophon/
 # Keep every sentence true. The header list is filled in from public/_headers automatically.
-updated: 2026-12-19
+updated: 2026-12-21
 intro: "Сайт фахівця з безпеки має проходити ті самі перевірки, які він сам провів би для клієнта. Нижче — засоби захисту, які тут працюють, і ви можете перевірити їх самостійно."
 key:   # the big fact at the top of the box beside the page
   label: "Сторонні скрипти"
@@ -14,7 +14,7 @@ key:   # the big fact at the top of the box beside the page
 
 ## Приватність
 
-Без cookies, аналітики та запитів до сторонніх сервісів. Шрифти розміщено на власному сервері, тож браузер звертається лише до цього домену.
+Без cookies, аналітики та запитів до сторонніх сервісів. Шрифти розміщено на власному сервері, тож браузер звертається лише до цього домену. Відео завантажуються з media.lvlulcuma.com, власного сховища сайту, і лише тоді, коли ви їх запускаєте.
 
 ## Заголовки відповіді
 

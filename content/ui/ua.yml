@@ -354,3 +354,8 @@ cweSources: "Джерела"
 cweOwasp: "Сторінка OWASP"
 cweOnMitre: "CWE-{n} на сайті MITRE"
 cweOfficial: "Офіційна назва CWE-{n}:"
+
+video: "Відео"
+videoLine: "Ця сторінка в короткому відео, {n} хв."
+videoInEnglish: "Відео англійською, з англійськими субтитрами."
+videoGet: "Завантажити відео (MP4)"

@@ -1,0 +1,40 @@
+---
+// A page's video, right under its title: the wide version on wider screens, the tall one on phones (only one shows,
+// CSS .pv in global.css). The list of videos and where their files are: src/lib/videos.ts.
+// A plain <video> with the browser's own controls, so it works without JavaScript. Nothing is loaded from
+// media.lvlulcuma.com until the reader presses play (preload="none"); the poster is a file of the site's own.
+// Renders nothing on a page without a video.
+import { existsSync } from "node:fs";
+import { ui, type Lang } from "../i18n/ui";
+import { MEDIA, VIDEOS } from "../lib/videos";
+
+interface Props {
+  page: string; // the page's address after /<lang>/, as in VIDEOS
+  lang: Lang;
+}
+const { page, lang } = Astro.props;
+const v = VIDEOS[page];
+const t = ui[lang];
+const SHAPES = [
+  { s: "wide", w: 1920, h: 1080 },
+  { s: "tall", w: 1080, h: 1920 },
+] as const;
+if (v) {
+  for (const k of ["video", "videoLine", "videoGet", ...(lang === "en" ? [] : ["videoInEnglish"])])
+    if (!t[k]) throw new Error(`content/ui/${lang}.yml: ${k} is missing.`);
+  for (const { s } of SHAPES)
+    if (!existsSync(`public${v.poster}-${s}.webp`)) throw new Error(`src/lib/videos.ts: the video for ${page} shows public${v.poster}-${s}.webp, but there's no such file.`);
+}
+const line = v ? t.videoLine.replace("{n}", String(Math.round(v.seconds / 60))) : "";
+---
+{v && (
+  <figure class="pv">
+    {SHAPES.map(({ s, w, h }) => (
+      <video class={`pv-${s}`} controls preload="none" playsinline poster={`${v.poster}-${s}.webp`} width={w} height={h} aria-label={line}>
+        <source src={`${MEDIA}/${v.file}-${s}.mp4`} type="video/mp4" />
+        <a href={`${MEDIA}/${v.file}-${s}.mp4`}>{t.videoGet}</a>
+      </video>
+    ))}
+    <figcaption class="pv-cap"><span class="pv-k">{t.video}</span> {line}{lang !== "en" && <> {t.videoInEnglish}</>}</figcaption>
+  </figure>
+)}
