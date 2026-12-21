@@ -21,7 +21,7 @@ stories:
     sources:
       - name: "Notes from Poland: Polish state energy firms Orlen and Tauron hit by cyberattacks"
         url: "https://notesfrompoland.com/2026/12/18/polish-state-energy-firms-orlen-and-tauron-hit-by-cyberattacks/"
-      - name: "Energetyka24: Atak na Orlen miał zniszczyć, w Tauronie chodziło o okup. Wiceminister wskazuje na Rosję"
+      - name: "Energetyka24: Atak na Orlen miał zniszczyć, w Tauronie chodziło o okup. Wiceminister wskazuje na rosję"
         url: "https://energetyka24.com/gospodarka/spolki/atak-na-orlen-mial-zniszczyc-w-tauronie-chodzilo-o-okup-wiceminister-wskazuje-na-rosje"
       - name: "Rzeczpospolita: Orlen wraca do normalnej pracy po cyberataku. Wszystkie bazy paliwowe działają"
         url: "https://energia.rp.pl/paliwa/art45660161-orlen-wraca-do-normalnej-pracy-po-cyberataku-wszystkie-bazy-paliwowe-dzialaja"
@@ -63,6 +63,7 @@ stories:
         text: "Публічно сказати, хто стоїть за атакою. Уряди зазначають, наскільки вони впевнені: «майже напевно» — найвищий щабель у Британії, приблизно від 95%."
     why: "Обидві атаки мали ламати, а не красти секрети. А шлях усередину в Польщі був простий: фаєрволи в інтернеті зі стандартними паролями й без другого кроку входу."
     do: "Змініть усі стандартні паролі на фаєрволах, роутерах і промислових пристроях. Увімкніть багатофакторну автентифікацію для віддаленого доступу. Британія закликає енергетичні компанії посилити захист уже зараз."
+    incident: fsb-centre-16-energy-attacks
     sources:
       - name: "GOV.UK: UK sanctions russian spies behind cyber-attack on Britain"
         url: "https://www.gov.uk/government/news/uk-sanctions-russian-spies-behind-cyber-attack-on-britain"

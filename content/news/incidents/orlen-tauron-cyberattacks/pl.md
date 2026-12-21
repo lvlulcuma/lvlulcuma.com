@@ -51,7 +51,7 @@ unknown:
   - "Ile pieniędzy żądano od Taurona. Spółka nie potwierdziła żądania. Orlen nie podał, czy je dostał."
   - "Czy z Orlenu wyciekły dane klientów. Spółka nie potwierdziła wycieku."
 jobs: [incident-responder, incident-response-manager, soc-analyst, ot-security-analyst, security-manager, risk-manager]
-topics: [ransomware-response, business-continuity, backup-resilience, data-breach-response, crisis-communications, attribution]
+topics: [ransomware-response, business-continuity, backup-resilience, data-breach-response, crisis-communications, actor-attribution]
 sources:
   - name: "Notes from Poland: Polish state energy firms Orlen and Tauron hit by cyberattacks"
     url: "https://notesfrompoland.com/2026/12/18/polish-state-energy-firms-orlen-and-tauron-hit-by-cyberattacks/"
@@ -59,7 +59,7 @@ sources:
     url: "https://www.money.pl/biznes/nie-tylko-orlen-tauron-potwierdza-cyberatak-jest-zalecenie-dla-klientow-7362654271232224a.html"
   - name: "Rzeczpospolita: Orlen wraca do normalnej pracy po cyberataku. Wszystkie bazy paliwowe działają"
     url: "https://energia.rp.pl/paliwa/art45660161-orlen-wraca-do-normalnej-pracy-po-cyberataku-wszystkie-bazy-paliwowe-dzialaja"
-  - name: "Energetyka24: Atak na Orlen miał zniszczyć, w Tauronie chodziło o okup. Wiceminister wskazuje na Rosję"
+  - name: "Energetyka24: Atak na Orlen miał zniszczyć, w Tauronie chodziło o okup. Wiceminister wskazuje na rosję"
     url: "https://energetyka24.com/gospodarka/spolki/atak-na-orlen-mial-zniszczyc-w-tauronie-chodzilo-o-okup-wiceminister-wskazuje-na-rosje"
   - name: "CyberDefence24: Orlen padł ofiarą ataku ransomware. Gawkowski potwierdza"
     url: "https://cyberdefence24.pl/cyberbezpieczenstwo/cyberataki/orlen-padl-ofiara-ataku-ransomware-gawkowski-potwierdza"
