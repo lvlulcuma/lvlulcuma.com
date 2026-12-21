@@ -8,7 +8,7 @@ date: 2026-12-14        # when it became public
 published: 2026-12-21   # when this breakdown was published
 who: "Grupa ransomware Akira i osoba podejrzana o utrzymywanie jej serwerów. Ofiar samej Akiry jest ponad 12 000 na świecie. Co najmniej 1830 ataków przypadło na USA, a ponad 200 ofiar to firmy szwajcarskie."
 sector: "Cyberprzestępczość; ofiary są z każdej branży, także szkoły, szpitale i fabryki"
-entry: "Jak Akira dostawała się do ofiar: przez wykradzione lub odgadnięte hasła VPN bez uwierzytelniania wieloskładnikowego oraz znane luki w produktach Cisco, Fortinet, SonicWall, Veeam i VMware."
+entry: "Jak Akira dostawała się do ofiar: przez wykradzione lub odgadnięte hasła VPN bez uwierzytelniania wieloskładnikowego. Także przez znane luki w produktach Cisco, Fortinet, SonicWall, Veeam i VMware."
 impact: "Ponad 300 serwerów i domen przejętych lub wyłączonych, ponad 750 serwerów skopiowanych jako dowody i ponad 3 mln euro zajęte. W Rumunii zatrzymano jedną osobę. Dzięki ostrzeżeniom FBI dziesiątki organizacji uniknęły szyfrowania."
 timeline:
   - date: 2023-04

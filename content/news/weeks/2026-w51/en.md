@@ -127,6 +127,7 @@ stories:
         text: "Instead of attacking each company, attackers get into something they all trust, like a program's updates. One break-in then reaches everyone who uses it."
     why: "Update tools run by themselves and are trusted by design. And a workshop laptop often holds the keys to customers' networks and machines, not only to its own."
     do: "If you use SerDia, block its update tool until DEUTZ says it's safe. Look for files with “zz9911” in the name. If you find them, rebuild the computer and change every password and key that was on it. Reinstalling SerDia doesn't help."
+    incident: deutz-serdia-update-hijack
     sources:
       - name: "Microsoft: Agentic offensive framework used in software supply chain attack affecting hundreds"
         url: "https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/"

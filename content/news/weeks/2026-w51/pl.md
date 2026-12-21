@@ -127,6 +127,7 @@ stories:
         text: "Zamiast atakować każdą firmę z osobna, napastnicy wchodzą do czegoś, czemu wszystkie ufają, na przykład do aktualizacji programu. Jedno włamanie dociera wtedy do wszystkich użytkowników."
     why: "Narzędzia aktualizacji działają same i z założenia mają zaufanie. A na laptopie w warsztacie często są klucze nie tylko do jego sieci, ale też do sieci i maszyn klientów."
     do: "Jeśli używasz SerDia, zablokuj jej narzędzie aktualizacji, dopóki DEUTZ nie potwierdzi, że jest bezpieczne. Poszukaj plików z „zz9911” w nazwie. Jeśli je znajdziesz, postaw komputer od nowa i zmień wszystkie hasła i klucze, które na nim były. Ponowna instalacja SerDia nie wystarczy."
+    incident: deutz-serdia-update-hijack
     sources:
       - name: "Microsoft: Agentic offensive framework used in software supply chain attack affecting hundreds"
         url: "https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/"

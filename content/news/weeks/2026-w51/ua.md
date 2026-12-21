@@ -127,6 +127,7 @@ stories:
         text: "Замість атакувати кожну компанію окремо, нападники проникають у те, чому всі вони довіряють, — наприклад, в оновлення програми. Один злам тоді дістається до всіх її користувачів."
     why: "Інструменти оновлення працюють самі, і їм довіряють за задумом. А на ноутбуці майстерні часто лежать ключі не лише до її мережі, а й до мереж і машин клієнтів."
     do: "Якщо ви користуєтеся SerDia, заблокуйте її інструмент оновлення, доки DEUTZ не скаже, що він безпечний. Пошукайте файли з «zz9911» у назві. Якщо знайдете, перевстановіть систему на комп'ютері й змініть усі паролі та ключі, які на ньому були. Перевстановити SerDia недостатньо."
+    incident: deutz-serdia-update-hijack
     sources:
       - name: "Microsoft: Agentic offensive framework used in software supply chain attack affecting hundreds"
         url: "https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/"
