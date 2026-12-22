@@ -103,15 +103,6 @@ visuals:
       - { label: "Як надіслано", value: "<code>Bearer</code> + токен «жертви»" }
       - { label: "Повторено", value: "<code>Bearer</code> + токен «зловмисника»" }
     caption: "Натисніть <strong>Send</strong> і порівняйте дві відповіді. Якщо в запиті є ще й cookie <code>token</code>, замініть і його."
-  orders:
-    kind: window
-    title: "Burp Repeater (вигаданий)"
-    rows:
-      - ["Запит", "<code>GET /orders/1042</code>"]
-      - ["Токен", "«зловмисника»"]
-      - ["Відповідь", "<code>200 OK</code>"]
-      - ["У відповіді", "ім'я та адреса «жертви»"]
-    mark: 4
 went:
   stats:
     - { n: "4 год 20 хв", label: "витрачено із приблизно 7 запланованих" }
@@ -137,7 +128,7 @@ reports:
     url: "https://hackerone.com/reports/605720"
     where: "Власна програма HackerOne"
     year: 2019
-    paid: "$2 500"
+    paid: "Виплачено, суму приховано"
     line: "Незахищені права адміністратора рано чи пізно використають."
   - title: "Звичайний учасник міг видаляти дошки всупереч обмеженню від адміністраторів"
     url: "https://bugcrowd.com/disclosures/36bcd5a4-4dfb-46f4-9675-f07910eefd2d/privilege-escalation-vulnerability-a-normal-workspace-member-can-bypass-the-restriction-of-board-deletetion-permision-set-by-workspace-admins-to-delete-any-board-in-the-workspace"
@@ -156,24 +147,23 @@ checkpoint:
     answer: 3
     why: "Firefox оминає проксі для <code>127.0.0.1</code>, доки цей параметр не має значення <code>true</code>. Сторінка відкривається, отже лабораторія працює. Сертифікат потрібен лише для HTTPS, а Juice Shop тут працює через звичайний HTTP."
     see: 2
-  - kind: "Знайдіть ризик"
-    q: "Три рядки з портом для Juice Shop у <code>compose.yaml</code>. Який із них може відкрити застосунок іншим людям у тій самій мережі Wi-Fi?"
+  - kind: "Що змінилося?"
+    q: "Учора Juice Shop був у межах (scope) у Burp. Сьогодні ви відкрили Burp, а його там немає. Чому?"
     options:
-      - "<code>\"3000:3000\"</code>"
-      - "<code>\"127.0.0.1:3000:3000\"</code>"
-      - "<code>\"127.0.0.1:3001:3000\"</code>"
-    answer: 1
-    why: "Якщо спереду немає адреси, Docker відкриває порт у кожній мережі, до якої під'єднано комп'ютер. <code>127.0.0.1</code> залишає застосунок лише на вашому комп'ютері. Інше перше число змінює тільки порт, який ви відкриваєте."
-    see: 3
-  - kind: "Прочитайте відповідь"
-    q: "Ви ще раз надіслали один із запитів «жертви», але з токеном «зловмисника». Про що говорить відповідь?"
-    pic: orders
-    options:
-      - "Усе гаразд: токен дійсний, тож <code>200</code> — правильно"
-      - "Сервер не перевіряє, чиє це замовлення"
-      - "Токен «жертви» витік"
+      - "За ніч змінилася адреса Juice Shop"
+      - "Безкоштовна редакція забуває межі, коли Burp закривається"
+      - "Сплив строк дії токена Juice Shop"
     answer: 2
-    why: "Дійсний токен показує лише, хто надсилає запит. Сервер має ще й перевірити, чи належить йому це замовлення. Нічого не витекло: «зловмисник» використав власний токен. Саме про такі вразливості крок 2."
+    why: "Безкоштовна редакція пам'ятає межі лише до закриття Burp, тож додавайте Juice Shop щоразу. Клацніть його правою кнопкою в <strong>Target > Site map</strong> і виберіть <strong>Add to scope</strong>."
+    see: 3
+  - kind: "Змініть акаунт"
+    q: "У Repeater є один із запитів «жертви». Що змінити, щоб надіслати його від імені «зловмисника»?"
+    options:
+      - "Токен у заголовку <code>Authorization</code>"
+      - "Адресу, на <code>127.0.0.1:8080</code>"
+      - "Нічого: браузер Burp і так належить «зловмиснику»"
+    answer: 1
+    why: "Juice Shop упізнає, хто надсилає запит, за токеном після <code>Bearer</code>. З токеном «зловмисника» це вже його запит. Якщо в запиті є ще й cookie <code>token</code>, замініть і його."
     see: 4
   - kind: "Зі звітів"
     q: "На сайті самої HackerOne учасник команди не бачив меню Group Management. Та все ж зробив себе адміністратором. Як?"
@@ -185,7 +175,7 @@ checkpoint:
     why: "Меню було приховане, але сторінка за ним усе одно відкривалася. Приховане меню — це не замок: сервер має перевіряти роль у кожному запиті."
     see: reports
   - kind: "За слідом грошей"
-    q: "За звіт про HackerOne заплатили $2 500. Вразливість у Lovable була схожа, але за неї не заплатили нічого. Чому?"
+    q: "За звіт про HackerOne виплатили винагороду. Вразливість у Lovable була схожа, але за неї не заплатили нічого. Чому?"
     options:
       - "Звіт надіслали до VDP"
       - "Це не була справжня вразливість"
@@ -209,6 +199,8 @@ revisions:
     note: "Коротше й простіше, покрокові дії — в інструкціях. Журнал тепер необов'язковий, у кінці."
   - date: 2026-12-21
     note: "Додано короткий тест: шість запитань про налаштування і звіти."
+  - date: 2026-12-22
+    note: "Виправлено винагороду за звіт про HackerOne: її виплачено, але сума не публічна. Замінено два запитання тесту."
 sources:
   - name: "PortSwigger: Download and install Burp Suite"
     url: "https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install"
@@ -234,8 +226,6 @@ sources:
     url: "https://github.com/foxyproxy/browser-extension"
   - name: "OWASP Juice Shop: frontend source code (register, login, the token in the Authorization header)"
     url: "https://github.com/juice-shop/juice-shop/tree/master/frontend/src/app"
-  - name: "Docker: Port publishing and mapping (which addresses a port opens on)"
-    url: "https://docs.docker.com/engine/network/port-publishing/"
   - name: "HackerOne: Understanding Public and Private Bug Bounties and Vulnerability Disclosure Programs"
     url: "https://www.hackerone.com/blog/understanding-public-and-private-bug-bounties-and-vulnerability-disclosure-programs"
   - name: "HackerOne report 3371414: Editor can toggle admin-only workspace features (Lovable Cloud)"

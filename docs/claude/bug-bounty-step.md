@@ -146,8 +146,11 @@ the build stops on a step without exactly the six `##` sections above, in that o
   On wide screens (from 1340px) the numbers sit in the right column beside the text, so keep the text short.
 - **Your checklist:** the numbered list is drawn as squares to tick.
 - **Reports worth reading:** one or two sentences in the text on why these three, then `reports:` draws a card per
-  report: `title` (in the page's language), `url`, `where` (program · platform), `year`, `paid` (as the program paid
-  it: "$2,500", "No bounty (a VDP)", with the severity if the platform shows one) and `line` (his words).
+  report: `title` (in the page's language), `url`, `where` (program · platform), `year`, `paid` (as the
+  report's own page shows it today: "$1,200 · P3", "No bounty (a VDP)", "Paid, amount hidden") and `line` (his
+  words). **Check `paid` on the report's page, opened in a browser** (hackerone.com shows nothing without JavaScript):
+  its Bounty field and the timeline. Lists and copies of reports (Vulners, GitHub lists) keep amounts that were hidden
+  later, or show $0 for them, so an amount found only there stays off the site.
 - **Done when:** drawn as the finish line, with the next step under it. Don't name the next step in the text.
 
 ```yaml
@@ -164,7 +167,7 @@ reports:
     url: "https://hackerone.com/reports/605720"
     where: "HackerOne's own program"
     year: 2019
-    paid: "$2,500"
+    paid: "Paid, amount hidden"
     line: "Admin permissions left unguarded get used."
 ```
 
@@ -175,14 +178,19 @@ Every step has a short quiz just before its finish line (the owner's ask, 21 Dec
 have "Check yourself" for the theory. Its questions go under `checkpoint:` in the front matter. The page places and
 draws them (`src/components/Checkpoint.astro`); there's no line for it in the text.
 
+- **Only what the week covered** (the owner's rule, 22 Dec 2026). The answer to every question is on the step's page, in
+  one of its reports, or in a guide or topic page it sends the reader to. The owner's notes say what's worth asking,
+  but the reader must have met it too. No new facts, however useful, and no made-up scenario that needs one. A mention
+  isn't enough: step 1 says every port line starts with `127.0.0.1` but not why, so "which line opens the lab to the
+  Wi-Fi?" was taken out. Before the pull request, write down for each question where its answer is.
 - **Five or six questions, about three minutes.** About half on what the reader did in this step, about half on
   something interesting from that week's reading and the owner's notes: a snag he hit, a surprising report, a key
   takeaway. His notes are in his Obsidian vault (lab notes, report notes, the week's log, `classes/`); read them when
   the chat is linked to his Mac, otherwise ask for them. Report facts are checked against the disclosed report.
 - **From step 2 on, two of the questions come back to earlier steps**, because questions on older material help it
   stick. Today `see:` only points inside the same step, so step 2's pull request adds a way to link to an earlier one.
-- **Mix the kinds** (`kind:`, two or three words): fix the setup, spot the risk, read the answer, from the reports,
-  follow the money, what next. One of them shows a picture (`pic:`, a name under `visuals:`).
+- **Mix the kinds** (`kind:`, two or three words): fix the setup, what changed, switch accounts, from the reports,
+  follow the money, what next. One may show a picture (`pic:`, a name under `visuals:`).
 - **Answers:** three or four, all believable, about the same length, the right one not always in the same place. One
   may be a little funny. `why:` says in two to four short sentences why it's right and why the tempting one isn't.
 - **`see:`** is where the step teaches it: a part of "What to do" by its number, or `went`, `checklist` or `reports`.
@@ -199,14 +207,14 @@ draws them (`src/components/Checkpoint.astro`); there's no line for it in the te
 
 ```yaml
 checkpoint:
-  - kind: "Spot the risk"
-    q: "Three port lines for Juice Shop in <code>compose.yaml</code>. Which one could let other people on the same Wi-Fi open it?"
+  - kind: "What changed?"
+    q: "Yesterday Juice Shop was in Burp's scope. You open Burp today, and it isn't. Why?"
     options:
-      - "<code>\"3000:3000\"</code>"
-      - "<code>\"127.0.0.1:3000:3000\"</code>"
-      - "<code>\"127.0.0.1:3001:3000\"</code>"
-    answer: 1          # counted from 1
-    why: "With no address in front, Docker opens the port on every network your computer is on. …"
+      - "Juice Shop's address changed overnight"
+      - "The free edition forgets the scope when Burp closes"
+      - "Your Juice Shop token expired"
+    answer: 2          # counted from 1
+    why: "The free edition keeps the scope only until Burp closes, so add Juice Shop again each time. …"
     see: 3             # part 3 of "What to do", or: went, checklist, reports
 ```
 
