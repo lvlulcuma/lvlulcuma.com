@@ -75,11 +75,12 @@ terminal:   # the site's terminal: the home page's menu takes commands, and ever
     - "You opened the console. Good instinct: sites often log more than they show."
     - "Here's your flag: {flag}"
     - "7 more are hidden on this site: {ctf}"
-  save_none: "save: nothing to save yet. Flags you find in Capture the flag and parts you mark done on the Bug bounty path go into the code."   # save: progress lives in this browser only; a save code carries it to another browser or device (src/scripts/saves.ts)
+  save_none: "save: nothing to save yet. Flags you find in Capture the flag, and parts and checkpoints you finish on the Bug bounty path, go into the code."   # save: progress lives in this browser only; a save code carries it to another browser or device (src/scripts/saves.ts)
   save_code: "Your save code:"   # printed above the code
   save_holds: "It holds: {what}."   # {what} = save_ctf, filled in
   save_ctf: "Capture the flag, {n} of {total} flags"
   save_bb: "Bug bounty path, parts done: {n}"
+  save_ck: "Bug bounty checkpoints passed: {n}"
   save_copied: "Copied. In another browser or on another device, type load and paste the code."
   save_how: "In another browser or on another device, type load and the code."   # when the browser doesn't allow copying
   load_what: "load: which code? Type save where your progress is, then load and the code here."

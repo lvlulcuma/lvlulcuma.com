@@ -155,6 +155,22 @@ bbHoursBy: "Hours by part"         # in "How it went": one square per quarter ho
 bbSnag: "What broke"
 bbFix: "The fix"
 bbFinish: "Finish line"            # the box around a step's "Done when" section
+bbCk: "Checkpoint"   # the questions before a step's finish line (src/components/Checkpoint.astro)
+bbCkIntro: "{n} quick questions on this step, to find what didn't stick. Optional."
+bbCkQs: "{n} questions"   # under Checkpoint in the step's tiles and outline
+bbCkN: "Question {n} of {total}"
+bbCkShow: "Show the answer"   # without JavaScript: a fold with the answer
+bbCkAnswer: "Answer:"
+bbCkRight: "Right."   # with JavaScript: after picking an answer
+bbCkWrong: "Not quite."
+bbCkSee: "Read it again:"   # before a link to the part of the step that explains it
+bbCkNext: "Next question"
+bbCkEnd: "See how it went"
+bbCkMissed: "{n} of {total} right. Worth another look:"   # before links to the parts of the missed questions
+bbCkRetry: "Try the missed ones again"
+bbCkPassed: "Checkpoint passed"   # also beside the step on the hub's path
+bbCkAll: "Every question answered right. It's marked on the path, too."
+bbCkAgain: "Take it again"
 articlesCount: "Articles"
 of: "of"
 article_one: "article"
