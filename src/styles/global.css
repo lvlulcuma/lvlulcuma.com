@@ -2671,6 +2671,75 @@ dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transp
 .bbs-r-l { display: block; flex: 1; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
 .bbs-r-paid { align-self: flex-start; padding: 1px 8px 2px; border: 1px solid color-mix(in srgb, var(--tip) 55%, var(--line)); font-family: var(--mono); font-size: 12px; color: var(--tip); }
 
+/* The checkpoint before the finish line (src/components/Checkpoint.astro): a framed box in the glow's blue. Without
+   JavaScript it lists every question with its answers and a fold with the right one. The script (.is-live) shows one
+   question at a time: a square per question on top (green when right, orange when missed, outlined for the one on
+   screen), the answers as buttons, then the reason under them and a button to the next. */
+.ck { border: 1px solid color-mix(in srgb, var(--glow-b) 45%, var(--line)); background: linear-gradient(170deg, color-mix(in srgb, var(--glow-b) 10%, var(--panel)) 0%, color-mix(in srgb, var(--glow-b) 3%, var(--panel)) 40%, var(--panel) 75%); box-shadow: 0 10px 28px -16px color-mix(in srgb, var(--glow-b) 40%, transparent); }
+.bbstep :is(.ck-sq, .ck-list, .ck-opts, .ck-back) { list-style: none; margin: 0; padding: 0; }
+.bbstep :is(.ck-list, .ck-opts, .ck-back) > li { margin: 0; }
+.bbstep .ck p { margin: 0; }
+.ck [hidden] { display: none !important; }
+.ck-sq { display: none; }
+.ck-q { padding: 18px 22px 20px; }
+.ck-q + .ck-q { border-top: 1px solid var(--line); }
+.bbstep .ck-k { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; font-family: var(--mono); font-size: 12.5px; letter-spacing: .02em; color: var(--muted); }
+.ck-k span + span { font-weight: 500; color: var(--accent); }
+.bbstep .ck .ck-t { margin: 10px 0 14px; font-family: var(--display); font-weight: 500; font-size: 17px; line-height: 1.45; letter-spacing: -.005em; text-wrap: pretty; }
+.ck-t code { font-size: .92em; }
+.ck-t:focus { outline: none; }
+.bbstep .ck-q > figure { margin: 0 0 14px; }
+.ck-opts { display: grid; gap: 8px; }
+.bbstep .ck-opts > li { padding: 0; }
+.ck-opts > li > .ck-o, .ck-opt { position: relative; display: block; width: 100%; box-sizing: border-box; padding: 11px 14px 11px 44px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; text-align: left; overflow-wrap: anywhere; }
+.ck-opts > li > .ck-o::before, .ck-opt::before { content: ""; position: absolute; top: 14px; left: 14px; width: 17px; height: 17px; box-sizing: border-box; border: 1.5px solid var(--accent); }
+.ck-opt { cursor: pointer; }
+.ck-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ck-opt:not([aria-disabled]):active { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+@media (hover: hover) { .ck-opt:not([aria-disabled]):hover { border-color: color-mix(in srgb, var(--glow-b) 60%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); } }
+.ck-opt[aria-disabled] { cursor: default; color: var(--muted); }
+.ck-opt[aria-disabled]::before { border-color: var(--line); }
+.ck-opt.is-right { border-color: var(--tip); background: color-mix(in srgb, var(--tip) 13%, var(--panel)); color: var(--ink); }
+.ck-opt.is-right::before { border-color: var(--tip); background: var(--tip); }
+.ck-opt.is-right::after { content: ""; position: absolute; top: 16px; left: 20px; width: 5px; height: 10px; border: solid var(--panel); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ck-opt.is-wrong { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 11%, var(--panel)); color: var(--ink); }
+.ck-opt.is-wrong::before { border-color: var(--warn); background: linear-gradient(45deg, transparent 44%, var(--warn) 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, var(--warn) 44% 56%, transparent 56%); }
+.ck-fold { margin-top: 12px; }
+.ck-fold > summary { width: fit-content; cursor: pointer; font-family: var(--mono); font-size: 13px; color: var(--accent); }
+.ck.is-live .ck-fold { display: none; }
+.ck-why { font-size: 15.5px; line-height: 1.6; }
+.ck-fold .ck-why { margin-top: 10px; }
+.bbstep .ck-why p + p { margin-top: 6px; }
+.ck-say:not(:empty) { margin-top: 14px; padding-left: 14px; border-left: 3px solid var(--warn); }
+.ck-q.is-ok .ck-say { border-left-color: var(--tip); }
+.ck-verdict { font-weight: 600; color: var(--warn); }
+.ck-q.is-ok .ck-verdict { color: var(--tip); }
+.ck-say .ck-ans { display: none; } /* the right answer is marked green right above; screen readers get it from the line below */
+.ck-q:not(.is-ok) .ck-say .ck-ans { display: block; }
+.ck-see { font-size: 14.5px; color: var(--muted); }
+.ck-btn { margin-top: 16px; padding: 8px 16px; border: 1px solid var(--accent); border-radius: 0; background: color-mix(in srgb, var(--accent) 16%, var(--panel)); color: var(--ink); font-family: var(--mono); font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.ck-btn:hover { background: color-mix(in srgb, var(--accent) 28%, var(--panel)); }
+.ck-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bbstep .ck.is-live .ck-sq { display: flex; flex-wrap: wrap; gap: 5px; padding: 18px 22px 0; }
+.bbstep .ck-sq li { width: 22px; height: 6px; margin: 0; padding: 0; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.ck-sq li.now { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.ck-sq li.on { border-color: var(--tip); background: var(--tip); }
+.ck-sq li.off { border-color: var(--warn); background: var(--warn); }
+.ck.is-live .ck-q { padding-top: 14px; }
+.ck.is-live .ck-q + .ck-q { border-top: 0; }
+.ck-end { padding: 14px 22px 20px; }
+.ck-end:focus { outline: none; }
+.ck-end-t { font-family: var(--display); font-weight: 500; font-size: 17px; line-height: 1.45; }
+.bbstep .ck-end-t + p { margin-top: 4px; }
+.ck-pass .ck-end-t { color: var(--tip); }
+.ck-pass .ck-end-t::before { content: "[✓] "; content: "[✓] " / ""; font-family: var(--mono); font-size: 15px; font-weight: 600; }
+.bbstep .ck-back { margin-top: 8px; }
+.bbstep .ck-back > li { padding: 3px 0 3px 22px; position: relative; }
+.ck-back > li::before { content: "->"; content: "->" / ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: 13px; line-height: 1; color: var(--accent); }
+/* Its tile and its line in the outline, last, with a "?" for a number. */
+.bbs-mine-list li.ck-li { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+@media (prefers-reduced-motion: no-preference) { .ck-say:not(:empty) { animation: appear .25s var(--ease-soft) backwards; } }
+
 /* Done when: the finish line */
 .bbs-finish { padding: 18px 22px 16px; border: 1px solid color-mix(in srgb, var(--tip) 60%, var(--line)); background: linear-gradient(170deg, color-mix(in srgb, var(--tip) 11%, var(--panel)) 0%, color-mix(in srgb, var(--tip) 3%, var(--panel)) 45%, var(--panel) 80%); box-shadow: 0 10px 28px -16px color-mix(in srgb, var(--tip) 40%, transparent); }
 .bbstep .bbs-finish > p { margin: 0; font-size: 16.5px; line-height: 1.6; }
@@ -2690,6 +2759,9 @@ dialog.qterm::backdrop { background: color-mix(in srgb, var(--paper) 62%, transp
   .bbstep .bbs-snags li { grid-template-columns: minmax(0, 1fr); }
   .bbs-snags li > div + div { border-left: 0; border-top: 1px solid var(--line); }
   .bbs-part { padding: 26px 14px 16px; }
+  .ck-q { padding: 16px 14px 18px; }
+  .bbstep .ck.is-live .ck-sq { padding: 16px 14px 0; }
+  .ck-end { padding: 14px 14px 18px; }
 }
 @media (max-width: 480px) {
   .bbstep.guide ol.bbs-map { grid-template-columns: minmax(0, 1fr); }

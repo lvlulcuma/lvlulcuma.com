@@ -168,6 +168,48 @@ reports:
     line: "Admin permissions left unguarded get used."
 ```
 
+### 4b. The checkpoint
+
+Every step has a short quiz just before its finish line (the owner's ask, 21 Dec 2026), called **Checkpoint** (UA
+«Короткий тест», PL „Krótki test”). It asks "what would you do here?", never "what does X mean": the Roadmap topic pages
+have "Check yourself" for the theory. Its questions go under `checkpoint:` in the front matter. The page places and
+draws them (`src/components/Checkpoint.astro`); there's no line for it in the text.
+
+- **Five or six questions, about three minutes.** About half on what the reader did in this step, about half on
+  something interesting from that week's reading and the owner's notes: a snag he hit, a surprising report, a key
+  takeaway. His notes are in his Obsidian vault (lab notes, report notes, the week's log, `classes/`); read them when
+  the chat is linked to his Mac, otherwise ask for them. Report facts are checked against the disclosed report.
+- **From step 2 on, two of the questions come back to earlier steps**, because questions on older material help it
+  stick. Today `see:` only points inside the same step, so step 2's pull request adds a way to link to an earlier one.
+- **Mix the kinds** (`kind:`, two or three words): fix the setup, spot the risk, read the answer, from the reports,
+  follow the money, what next. One of them shows a picture (`pic:`, a name under `visuals:`).
+- **Answers:** three or four, all believable, about the same length, the right one not always in the same place. One
+  may be a little funny. `why:` says in two to four short sentences why it's right and why the tempting one isn't.
+- **`see:`** is where the step teaches it: a part of "What to do" by its number, or `went`, `checklist` or `reports`.
+  The answer links there.
+- **No spoilers and no payloads.** A question never gives away the solution of a lab or a Juice Shop challenge, and what
+  this step tells readers to leave for later stays out. A request shown to judge is made up, says so, has words in place
+  of tokens, and matches no lab or real app. The line on the attack side below holds here too.
+- **Optional, like the journal:** a step is done without it. Once every question has been answered right (missed ones can
+  be tried again), the step's tile and the hub say "Checkpoint passed". Only that is kept (`lvl:ck`, and in save codes),
+  never the score. Add the step's slug at the end of `"ck"` in `src/lib/save-ids.json` (the build says so if it's
+  missing), and never rename a published step's folder.
+- **The same questions in all three languages**, in the same order: the build stops if the number of options, `answer:`,
+  `see:` or `pic:` differ.
+
+```yaml
+checkpoint:
+  - kind: "Spot the risk"
+    q: "Three port lines for Juice Shop in <code>compose.yaml</code>. Which one could let other people on the same Wi-Fi open it?"
+    options:
+      - "<code>\"3000:3000\"</code>"
+      - "<code>\"127.0.0.1:3000:3000\"</code>"
+      - "<code>\"127.0.0.1:3001:3000\"</code>"
+    answer: 1          # counted from 1
+    why: "With no address in front, Docker opens the port on every network your computer is on. …"
+    see: 3             # part 3 of "What to do", or: went, checklist, reports
+```
+
 The page adds the rest by itself: the place on the path, dates and hours in the box, the Roadmap topics, CWE pages and
 lab idea from the front matter, the Medium story once `medium:` is set, the sources, and the next and previous steps.
 

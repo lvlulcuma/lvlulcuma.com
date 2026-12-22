@@ -149,6 +149,14 @@ Bug bounty steps (Dec 2026) are the second: a checkbox in each part's "Done when
 (`src/pages/[lang]/bug-bounty/[slug].astro`, items like `setup:2` under `lvl:bb`), and the hub's path shows the reader's
 own progress with a "Start over" button (`src/pages/[lang]/bug-bounty/index.astro`, words `path: you:`).
 
+The checkpoint before a Bug bounty step's finish line (`src/components/Checkpoint.astro`, Dec 2026) is the example for a
+quiz. Without the script it's every question with its answers and a fold with the right one. The script moves each
+answer's own words into a button (no words are written by the script), shows one question at a time, and moves the reason
+from the fold into an `aria-live` box under the answers. Answered buttons get `aria-disabled` instead of `disabled`, so
+the picked one keeps the focus; a click on "Next question" takes the focus to the new question. Only "passed" is kept,
+as a save-code feature of its own (`ck`, letter `k`), so the terminal's "parts done" still counts only parts. What to
+ask: `docs/claude/bug-bounty-step.md`, section 4b.
+
 Long source lists (`src/components/Sources.astro`, Dec 2026) are the example for an extra that only changes how a
 page's own content shows, with nothing stored: without the script, the sources after the first three fold under
 "Show N more" (a `<details>`); with it, they join one list (each keeps its number, `li.value`) with "Show 10 more",

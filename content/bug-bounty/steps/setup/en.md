@@ -108,6 +108,16 @@ visuals:
       - { label: "As sent", value: "<code>Bearer</code> + the victim's token" }
       - { label: "Replayed", value: "<code>Bearer</code> + the attacker's token" }
     caption: "Click <strong>Send</strong> and compare the two answers. If the request also has a <code>token</code> cookie, swap that too."
+  # For the checkpoint below: a request and its response to judge. Made up, and it matches no lab.
+  orders:
+    kind: window
+    title: "Burp Repeater (made up)"
+    rows:
+      - ["Request", "<code>GET /orders/1042</code>"]
+      - ["Token", "the attacker's"]
+      - ["Response", "<code>200 OK</code>"]
+      - ["In the response", "the victim's name and address"]
+    mark: 4
 went:
   stats:
     - { n: "4 h 20 min", label: "spent, of about 7 planned" }
@@ -141,11 +151,72 @@ reports:
     year: 2025
     paid: "$1,200 · P3"
     line: "Changing one ID can open up an admin-only action."
+# The checkpoint before the finish line (docs/claude/bug-bounty-step.md, section 4b). `answer` counts from 1; `see` is the part
+# of What to do it goes back to, or a section. Both are the same in every language.
+checkpoint:
+  - kind: "Fix the setup"
+    q: "Juice Shop opens in your Firefox testing profile. Other sites show up in Burp, but Juice Shop doesn't. What do you check first?"
+    options:
+      - "Burp's CA certificate"
+      - "<strong>Intercept</strong>, in case it's on"
+      - "<code>network.<wbr>proxy.<wbr>allow_<wbr>hijacking_<wbr>localhost</code>"
+      - "Docker, in case the lab stopped"
+    answer: 3
+    why: "Firefox skips the proxy for <code>127.0.0.1</code> until this is <code>true</code>. The page opens, so the lab is running. The certificate only matters for HTTPS, and Juice Shop uses plain HTTP here."
+    see: 2
+  - kind: "Spot the risk"
+    q: "Three port lines for Juice Shop in <code>compose.yaml</code>. Which one could let other people on the same Wi-Fi open it?"
+    options:
+      - "<code>\"3000:3000\"</code>"
+      - "<code>\"127.0.0.1:3000:3000\"</code>"
+      - "<code>\"127.0.0.1:3001:3000\"</code>"
+    answer: 1
+    why: "With no address in front, Docker opens the port on every network your computer is on. <code>127.0.0.1</code> keeps the app on your own computer. A different first number only changes the port you open."
+    see: 3
+  - kind: "Read the answer"
+    q: "You sent one of the victim's requests again, with the attacker's token. What does the response tell you?"
+    pic: orders
+    options:
+      - "All good: the token was valid, so <code>200</code> is right"
+      - "The server doesn't check whose order it is"
+      - "The victim's token leaked"
+    answer: 2
+    why: "A valid token only says who's asking. The server must also check that the order belongs to them. Nothing leaked: the token was the attacker's own. Step 2 is about this kind of bug."
+    see: 4
+  - kind: "From the reports"
+    q: "On HackerOne's own site, the Group Management menu was hidden from a team member. They still made themselves Admin. How?"
+    options:
+      - "They guessed an admin's password"
+      - "An admin added them by mistake"
+      - "They opened the page by its address, and it worked"
+    answer: 3
+    why: "The menu was hidden, but the page behind it still opened. A hidden menu isn't a lock: the server has to check the role on every request."
+    see: reports
+  - kind: "Follow the money"
+    q: "The HackerOne report paid $2,500. The Lovable one was a similar bug and paid nothing. Why?"
+    options:
+      - "It went to a VDP"
+      - "It wasn't a real bug"
+      - "Someone had reported it first"
+    answer: 1
+    why: "A VDP (vulnerability disclosure program) usually gives thanks and recognition, not money. Check which kind of program it is before you start testing."
+    see: reports
+  - kind: "What next?"
+    q: "Only admins can delete boards in this workspace. You test as a member, and your delete is refused. What do you try next?"
+    options:
+      - "The same delete again, a few hundred times"
+      - "Another way to the same result, like moving the board to your own workspace"
+      - "Nothing: the check works, so there's no bug here"
+    answer: 2
+    why: "That's the Trello report. Deleting was blocked, but an edited request moved the board to the member's own workspace, where they could delete it. It paid $1,200. When one door is locked, try the others that lead to the same room."
+    see: reports
 revisions:
   - date: 2026-12-18
     note: "Adds the 20 minutes the two test accounts took."
   - date: 2026-12-19
     note: "Shorter and plainer, with the clicks in their guides. The journal is now optional, at the end."
+  - date: 2026-12-21
+    note: "Adds a checkpoint: six quick questions on the setup and the reports."
 sources:
   - name: "PortSwigger: Download and install Burp Suite"
     url: "https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install"
@@ -171,6 +242,10 @@ sources:
     url: "https://github.com/foxyproxy/browser-extension"
   - name: "OWASP Juice Shop: frontend source code (register, login, the token in the Authorization header)"
     url: "https://github.com/juice-shop/juice-shop/tree/master/frontend/src/app"
+  - name: "Docker: Port publishing and mapping (which addresses a port opens on)"
+    url: "https://docs.docker.com/engine/network/port-publishing/"
+  - name: "HackerOne: Understanding Public and Private Bug Bounties and Vulnerability Disclosure Programs"
+    url: "https://www.hackerone.com/blog/understanding-public-and-private-bug-bounties-and-vulnerability-disclosure-programs"
   - name: "HackerOne report 3371414: Editor can toggle admin-only workspace features (Lovable Cloud)"
     url: "https://hackerone.com/reports/3371414"
   - name: "HackerOne report 605720: Team member with Program permission only can escalate to Admin permission"

@@ -55,7 +55,7 @@ for (const k of ["count", "weeks", "gate", "passed", "coming", "soon", "publishe
 for (const k of ["next", "todo", "done", "gate"]) need(d.path.legend?.[k], `path → legend → ${k}`);
 for (const k of ["title", "count", "kept", "parts", "done", "code", "empty", "copy", "copied", "select", "new", "safari", "load_label", "load", "load_empty", "loaded", "bad", "newer", "blocked", "reset", "reset_ask"]) need(d.path.you?.[k], `path → you → ${k}`);
 for (const k of ["job", "pages", "full"]) need(d.theory[k], `theory → ${k}`);
-for (const k of ["bbStepN", "bbPhaseN", "bbStepsKey", "bbGatesKey", "bbFindingsKey", "bbStart", "rssBugBounty"])
+for (const k of ["bbStepN", "bbPhaseN", "bbStepsKey", "bbGatesKey", "bbFindingsKey", "bbStart", "bbCkPassed", "rssBugBounty"])
   if (!t[k]) throw new Error(`content/ui/${lang}.yml: ${k} is missing.`);
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 const other = (l: Lang) => (l !== lang ? HTML_LANG[l] : undefined);
@@ -261,6 +261,7 @@ const medium = (await getSettings()).medium;
                     {s === next && <span class="bb-is-next">{d.path.legend.next}</span>}
                     <span class="bb-when">{whenIso(s) ? <time datetime={whenIso(s)}>{when(s)}</time> : when(s)}</span>
                     {s.page && <span class="bb-you" hidden data-parts={d.path.you.parts} data-done={d.path.you.done}></span>}
+                    {s.page?.entry.data.checkpoint && <span class="bb-you bb-ck" hidden data-ck={s.page.slug}>{t.bbCkPassed}</span>}
                   </p>
                 </div>
               </li>
@@ -339,8 +340,9 @@ const medium = (await getSettings()).medium;
 
 <script>
   // The reader's own progress on the path, in a box: beside the title on wide screens, above the
-  // path on smaller ones. Parts marked done on step pages (src/pages/[lang]/bug-bounty/[slug].astro) are kept in this
-  // browser (localStorage, lvl:bb); the box shows them per step, the save code with Copy (src/scripts/saves.ts), a
+  // path on smaller ones. Parts marked done and checkpoints passed on step pages (src/pages/[lang]/bug-bounty/[slug].astro,
+  // src/components/Checkpoint.astro) are kept in this
+  // browser (localStorage, lvl:bb and lvl:ck); the box shows them per step, the save code with Copy (src/scripts/saves.ts), a
   // reminder when the code isn't copied since the latest progress, a line for Safari readers only, a form that loads a
   // code, and Start over. Without JavaScript the box stays hidden and the path looks the same as ever.
   // Rules (checked by the build): no HTML from text, no network, no cookies, no inline styles; words come from the page.
@@ -348,10 +350,11 @@ const medium = (await getSettings()).medium;
 
   const root = document.querySelector<HTMLElement>(".bb-hub");
   const bb = FEATURES.find((f) => f.name === "bb");
+  const ck = FEATURES.find((f) => f.name === "ck"); // steps whose checkpoint was passed (src/components/Checkpoint.astro)
   const pane = root?.querySelector<HTMLElement>(".bb-mine");
-  if (root && bb && pane) start(root, bb, pane);
+  if (root && bb && ck && pane) start(root, bb, ck, pane);
 
-  function start(root: HTMLElement, bb: Feature, pane: HTMLElement) {
+  function start(root: HTMLElement, bb: Feature, ck: Feature, pane: HTMLElement) {
     const $ = <T extends HTMLElement>(sel: string) => pane.querySelector<T>(sel);
     const rows = [...root.querySelectorAll<HTMLElement>(".bb-s[data-items]")];
     const count = $<HTMLElement>(".bb-mine-n");
@@ -376,7 +379,7 @@ const medium = (await getSettings()).medium;
         const all = items.length > 0 && n === items.length;
         if (all) done++;
         row.classList.toggle("mine", all);
-        const you = row.querySelector<HTMLElement>(".bb-you");
+        const you = row.querySelector<HTMLElement>(".bb-you:not(.bb-ck)");
         if (you) {
           you.hidden = n === 0;
           you.textContent = all ? you.dataset.done ?? "" : fill(you.dataset.parts ?? "", { n, total: items.length });
@@ -385,6 +388,8 @@ const medium = (await getSettings()).medium;
         sq?.classList.toggle("on", all);
         sq?.classList.toggle("part", n > 0 && !all);
       }
+      const passed = readItems(ck);
+      for (const el of root.querySelectorAll<HTMLElement>(".bb-ck")) el.hidden = !passed.has(el.dataset.ck ?? "");
       if (count) count.textContent = fill(count.dataset.words ?? "", { n: done, total: Number(count.dataset.total) });
       const now = makeCode();
       if (code) { code.textContent = now; code.hidden = !now; }
@@ -392,7 +397,7 @@ const medium = (await getSettings()).medium;
       if (empty) empty.hidden = !!now;
       if (fresh) fresh.hidden = !now || !unsavedAny();
       const reset = $<HTMLElement>(".bb-mine-reset");
-      if (reset) reset.hidden = got.size === 0; // nothing to start over from yet
+      if (reset) reset.hidden = got.size + passed.size === 0; // nothing to start over from yet
     }
     copy?.addEventListener("click", () => {
       const text = code?.textContent ?? "";
@@ -418,6 +423,7 @@ const medium = (await getSettings()).medium;
     $<HTMLButtonElement>(".bb-mine-reset")?.addEventListener("click", (e) => {
       if (!window.confirm((e.currentTarget as HTMLElement).dataset.ask ?? "")) return;
       writeItems(bb, new Set());
+      writeItems(ck, new Set());
       tell("", "info");
       paint();
     });

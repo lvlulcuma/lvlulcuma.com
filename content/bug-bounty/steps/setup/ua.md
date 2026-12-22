@@ -103,6 +103,15 @@ visuals:
       - { label: "Як надіслано", value: "<code>Bearer</code> + токен «жертви»" }
       - { label: "Повторено", value: "<code>Bearer</code> + токен «зловмисника»" }
     caption: "Натисніть <strong>Send</strong> і порівняйте дві відповіді. Якщо в запиті є ще й cookie <code>token</code>, замініть і його."
+  orders:
+    kind: window
+    title: "Burp Repeater (вигаданий)"
+    rows:
+      - ["Запит", "<code>GET /orders/1042</code>"]
+      - ["Токен", "«зловмисника»"]
+      - ["Відповідь", "<code>200 OK</code>"]
+      - ["У відповіді", "ім'я та адреса «жертви»"]
+    mark: 4
 went:
   stats:
     - { n: "4 год 20 хв", label: "витрачено із приблизно 7 запланованих" }
@@ -136,11 +145,70 @@ reports:
     year: 2025
     paid: "$1 200 · P3"
     line: "Зміна одного ідентифікатора відкриває дію, доступну лише адміністраторові."
+checkpoint:
+  - kind: "Полагодьте налаштування"
+    q: "Juice Shop відкривається у вашому тестовому профілі Firefox. Інші сайти видно в Burp, а Juice Shop — ні. Що перевірити спершу?"
+    options:
+      - "Сертифікат CA від Burp"
+      - "<strong>Intercept</strong>: чи не ввімкнено його"
+      - "<code>network.<wbr>proxy.<wbr>allow_<wbr>hijacking_<wbr>localhost</code>"
+      - "Docker: чи не зупинилася лабораторія"
+    answer: 3
+    why: "Firefox оминає проксі для <code>127.0.0.1</code>, доки цей параметр не має значення <code>true</code>. Сторінка відкривається, отже лабораторія працює. Сертифікат потрібен лише для HTTPS, а Juice Shop тут працює через звичайний HTTP."
+    see: 2
+  - kind: "Знайдіть ризик"
+    q: "Три рядки з портом для Juice Shop у <code>compose.yaml</code>. Який із них може відкрити застосунок іншим людям у тій самій мережі Wi-Fi?"
+    options:
+      - "<code>\"3000:3000\"</code>"
+      - "<code>\"127.0.0.1:3000:3000\"</code>"
+      - "<code>\"127.0.0.1:3001:3000\"</code>"
+    answer: 1
+    why: "Якщо спереду немає адреси, Docker відкриває порт у кожній мережі, до якої під'єднано комп'ютер. <code>127.0.0.1</code> залишає застосунок лише на вашому комп'ютері. Інше перше число змінює тільки порт, який ви відкриваєте."
+    see: 3
+  - kind: "Прочитайте відповідь"
+    q: "Ви ще раз надіслали один із запитів «жертви», але з токеном «зловмисника». Про що говорить відповідь?"
+    pic: orders
+    options:
+      - "Усе гаразд: токен дійсний, тож <code>200</code> — правильно"
+      - "Сервер не перевіряє, чиє це замовлення"
+      - "Токен «жертви» витік"
+    answer: 2
+    why: "Дійсний токен показує лише, хто надсилає запит. Сервер має ще й перевірити, чи належить йому це замовлення. Нічого не витекло: «зловмисник» використав власний токен. Саме про такі вразливості крок 2."
+    see: 4
+  - kind: "Зі звітів"
+    q: "На сайті самої HackerOne учасник команди не бачив меню Group Management. Та все ж зробив себе адміністратором. Як?"
+    options:
+      - "Вгадав пароль адміністратора"
+      - "Адміністратор додав його помилково"
+      - "Відкрив сторінку за її адресою, і це спрацювало"
+    answer: 3
+    why: "Меню було приховане, але сторінка за ним усе одно відкривалася. Приховане меню — це не замок: сервер має перевіряти роль у кожному запиті."
+    see: reports
+  - kind: "За слідом грошей"
+    q: "За звіт про HackerOne заплатили $2 500. Вразливість у Lovable була схожа, але за неї не заплатили нічого. Чому?"
+    options:
+      - "Звіт надіслали до VDP"
+      - "Це не була справжня вразливість"
+      - "Хтось повідомив про неї раніше"
+    answer: 1
+    why: "VDP (програма розкриття вразливостей) зазвичай дає подяку й визнання, а не гроші. Перш ніж тестувати, перевірте, яка саме це програма."
+    see: reports
+  - kind: "Що далі?"
+    q: "Видаляти дошки в цьому робочому просторі можуть лише адміністратори. Ви тестуєте як звичайний учасник, і у видаленні вам відмовлено. Що спробувати далі?"
+    options:
+      - "Те саме видалення ще кілька сотень разів"
+      - "Інший шлях до того самого результату, наприклад перенести дошку у власний робочий простір"
+      - "Нічого: перевірка працює, тож вразливості тут немає"
+    answer: 2
+    why: "Саме так було у звіті про Trello. Видалення блокувалося, але змінений запит переніс дошку у власний робочий простір учасника, де її можна було видалити. За звіт заплатили $1 200. Якщо одні двері зачинено, спробуйте інші, що ведуть до тієї самої кімнати."
+    see: reports
 revisions:
   - date: 2026-12-18
     note: "Додано 20 хвилин, які забрали два тестові акаунти."
   - date: 2026-12-19
     note: "Коротше й простіше, покрокові дії — в інструкціях. Журнал тепер необов'язковий, у кінці."
+  - date: 2026-12-21
+    note: "Додано короткий тест: шість запитань про налаштування і звіти."
 sources:
   - name: "PortSwigger: Download and install Burp Suite"
     url: "https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install"
@@ -166,6 +234,10 @@ sources:
     url: "https://github.com/foxyproxy/browser-extension"
   - name: "OWASP Juice Shop: frontend source code (register, login, the token in the Authorization header)"
     url: "https://github.com/juice-shop/juice-shop/tree/master/frontend/src/app"
+  - name: "Docker: Port publishing and mapping (which addresses a port opens on)"
+    url: "https://docs.docker.com/engine/network/port-publishing/"
+  - name: "HackerOne: Understanding Public and Private Bug Bounties and Vulnerability Disclosure Programs"
+    url: "https://www.hackerone.com/blog/understanding-public-and-private-bug-bounties-and-vulnerability-disclosure-programs"
   - name: "HackerOne report 3371414: Editor can toggle admin-only workspace features (Lovable Cloud)"
     url: "https://hackerone.com/reports/3371414"
   - name: "HackerOne report 605720: Team member with Program permission only can escalate to Admin permission"

@@ -1,0 +1,191 @@
+---
+// The checkpoint of a Bug bounty step: five or six questions before its finish line (`checkpoint:` in the step's front
+// matter; what to ask: docs/claude/bug-bounty-step.md, section 4b). Drawn by src/pages/[lang]/bug-bounty/[slug].astro.
+// Without JavaScript it's a list: every question with its answers, and the right one with its reason in a fold. The
+// script at the end turns it into a quiz: one question at a time, pick an answer and see at once if it's right and why,
+// then another go at the missed ones. Once every question has been answered right, the checkpoint is passed: that (not
+// the score) is kept in this browser under lvl:ck and goes into save codes (src/scripts/saves.ts).
+import GuideVisual from "./GuideVisual.astro";
+import type { GuideVisualData } from "../content.config";
+import { ui, type Lang } from "../i18n/ui";
+
+interface Question { kind: string; q: string; options: string[]; answer: number; why: string; pic?: { name: string; d: GuideVisualData }; see: { href: string; text: string } }
+interface Props { lang: Lang; slug: string; file: string; items: Question[] }
+const { lang, slug, file, items } = Astro.props;
+const t = ui[lang];
+for (const k of ["bbCk", "bbCkIntro", "bbCkN", "bbCkShow", "bbCkAnswer", "bbCkRight", "bbCkWrong", "bbCkSee", "bbCkNext", "bbCkEnd", "bbCkMissed", "bbCkRetry", "bbCkPassed", "bbCkAll", "bbCkAgain"])
+  if (!t[k]) throw new Error(`content/ui/${lang}.yml: ${k} is missing.`);
+const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+const total = items.length;
+---
+<section class="bbs-sec bbs-ck">
+  <h2 id="checkpoint">{t.bbCk}</h2>
+  <p>{fill(t.bbCkIntro, { n: total })}</p>
+  <div class="ck" data-checkpoint={slug} data-next={t.bbCkNext} data-end={t.bbCkEnd} data-right={t.bbCkRight} data-wrong={t.bbCkWrong}>
+    <ul class="ck-sq" aria-hidden="true">{items.map(() => <li></li>)}</ul>
+    <ul class="ck-list">
+      {items.map((x, i) => (
+        <li class="ck-q" data-answer={x.answer}>
+          <p class="ck-k"><span>{fill(t.bbCkN, { n: i + 1, total })}</span><span>{x.kind}</span></p>
+          <p class="ck-t" id={`ck-${i + 1}`} set:html={x.q} />
+          {x.pic && <GuideVisual name={x.pic.name} d={x.pic.d} file={file} />}
+          <ul class="ck-opts" aria-labelledby={`ck-${i + 1}`}>{x.options.map((o) => <li><span class="ck-o" set:html={o} /></li>)}</ul>
+          <details class="ck-fold">
+            <summary>{t.bbCkShow}</summary>
+            <div class="ck-why">
+              <p class="ck-ans"><strong>{t.bbCkAnswer}</strong> <Fragment set:html={x.options[x.answer - 1]} /></p>
+              <p set:html={x.why} />
+              <p class="ck-see">{t.bbCkSee} <a href={x.see.href} set:html={x.see.text} /></p>
+            </div>
+          </details>
+          <div class="ck-say" aria-live="polite"></div>
+          <button type="button" class="ck-btn ck-next" hidden></button>
+        </li>
+      ))}
+    </ul>
+    <div class="ck-end ck-pass" tabindex="-1" hidden>
+      <p class="ck-end-t">{t.bbCkPassed}</p>
+      <p>{t.bbCkAll}</p>
+      <button type="button" class="ck-btn ck-again">{t.bbCkAgain}</button>
+    </div>
+    <div class="ck-end ck-miss" tabindex="-1" hidden>
+      <p class="ck-end-t" data-words={t.bbCkMissed}></p>
+      <ul class="ck-back"></ul>
+      <button type="button" class="ck-btn ck-retry">{t.bbCkRetry}</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Rules (checked by the build): no HTML from text, no network, no cookies, no inline styles; words come from the page.
+  import { FEATURES, LOADED, readItems, writeItems, type Feature } from "../scripts/saves";
+
+  const root = document.querySelector<HTMLElement>(".ck[data-checkpoint]");
+  const ck = FEATURES.find((f) => f.name === "ck");
+  if (root && ck) start(root, ck, root.dataset.checkpoint ?? "");
+
+  function start(root: HTMLElement, ck: Feature, id: string) {
+    const list = root.querySelector<HTMLElement>(".ck-list")!;
+    const qs = [...root.querySelectorAll<HTMLElement>(".ck-q")];
+    const squares = [...root.querySelectorAll<HTMLElement>(".ck-sq li")];
+    const pass = root.querySelector<HTMLElement>(".ck-pass")!, miss = root.querySelector<HTMLElement>(".ck-miss")!;
+    const right = new Set<number>(); // questions answered right so far
+    let queue = qs.map((_, i) => i); // the questions of this round: all of them, then only the missed ones
+    let at = 0, touched = false;
+
+    // Each answer becomes a button; its words stay the page's own.
+    for (const [i, q] of qs.entries()) {
+      q.querySelectorAll<HTMLElement>(".ck-opts > li").forEach((li, o) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ck-opt";
+        b.append(...li.childNodes);
+        b.addEventListener("click", () => pick(i, o));
+        li.append(b);
+      });
+      q.querySelector(".ck-next")?.addEventListener("click", () => { at++; show(true); });
+    }
+
+    function pick(i: number, o: number) {
+      const q = qs[i], answer = Number(q.dataset.answer) - 1, ok = o === answer;
+      if (q.classList.contains("is-answered")) return;
+      touched = true;
+      q.classList.add("is-answered");
+      q.classList.toggle("is-ok", ok);
+      if (ok) right.add(i);
+      // The picked button keeps the focus, so the buttons aren't disabled, only marked so and out of the Tab order.
+      q.querySelectorAll<HTMLElement>(".ck-opt").forEach((b, n) => {
+        b.setAttribute("aria-disabled", "true");
+        if (n !== o) b.tabIndex = -1;
+        b.classList.toggle("is-right", n === answer);
+        b.classList.toggle("is-wrong", n === o && !ok);
+      });
+      squares[i]?.classList.add(ok ? "on" : "off");
+      const verdict = document.createElement("p");
+      verdict.className = "ck-verdict";
+      verdict.textContent = (ok ? root.dataset.right : root.dataset.wrong) ?? "";
+      const why = q.querySelector(".ck-why");
+      if (why) q.querySelector(".ck-say")?.append(verdict, why);
+      const next = q.querySelector<HTMLElement>(".ck-next");
+      if (next) {
+        next.textContent = (at + 1 < queue.length ? root.dataset.next : root.dataset.end) ?? "";
+        next.hidden = false;
+      }
+    }
+    // A question as it was before it was answered.
+    function clear(i: number) {
+      const q = qs[i], why = q.querySelector(".ck-why");
+      if (why) q.querySelector(".ck-fold")?.append(why);
+      q.querySelector(".ck-say")?.replaceChildren();
+      q.classList.remove("is-answered", "is-ok");
+      for (const b of q.querySelectorAll<HTMLElement>(".ck-opt")) {
+        b.removeAttribute("aria-disabled");
+        b.removeAttribute("tabindex");
+        b.classList.remove("is-right", "is-wrong");
+      }
+      squares[i]?.classList.remove("on", "off");
+      q.querySelector<HTMLElement>(".ck-next")!.hidden = true;
+    }
+    // Shows the round's current question, or how it went once there are none left. `move` takes the focus along (after a
+    // click on a button that's gone now), never when the page opens.
+    function show(move: boolean) {
+      const now = queue[at], done = now === undefined, all = right.size === qs.length;
+      qs.forEach((q, i) => { q.hidden = i !== now; });
+      squares.forEach((s, i) => s.classList.toggle("now", i === now));
+      list.hidden = done;
+      pass.hidden = !(done && all);
+      miss.hidden = !(done && !all);
+      if (done && all) {
+        const got = readItems(ck);
+        got.add(id);
+        writeItems(ck, got);
+        paint();
+      } else if (done) {
+        const title = miss.querySelector<HTMLElement>(".ck-end-t");
+        if (title) title.textContent = (title.dataset.words ?? "").replace("{n}", String(right.size)).replace("{total}", String(qs.length));
+        // The parts behind the missed questions, each once.
+        const links = new Map<string, Node>();
+        qs.forEach((q, i) => {
+          const a = q.querySelector<HTMLAnchorElement>(".ck-see a");
+          if (a && !right.has(i) && !links.has(a.hash)) links.set(a.hash, a.cloneNode(true));
+        });
+        miss.querySelector(".ck-back")?.replaceChildren(...[...links.values()].map((a) => {
+          const li = document.createElement("li");
+          li.append(a);
+          return li;
+        }));
+      }
+      if (!move) return;
+      const to = done ? (all ? pass : miss) : qs[now].querySelector<HTMLElement>(".ck-t");
+      if (to && !done) to.tabIndex = -1;
+      to?.focus();
+    }
+    function round(which: number[]) {
+      which.forEach(clear);
+      queue = which;
+      at = 0;
+      show(true);
+    }
+    root.querySelector(".ck-retry")?.addEventListener("click", () => round(qs.flatMap((_, i) => (right.has(i) ? [] : [i]))));
+    root.querySelector(".ck-again")?.addEventListener("click", () => { right.clear(); round(qs.map((_, i) => i)); });
+
+    // The checkpoint's tile and its line in the outline turn green once it's passed.
+    function paint() {
+      const passed = readItems(ck).has(id);
+      for (const el of document.querySelectorAll<HTMLElement>("[data-ck]")) if (el.dataset.ck === id) el.classList.toggle("is-done", passed);
+      return passed;
+    }
+    // Passed before: open on that, with the way to take it again.
+    function open() {
+      if (!paint() || touched) return;
+      qs.forEach((_, i) => { right.add(i); squares[i]?.classList.add("on"); });
+      at = queue.length;
+      show(false);
+    }
+    window.addEventListener(LOADED, open);
+    window.addEventListener("storage", (e) => { if (e.key === ck.key || e.key === null) paint(); });
+    show(false);
+    open();
+    root.classList.add("is-live");
+  }
+</script>

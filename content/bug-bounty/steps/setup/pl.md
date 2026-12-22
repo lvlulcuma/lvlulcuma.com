@@ -103,6 +103,15 @@ visuals:
       - { label: "Jak wysłano", value: "<code>Bearer</code> + token „ofiary”" }
       - { label: "Powtórzone", value: "<code>Bearer</code> + token „atakującego”" }
     caption: "Kliknij <strong>Send</strong> i porównaj obie odpowiedzi. Jeśli żądanie ma też ciasteczko <code>token</code>, zamień i je."
+  orders:
+    kind: window
+    title: "Burp Repeater (zmyślony)"
+    rows:
+      - ["Żądanie", "<code>GET /orders/1042</code>"]
+      - ["Token", "„atakującego”"]
+      - ["Odpowiedź", "<code>200 OK</code>"]
+      - ["W odpowiedzi", "imię i adres „ofiary”"]
+    mark: 4
 went:
   stats:
     - { n: "4 godz. 20 min", label: "z około 7 planowanych" }
@@ -136,11 +145,70 @@ reports:
     year: 2025
     paid: "1200 USD · P3"
     line: "Zmiana jednego identyfikatora otwiera akcję zarezerwowaną dla administratora."
+checkpoint:
+  - kind: "Napraw konfigurację"
+    q: "Juice Shop otwiera się w testowym profilu Firefoksa. Inne strony widać w Burpie, a Juice Shop nie. Co sprawdzić najpierw?"
+    options:
+      - "Certyfikat CA Burpa"
+      - "<strong>Intercept</strong>: czy nie jest włączony"
+      - "<code>network.<wbr>proxy.<wbr>allow_<wbr>hijacking_<wbr>localhost</code>"
+      - "Docker: czy laboratorium się nie zatrzymało"
+    answer: 3
+    why: "Firefox omija proxy dla <code>127.0.0.1</code>, dopóki to ustawienie nie ma wartości <code>true</code>. Strona się otwiera, więc laboratorium działa. Certyfikat jest potrzebny tylko przy HTTPS, a Juice Shop działa tu przez zwykłe HTTP."
+    see: 2
+  - kind: "Znajdź ryzyko"
+    q: "Trzy wiersze z portem dla Juice Shop w <code>compose.yaml</code>. Który z nich może otworzyć aplikację innym osobom w tej samej sieci Wi-Fi?"
+    options:
+      - "<code>\"3000:3000\"</code>"
+      - "<code>\"127.0.0.1:3000:3000\"</code>"
+      - "<code>\"127.0.0.1:3001:3000\"</code>"
+    answer: 1
+    why: "Bez adresu na początku Docker otwiera port w każdej sieci, do której jest podłączony komputer. <code>127.0.0.1</code> zostawia aplikację tylko na twoim komputerze. Inna pierwsza liczba zmienia jedynie port, który otwierasz."
+    see: 3
+  - kind: "Odczytaj odpowiedź"
+    q: "Jedno z żądań „ofiary” wysyłasz jeszcze raz, ale z tokenem „atakującego”. Co mówi odpowiedź?"
+    pic: orders
+    options:
+      - "Wszystko w porządku: token był ważny, więc <code>200</code> jest poprawne"
+      - "Serwer nie sprawdza, czyje to zamówienie"
+      - "Wyciekł token „ofiary”"
+    answer: 2
+    why: "Ważny token mówi tylko, kto pyta. Serwer musi jeszcze sprawdzić, czy zamówienie należy do tej osoby. Nic nie wyciekło: „atakujący” użył własnego tokenu. Właśnie o takich błędach jest krok 2."
+    see: 4
+  - kind: "Z raportów"
+    q: "Na stronie samego HackerOne członek zespołu nie widział menu Group Management. Mimo to zrobił z siebie administratora. Jak?"
+    options:
+      - "Odgadł hasło administratora"
+      - "Administrator dodał go przez pomyłkę"
+      - "Otworzył stronę, wpisując jej adres, i to zadziałało"
+    answer: 3
+    why: "Menu było ukryte, ale strona za nim nadal się otwierała. Ukryte menu to nie zamek: serwer musi sprawdzać rolę przy każdym żądaniu."
+    see: reports
+  - kind: "Śladem pieniędzy"
+    q: "Za raport o HackerOne zapłacono 2500 USD. Błąd w Lovable był podobny, ale nie zapłacono za niego nic. Dlaczego?"
+    options:
+      - "Raport trafił do VDP"
+      - "To nie był prawdziwy błąd"
+      - "Ktoś zgłosił go wcześniej"
+    answer: 1
+    why: "VDP (program ujawniania podatności) zwykle oferuje podziękowanie i uznanie, a nie pieniądze. Zanim zaczniesz testować, sprawdź, jaki to program."
+    see: reports
+  - kind: "Co dalej?"
+    q: "W tej przestrzeni roboczej tylko administratorzy mogą usuwać tablice. Testujesz jako zwykły członek i dostajesz odmowę. Czego spróbować dalej?"
+    options:
+      - "Tego samego usunięcia jeszcze kilkaset razy"
+      - "Innej drogi do tego samego skutku, na przykład przeniesienia tablicy do własnej przestrzeni"
+      - "Niczego: kontrola działa, więc nie ma tu błędu"
+    answer: 2
+    why: "Tak było w raporcie o Trello. Usuwanie było zablokowane, ale zmienione żądanie przeniosło tablicę do własnej przestrzeni członka, gdzie dało się ją usunąć. Za raport zapłacono 1200 USD. Gdy jedne drzwi są zamknięte, sprawdź inne, które prowadzą do tego samego pokoju."
+    see: reports
 revisions:
   - date: 2026-12-18
     note: "Dodano 20 minut, które zajęły dwa konta testowe."
   - date: 2026-12-19
     note: "Krócej i prościej, kliknięcia są w poradnikach. Dziennik jest teraz opcjonalny, na końcu."
+  - date: 2026-12-21
+    note: "Dodano krótki test: sześć pytań o konfigurację i raporty."
 sources:
   - name: "PortSwigger: Download and install Burp Suite"
     url: "https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install"
@@ -166,6 +234,10 @@ sources:
     url: "https://github.com/foxyproxy/browser-extension"
   - name: "OWASP Juice Shop: frontend source code (register, login, the token in the Authorization header)"
     url: "https://github.com/juice-shop/juice-shop/tree/master/frontend/src/app"
+  - name: "Docker: Port publishing and mapping (which addresses a port opens on)"
+    url: "https://docs.docker.com/engine/network/port-publishing/"
+  - name: "HackerOne: Understanding Public and Private Bug Bounties and Vulnerability Disclosure Programs"
+    url: "https://www.hackerone.com/blog/understanding-public-and-private-bug-bounties-and-vulnerability-disclosure-programs"
   - name: "HackerOne report 3371414: Editor can toggle admin-only workspace features (Lovable Cloud)"
     url: "https://hackerone.com/reports/3371414"
   - name: "HackerOne report 605720: Team member with Program permission only can escalate to Admin permission"

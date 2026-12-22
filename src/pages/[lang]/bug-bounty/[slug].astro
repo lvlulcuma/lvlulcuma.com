@@ -6,11 +6,13 @@
 // The text reads like a guide, since readers follow a step on their own, part by part: numbered steps, pictures placed
 // by a line <!-- pic: <name> --> (words under `visuals:`, drawn by src/components/GuideVisual.astro), a box per system
 // after <!-- for: windows -->, "Step by step" lines to guides (<!-- guide: … -->).
+// Before its finish line: the checkpoint, a few questions on the step (src/components/Checkpoint.astro).
 // Below the text: the theory behind the step (the Roadmap topics and CWE write-ups it practices, each linked once it's
 // written), the Medium story that tells it (once it's out), its sources, and the next and previous steps, so a reader
 // can walk the path from one page to the next.
 import { getCollection, render } from "astro:content";
 import Base from "../../../layouts/Base.astro";
+import Checkpoint from "../../../components/Checkpoint.astro";
 import GuideVisual from "../../../components/GuideVisual.astro";
 import PageVideo from "../../../components/PageVideo.astro";
 import Related from "../../../components/Related.astro";
@@ -47,12 +49,20 @@ const words = (await getPage("bug-bounty", lang)).data;
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 const day = (x: Date) => `${dayMonth(x, lang)} ${x.getUTCFullYear()}`;
 const other = (l: Lang) => (l !== lang ? HTML_LANG[l] : undefined);
-for (const k of ["bbStepN", "bbPhaseN", "bbWorked", "bbWeek", "bbTime", "bbTheory", "bbTopics", "bbCwes", "bbPrev", "bbNext", "bbPath", "bbPathCount", "bbLab", "bbPartN", "bbParts", "bbOptional", "bbMarkDone", "bbPartsDone", "bbStepDone", "bbDoneWhen", "bbHoursBy", "bbSnag", "bbFix", "bbFinish"])
+for (const k of ["bbStepN", "bbPhaseN", "bbWorked", "bbWeek", "bbTime", "bbTheory", "bbTopics", "bbCwes", "bbPrev", "bbNext", "bbPath", "bbPathCount", "bbLab", "bbPartN", "bbParts", "bbOptional", "bbMarkDone", "bbPartsDone", "bbStepDone", "bbDoneWhen", "bbHoursBy", "bbSnag", "bbFix", "bbFinish", "bbCk", "bbCkQs"])
   if (!t[k]) throw new Error(`content/ui/${lang}.yml: ${k} is missing.`);
 
 // The language switch sends languages this step isn't written in yet to the hub instead.
 const written = new Set((await getCollection("bbSteps")).filter((e) => e.id.startsWith(`${step.slug}/`)).map((e) => e.id.split("/")[1]));
 const missingIn = LANGS.filter((l) => !written.has(l));
+
+// The checkpoint: its questions sit just before the finish line (src/components/Checkpoint.astro). Every language asks
+// the same ones in the same order, so the right answer and where it's taught never depend on the translation.
+const ck = d.checkpoint;
+const ckShape = (x: typeof ck) => JSON.stringify((x ?? []).map((q) => [q.options.length, q.answer, q.see, q.pic ?? ""]));
+for (const e of (await getCollection("bbSteps")).filter((e) => e.id.startsWith(`${step.slug}/`)))
+  if (ckShape(e.data.checkpoint) !== ckShape(ck)) throw new Error(`${file}: checkpoint: doesn't match ${e.id}.md. Every language has the same questions in the same order, with the same number of options, answer:, see: and pic:.`);
+if (ck && !(saveIds.ck as string[]).includes(step.slug)) throw new Error(`${file}: its checkpoint has no place in save codes. Add "${step.slug}" at the end of "ck" in src/lib/save-ids.json.`);
 
 // Where it sits on the path, and the steps around it (published or planned).
 const phases = await getPath(lang);
@@ -101,9 +111,11 @@ partOf.forEach((p, i) => {
 });
 const tick = (i: number) => `<label class="bbs-tick" hidden><input type="checkbox" data-item="${itemOf(i)}"><span>${t.bbMarkDone}</span></label>`;
 const withTick = (p: string, i: number) => p.replace(tickRe, (box) => box.replace(/<\/div>$/, `${tick(i)}</div>`));
+// The checkpoint comes last in the tiles and the outline, with a "?" for its number: it isn't one of the parts.
+const ckLink = ck ? `<li class="ck-li" data-ck="${step.slug}"><a href="#checkpoint"><span class="bbs-m-n" aria-hidden="true">?</span><span class="bbs-m-t">${t.bbCk}<span class="bbs-m-o">${fill(t.bbCkQs, { n: ck.length })}</span></span></a></li>` : "";
 secs[1] = intro + (pts.length ? `<div class="bbs-map-w"><p class="bbs-map-h">${fill(t.bbParts, { n: needed })}<span class="bbs-prog" aria-live="polite" data-words="${t.bbPartsDone}" data-total="${needed}"></span></p><ol class="bbs-map">${
   partOf.map((p, i) => `<li${p.optional ? ' class="opt"' : ""} data-item="${itemOf(i)}"><a href="#${p.id}">${p.optional ? '<span class="bbs-m-n" aria-hidden="true">+</span>' : `<span class="bbs-m-n">${i + 1}</span>`}<span class="bbs-m-t">${p.title}${p.optional ? `<span class="bbs-m-o">${t.bbOptional}</span>` : ""}</span></a></li>`).join("")
-}</ol></div>` : "") + pts.map((p, i) => partOf[i].optional
+}${ckLink}</ol></div>` : "") + pts.map((p, i) => partOf[i].optional
   ? `<section class="bbs-part opt" data-item="${itemOf(i)}"><p class="bbs-tab">${t.bbOptional}</p>${withTick(p.replace(OPTIONAL, ""), i)}</section>`
   : `<section class="bbs-part" data-item="${itemOf(i)}"><p class="bbs-tab">${fill(t.bbPartN, { n: i + 1, total: needed })}</p>${withTick(p, i)}</section>`).join("");
 // The step's outline in the right column on wide screens (CSS: from 1340px; there it stands in for the tiles above the
@@ -111,7 +123,7 @@ secs[1] = intro + (pts.length ? `<div class="bbs-map-w"><p class="bbs-map-h">${f
 // title, like the hub's progress box. Without JavaScript it's still the outline.
 const mineBox = pts.length ? `<div class="bbs-mine-w"><nav class="bbs-mine" aria-label="${fill(t.bbParts, { n: needed })}"><p class="bbs-mine-top"><small>${fill(t.bbParts, { n: needed })}</small><strong class="bbs-mine-n" hidden data-words="${t.bbPartsDone}" data-total="${needed}"></strong></p><ol class="bbs-mine-list">${
   partOf.map((p, i) => `<li${p.optional ? ' class="opt"' : ""} data-item="${itemOf(i)}"><a href="#${p.id}">${p.optional ? '<span class="bbs-m-n" aria-hidden="true">+</span>' : `<span class="bbs-m-n">${i + 1}</span>`}<span class="bbs-m-t">${p.title}${p.optional ? `<span class="bbs-m-o">${t.bbOptional}</span>` : ""}</span></a></li>`).join("")
-}</ol></nav></div>` : "";
+}${ckLink}</ol></nav></div>` : "";
 // How it went: big numbers, the hours as rows of quarter-hour squares, what broke and its fix, then the text.
 // A length of time as the notes give it: 4.33 → "4 h 20 min", 0.5 → "30 min", 2 → "2 h".
 const dur = (h: number) => {
@@ -133,15 +145,30 @@ if (d.reports.length) secs[4] += `<ul class="bbs-reports">${d.reports.map((r) =>
 // Done when: the finish line, with the next step under it.
 const nextLine = next ? `<p class="bbs-next"><span class="bbs-next-k">${t.bbNext} · ${fill(t.bbStepN, { n: next.n })}</span>${next.page ? `<a href="${stepHref(next.page)}">${next.title}</a>` : `<span class="bbs-next-t">${next.title}</span>`}<span class="bbs-next-d">${when(next)}</span></p>` : "";
 secs[5] = secs[5].slice(0, headEnd(secs[5])) + `<div class="bbs-finish"><p class="bbs-finish-k">${t.bbFinish}</p>${secs[5].slice(headEnd(secs[5]))}<p class="bbs-fin-mine" hidden>${t.bbStepDone}</p>${nextLine}</div>`;
-const body = secs.map((x, i) => `<section class="bbs-sec bbs-s${i + 1}">${x}</section>`).join("");
+if (/<!--\s*checkpoint\s*-->/.test(html)) throw new Error(`${file}: the checkpoint has no line in the text. Its questions go under checkpoint: in the front matter, and the page places them.`);
+const body = secs.map((x, i) => `${ck && i === 5 ? "<!-- checkpoint -->" : ""}<section class="bbs-sec bbs-s${i + 1}">${x}</section>`).join("");
 
 // The text split at its picture lines: [text, name, text, name, text, …], checked as in guides and topic pages: every
 // picture line needs its words under `visuals:`, and every picture there needs its line.
-const parts = body.split(/<!--\s*pic:\s*([a-z0-9-]+)\s*-->/);
+// The checkpoint's own line (put there above) splits it too, as the name "checkpoint"; its pictures count as placed.
+const parts = body.split(/<!--\s*(?:pic:\s*([a-z0-9-]+)|checkpoint)\s*-->/).map((x, i) => (i % 2 ? x ?? "" : x)); // "" = the checkpoint
 const vis = d.visuals ?? {};
-const placed = parts.filter((_, i) => i % 2);
+const placed = [...parts.filter((x, i) => i % 2 && x), ...(ck ?? []).flatMap((q) => (q.pic ? [q.pic] : []))];
 for (const p of placed) if (!vis[p]) throw new Error(`${file}: <!-- pic: ${p} --> has no words under visuals: ${p}:`);
 for (const k of Object.keys(vis)) if (!placed.includes(k)) throw new Error(`${file}: the picture "${k}" under visuals: isn't placed anywhere. Add a line <!-- pic: ${k} --> where it goes.`);
+
+// Where each question is taught: a part of "What to do" by its number, or a whole section.
+const secAt = { went: 2, checklist: 3, reports: 4 } as const;
+const seeOf = (see: number | keyof typeof secAt) => {
+  if (typeof see === "number") {
+    const p = partOf[see - 1];
+    if (!p) throw new Error(`${file}: a checkpoint question says see: ${see}, but "What to do" has ${partOf.length} parts.`);
+    return { href: `#${p.id}`, text: p.title };
+  }
+  const [, id, text] = secs[secAt[see]].match(/^<h2 id="([^"]+)">([\s\S]*?)<\/h2>/)!;
+  return { href: `#${id}`, text };
+};
+const ckItems = (ck ?? []).map((q) => ({ ...q, see: seeOf(q.see), pic: q.pic ? { name: q.pic, d: vis[q.pic] } : undefined }));
 
 // The theory behind it.
 const topicMap = await getTopics(lang);
@@ -178,7 +205,7 @@ const near = [
       [t.reading, `${mins} ${t.min}`],
     ],
     contents: [
-      ...toc(headings),
+      ...toc(headings).flatMap((h, i, all) => (ck && i === all.length - 1 ? [{ slug: "checkpoint", text: t.bbCk }, h] : [h])),
       ...(hasTheory ? [{ slug: "theory", text: t.bbTheory }] : []),
       ...(d.sources.length ? [{ slug: "sources", text: t.srcs }] : []),
     ],
@@ -197,7 +224,7 @@ const near = [
   <PageVideo page={`bug-bounty/${step.slug}`} lang={lang} />
 
   <div class="prose guide bbstep">
-    {parts.map((p, i) => (i % 2 ? <GuideVisual name={p} d={vis[p]} file={file} /> : <Fragment set:html={p} />))}
+    {parts.map((p, i) => (i % 2 === 0 ? <Fragment set:html={p} /> : p ? <GuideVisual name={p} d={vis[p]} file={file} /> : <Checkpoint lang={lang} slug={step.slug} file={file} items={ckItems} />))}
   </div>
 
   {hasTheory && (

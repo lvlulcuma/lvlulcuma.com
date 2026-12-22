@@ -1,14 +1,14 @@
 // Save codes: the reader's progress on this site as one short code they keep themselves, so it can come back in
 // another browser, on another device, or after the browser has cleared what the site kept. Used by the terminal
 // (`save`, `load <code>`, src/scripts/terminal.ts) and the CTF page's save box (src/pages/[lang]/ctf.astro). It holds
-// the CTF hunt's found flags and the Bug bounty path's parts marked done.
+// the CTF hunt's found flags, and the Bug bounty path's parts marked done and checkpoints passed.
 // Nothing leaves the browser: the reader copies the code and pastes or types it in themselves.
 //
 // A code looks like lvl1-c25-8e01: "lvl" and the format's version, then one part per feature that has progress (a
 // letter, then the items done as a hexadecimal bit mask over that feature's list in src/lib/save-ids.json), then four
 // characters that catch typos. A code only ever adds items (it never clears any), only to the features listed here,
 // and only items from their lists, so a made-up code can do no more than tick boxes in its own reader's browser.
-import { bb as bbItems, ctf as ctfItems } from "../lib/save-ids.json";
+import { bb as bbItems, ck as ckItems, ctf as ctfItems } from "../lib/save-ids.json";
 
 /** A feature that keeps progress: its letter in codes, its localStorage key, and its items in code order. */
 export interface Feature { name: string; tag: string; key: string; items: readonly string[] }
@@ -16,6 +16,8 @@ export const FEATURES: readonly Feature[] = [
   { name: "ctf", tag: "c", key: "lvl:ctf", items: ctfItems },
   // Parts of Bug bounty steps marked done ("setup:2" = step "setup", part 2; "setup:+" = its optional part).
   { name: "bb", tag: "b", key: "lvl:bb", items: bbItems },
+  // Bug bounty steps whose checkpoint was passed, by step (src/components/Checkpoint.astro).
+  { name: "ck", tag: "k", key: "lvl:ck", items: ckItems },
 ];
 /** Fired on window after a code is loaded, so a page showing that progress (the CTF page) can update. */
 export const LOADED = "lvl:loaded";

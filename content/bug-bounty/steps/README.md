@@ -24,6 +24,7 @@ medium: "https://medium.com/..."   # optional: the Medium story that tells this 
 # visuals: pictures as in guides (docs/claude/guide.md), each placed by a line <!-- pic: <name> -->
 # went: "How it went" drawn as numbers: stats, hours per part, snags (docs/claude/bug-bounty-step.md, section 4a)
 # reports: "Reports worth reading" drawn as cards: title, url, where, year, paid, line
+# checkpoint: the quiz before the finish line: kind, q, options, answer, why, see, pic (section 4b)
 sources:
   - name: "PortSwigger Web Security Academy: Access control"
     url: "https://portswigger.net/web-security/access-control"
