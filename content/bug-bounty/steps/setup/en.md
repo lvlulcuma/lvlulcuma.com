@@ -108,16 +108,6 @@ visuals:
       - { label: "As sent", value: "<code>Bearer</code> + the victim's token" }
       - { label: "Replayed", value: "<code>Bearer</code> + the attacker's token" }
     caption: "Click <strong>Send</strong> and compare the two answers. If the request also has a <code>token</code> cookie, swap that too."
-  # For the checkpoint below: a request and its response to judge. Made up, and it matches no lab.
-  orders:
-    kind: window
-    title: "Burp Repeater (made up)"
-    rows:
-      - ["Request", "<code>GET /orders/1042</code>"]
-      - ["Token", "the attacker's"]
-      - ["Response", "<code>200 OK</code>"]
-      - ["In the response", "the victim's name and address"]
-    mark: 4
 went:
   stats:
     - { n: "4 h 20 min", label: "spent, of about 7 planned" }
@@ -143,7 +133,7 @@ reports:
     url: "https://hackerone.com/reports/605720"
     where: "HackerOne's own program"
     year: 2019
-    paid: "$2,500"
+    paid: "Paid, amount hidden"
     line: "Admin permissions left unguarded get used."
   - title: "A normal member could delete boards despite the admins' restriction"
     url: "https://bugcrowd.com/disclosures/36bcd5a4-4dfb-46f4-9675-f07910eefd2d/privilege-escalation-vulnerability-a-normal-workspace-member-can-bypass-the-restriction-of-board-deletetion-permision-set-by-workspace-admins-to-delete-any-board-in-the-workspace"
@@ -164,24 +154,23 @@ checkpoint:
     answer: 3
     why: "Firefox skips the proxy for <code>127.0.0.1</code> until this is <code>true</code>. The page opens, so the lab is running. The certificate only matters for HTTPS, and Juice Shop uses plain HTTP here."
     see: 2
-  - kind: "Spot the risk"
-    q: "Three port lines for Juice Shop in <code>compose.yaml</code>. Which one could let other people on the same Wi-Fi open it?"
+  - kind: "What changed?"
+    q: "Yesterday Juice Shop was in Burp's scope. You open Burp today, and it isn't. Why?"
     options:
-      - "<code>\"3000:3000\"</code>"
-      - "<code>\"127.0.0.1:3000:3000\"</code>"
-      - "<code>\"127.0.0.1:3001:3000\"</code>"
-    answer: 1
-    why: "With no address in front, Docker opens the port on every network your computer is on. <code>127.0.0.1</code> keeps the app on your own computer. A different first number only changes the port you open."
-    see: 3
-  - kind: "Read the answer"
-    q: "You sent one of the victim's requests again, with the attacker's token. What does the response tell you?"
-    pic: orders
-    options:
-      - "All good: the token was valid, so <code>200</code> is right"
-      - "The server doesn't check whose order it is"
-      - "The victim's token leaked"
+      - "Juice Shop's address changed overnight"
+      - "The free edition forgets the scope when Burp closes"
+      - "Your Juice Shop token expired"
     answer: 2
-    why: "A valid token only says who's asking. The server must also check that the order belongs to them. Nothing leaked: the token was the attacker's own. Step 2 is about this kind of bug."
+    why: "The free edition keeps the scope only until Burp closes, so add Juice Shop again each time. Right-click it in <strong>Target > Site map</strong> and choose <strong>Add to scope</strong>."
+    see: 3
+  - kind: "Switch accounts"
+    q: "You have one of the victim's requests in Repeater. What do you change to send it as the attacker?"
+    options:
+      - "The token in the <code>Authorization</code> header"
+      - "The address, to <code>127.0.0.1:8080</code>"
+      - "Nothing: Burp's browser is the attacker's anyway"
+    answer: 1
+    why: "Juice Shop tells who's asking by the token after <code>Bearer</code>. With the attacker's token, it's the attacker's request. If the request also has a <code>token</code> cookie, swap that too."
     see: 4
   - kind: "From the reports"
     q: "On HackerOne's own site, the Group Management menu was hidden from a team member. They still made themselves Admin. How?"
@@ -193,7 +182,7 @@ checkpoint:
     why: "The menu was hidden, but the page behind it still opened. A hidden menu isn't a lock: the server has to check the role on every request."
     see: reports
   - kind: "Follow the money"
-    q: "The HackerOne report paid $2,500. The Lovable one was a similar bug and paid nothing. Why?"
+    q: "The HackerOne report earned a bounty. The Lovable one was a similar bug and earned nothing. Why?"
     options:
       - "It went to a VDP"
       - "It wasn't a real bug"
@@ -217,6 +206,8 @@ revisions:
     note: "Shorter and plainer, with the clicks in their guides. The journal is now optional, at the end."
   - date: 2026-12-21
     note: "Adds a checkpoint: six quick questions on the setup and the reports."
+  - date: 2026-12-22
+    note: "Corrects the HackerOne report's bounty: it was paid, but the amount isn't public. Two checkpoint questions replaced."
 sources:
   - name: "PortSwigger: Download and install Burp Suite"
     url: "https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install"
@@ -242,8 +233,6 @@ sources:
     url: "https://github.com/foxyproxy/browser-extension"
   - name: "OWASP Juice Shop: frontend source code (register, login, the token in the Authorization header)"
     url: "https://github.com/juice-shop/juice-shop/tree/master/frontend/src/app"
-  - name: "Docker: Port publishing and mapping (which addresses a port opens on)"
-    url: "https://docs.docker.com/engine/network/port-publishing/"
   - name: "HackerOne: Understanding Public and Private Bug Bounties and Vulnerability Disclosure Programs"
     url: "https://www.hackerone.com/blog/understanding-public-and-private-bug-bounties-and-vulnerability-disclosure-programs"
   - name: "HackerOne report 3371414: Editor can toggle admin-only workspace features (Lovable Cloud)"
