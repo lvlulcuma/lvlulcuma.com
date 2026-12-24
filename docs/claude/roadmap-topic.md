@@ -64,7 +64,7 @@ The spine, as in `networking-basics` (`##` headings are numbered by the page and
    (`<!-- for: windows -->`, `<!-- for: macos -->`, `<!-- for: linux -->`, closed by `<!-- /for -->`), with what to look
    for in the output and a question to answer. A "Step by step" line (`<!-- guide: … -->`) where a lab guide helps.
 6. **Check yourself.** 6–10 questions with their answers in folds (the `questions` picture), testing understanding,
-   not memory alone; the answer explains why.
+   not memory alone; the answer explains why. Make each one worth answering (CLAUDE.md, "Questions for the reader").
 7. **Learn more.** Three to five free, reputable resources with one line each on what they give (a course, an
    official explainer, a tool with sample data).
 

@@ -136,10 +136,9 @@ the build stops on a step without exactly the six `##` sections above, in that o
   of things (the four moves, the journal's folders, the weekly blocks), a window for a form or a setting (FoxyProxy's
   form), a window with `states` for before and after (a setting switched, a header swapped), a route for a flow. Step 1
   has seven. Don't also write out in the text what a picture shows: point to it ("fill in the form:").
-- **His canvas:** the week's Excalidraw drawing comes with his notes as a PNG export. It goes on the page as a
-  `drawing` picture (WebP in `public/bug-bounty/<slug>/`, `docs/claude/guide.md`, section 5) where it explains the step
-  best, in place of a picture that would show the same thing. If the PNG can't be fetched, ask for it; never leave it
-  out without saying so.
+- **No drawing is expected with his notes** (the owner's decision, 23 Dec 2026: the weekly canvas took too long). Don't
+  ask for one; draw what needs showing with the pictures above. If he does send a drawing, it goes in as a `drawing`
+  picture, as in step 1 (`docs/claude/guide.md`, section 5).
 - **How it went:** `went:` draws the numbers above the text: up to four `stats` (a big number and a short label), the
   `hours` per part (in quarter hours, drawn as squares) and `snags` (what broke beside its fix). Real numbers from his
   notes only. The text under it then says only what the numbers can't: why something took long, what to watch for.
@@ -183,6 +182,14 @@ draws them (`src/components/Checkpoint.astro`); there's no line for it in the te
   but the reader must have met it too. No new facts, however useful, and no made-up scenario that needs one. A mention
   isn't enough: step 1 says every port line starts with `127.0.0.1` but not why, so "which line opens the lab to the
   Wi-Fi?" was taken out. Before the pull request, write down for each question where its answer is.
+- **Every question is one a reader wants to answer** (the owner's rule, 23 Dec 2026: "the ones that would be nice to
+  answer, not boring ones", and important enough to "help us in the future"). The test for each one, before the pull
+  request:
+  - It puts the reader somewhere: a screen, a request, a reply, a decision to make. Never "which of these is true?".
+  - The answer isn't obvious, or it surprises: something that looks safe isn't, or a tempting move is the wrong one.
+  - It leaves a habit the reader will use again on any app: what to try next, what not to trust, when to stop. Not a
+    name, a date, a number or a definition to remember.
+  - The wrong answers are mistakes people really make, so missing one teaches something too.
 - **Five or six questions, about three minutes.** About half on what the reader did in this step, about half on
   something interesting from that week's reading and the owner's notes: a snag he hit, a surprising report, a key
   takeaway. His notes are in his Obsidian vault (lab notes, report notes, the week's log, `classes/`); read them when
