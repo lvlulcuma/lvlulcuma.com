@@ -25,11 +25,12 @@ medium: "https://medium.com/..."   # optional: the Medium story that tells this 
 # went: "How it went" drawn as numbers: stats, hours per part, snags (docs/claude/bug-bounty-step.md, section 4a)
 # reports: "Reports worth reading" drawn as cards: title, url, where, year, paid, line
 # checkpoint: the quiz before the finish line: kind, q, options, answer, why, see, pic (section 4b)
+#   see: a part's number, went, checklist or reports; an earlier step's: "setup:4", "setup:reports"
 sources:
   - name: "PortSwigger Web Security Academy: Access control"
     url: "https://portswigger.net/web-security/access-control"
 ---
 ```
 
-The folder name becomes the address, so keep it short and lowercase (`access-control-idor`). `findings` and `rss.xml`
+The folder name becomes the address, so keep it short and lowercase (`access-control`). `findings` and `rss.xml`
 are taken.

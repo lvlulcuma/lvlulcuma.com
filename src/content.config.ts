@@ -464,12 +464,13 @@ const bbSteps = defineCollection({
     })).default([]),
     // The checkpoint before the finish line (docs/claude/bug-bounty-step.md, section 4b, src/components/Checkpoint.astro):
     // 5 or 6 questions, each with a short label (`kind`), its answers, the right one counted from 1 (`answer`), why it's
-    // right (`why`), and where the step teaches it (`see`: a part of "What to do" by number, or a section). `pic` shows
-    // one of the pictures under `visuals:` with it. <code>, <strong> and <wbr> are kept.
+    // right (`why`), and where the step teaches it (`see`: a part of "What to do" by number, or a section; an earlier
+    // step's with its folder in front, "setup:4" or "setup:reports"). `pic` shows one of the pictures under `visuals:`
+    // with it. <code>, <strong> and <wbr> are kept.
     checkpoint: z.array(z.object({
       kind: z.string().min(1), q: z.string().min(1), pic: z.string().optional(),
       options: z.array(z.string().min(1)).min(3).max(4), answer: z.number().int().positive(), why: z.string().min(1),
-      see: z.union([z.number().int().positive(), z.enum(["went", "checklist", "reports"])]),
+      see: z.union([z.number().int().positive(), z.enum(["went", "checklist", "reports"]), z.string().regex(/^[a-z0-9-]+:([1-9][0-9]*|went|checklist|reports)$/)]),
     }).refine((x) => x.answer <= x.options.length, { message: "answer: counts from 1 and must be one of the options", path: ["answer"] })).min(5).max(6).optional(),
     sources: z.array(source).default([]),
     draft: z.boolean().default(false),

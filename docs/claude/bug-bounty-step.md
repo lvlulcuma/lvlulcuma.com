@@ -195,13 +195,15 @@ draws them (`src/components/Checkpoint.astro`); there's no line for it in the te
   takeaway. His notes are in his Obsidian vault (lab notes, report notes, the week's log, `classes/`); read them when
   the chat is linked to his Mac, otherwise ask for them. Report facts are checked against the disclosed report.
 - **From step 2 on, two of the questions come back to earlier steps**, because questions on older material help it
-  stick. Today `see:` only points inside the same step, so step 2's pull request adds a way to link to an earlier one.
+  stick. Their `see:` names the earlier step's folder first: `"setup:4"` (its part 4) or `"setup:reports"`. The answer
+  then links to that step's page. Set the question in this step's work where you can ("Your app opens on port 5005…"),
+  so it's a new situation and not the old question again.
 - **Mix the kinds** (`kind:`, two or three words): fix the setup, what changed, switch accounts, from the reports,
   follow the money, what next. One may show a picture (`pic:`, a name under `visuals:`).
 - **Answers:** three or four, all believable, about the same length, the right one not always in the same place. One
   may be a little funny. `why:` says in two to four short sentences why it's right and why the tempting one isn't.
 - **`see:`** is where the step teaches it: a part of "What to do" by its number, or `went`, `checklist` or `reports`.
-  The answer links there.
+  The answer links there. For an earlier step, put its folder in front (above).
 - **No spoilers and no payloads.** A question never gives away the solution of a lab or a Juice Shop challenge, and what
   this step tells readers to leave for later stays out. A request shown to judge is made up, says so, has words in place
   of tokens, and matches no lab or real app. The line on the attack side below holds here too.
