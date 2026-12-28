@@ -57,6 +57,7 @@ stories:
         text: "Jedno szkolne logowanie do wielu usług. System logowania uczelni poręcza za ciebie podpisaną wiadomością. Poprawka Blackboard przyspiesza aktualizację dotyczącą tych podpisów."
     why: "Jedna platforma trzyma zajęcia setek uczelni, więc jedno włamanie zatrzymało je wszystkie tuż przed egzaminami. A studenci to łatwy cel dla fałszywych wiadomości „Blackboard znowu działa”."
     do: "Studenci i wykładowcy: nie logujcie się i nie zmieniajcie hasła przez link w wiadomości o awarii. KU Leuven mówi, że ani uczelnia, ani Blackboard o to nie proszą. Zespoły IT: przed włączeniem przeczytajcie uwagi Blackboard o zmianie w SAML."
+    incident: blackboard-lms-shutdown
     sources:
       - name: "Blackboard: Blackboard LMS Service Interruption - Global"
         url: "https://status.blackboard.com/incidents/c35ypdd8l8zq"

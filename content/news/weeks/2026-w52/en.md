@@ -57,6 +57,7 @@ stories:
         text: "One school login for many services. The school's login system vouches for you with a signed message. Blackboard's fix brings forward an update on those signatures."
     why: "One platform holds coursework for hundreds of universities, so one break-in stopped them all right before exams. And students are an easy target for fake “Blackboard is back” messages."
     do: "Students and staff: don't log in or reset a password through a link in a message about the outage. KU Leuven says neither it nor Blackboard will ask for that. IT teams: read Blackboard's notes on the SAML change before you switch back on."
+    incident: blackboard-lms-shutdown
     sources:
       - name: "Blackboard: Blackboard LMS Service Interruption - Global"
         url: "https://status.blackboard.com/incidents/c35ypdd8l8zq"
