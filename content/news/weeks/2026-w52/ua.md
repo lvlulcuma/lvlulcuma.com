@@ -37,6 +37,7 @@ stories:
         text: "Прихований вхід у систему, що оминає звичайні перевірки. Хто знає секрет, той ним користується, а решта його навіть не бачить."
     why: "Як і бекдор у xz 2024 року, його впіймали до того, як він потрапив у стабільні випуски, на яких працює більшість серверів. Але цілий рік він лежав у відкритому коді, який міг прочитати будь-хто."
     do: "У Debian testing, Kali чи Ubuntu 26.10 виконайте `apt-cache policy anacron`. Бекдор є у версіях від 2.3-46 до 2.3-53. Оновіться до 2.3-53.1, а в Ubuntu 26.10 — до 2.3-50ubuntu1.1. Вразливість має номер CVE-2026-159651."
+    incident: anacron-debian-backdoor
     sources:
       - name: "oss-security: backdoor in upstream anacron since Dec 2025"
         url: "https://www.openwall.com/lists/oss-security/2026/12/24/12"

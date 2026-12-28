@@ -37,6 +37,7 @@ stories:
         text: "A hidden way into a system that skips the normal checks. Whoever knows the secret can use it, and everyone else doesn't even see it."
     why: "Like the xz backdoor in 2024, it was caught before it reached the stable releases most servers run. But it sat in public code that anyone could read for a whole year."
     do: "On Debian testing, Kali or Ubuntu 26.10, run `apt-cache policy anacron`. Versions 2.3-46 to 2.3-53 carry the backdoor. Update to 2.3-53.1, or to 2.3-50ubuntu1.1 on Ubuntu 26.10. The flaw is CVE-2026-159651."
+    incident: anacron-debian-backdoor
     sources:
       - name: "oss-security: backdoor in upstream anacron since Dec 2025"
         url: "https://www.openwall.com/lists/oss-security/2026/12/24/12"

@@ -37,6 +37,7 @@ stories:
         text: "Ukryte wejście do systemu, które omija zwykłe kontrole. Kto zna sekret, ten z niego korzysta, a reszta go nawet nie widzi."
     why: "Jak backdoor w xz w 2024 roku, wykryto go, zanim trafił do stabilnych wydań, na których działa większość serwerów. Ale przez cały rok leżał w publicznym kodzie, który każdy mógł przeczytać."
     do: "W Debianie testing, Kali lub Ubuntu 26.10 uruchom `apt-cache policy anacron`. Backdoor jest w wersjach od 2.3-46 do 2.3-53. Zaktualizuj do 2.3-53.1, a w Ubuntu 26.10 do 2.3-50ubuntu1.1. Luka ma numer CVE-2026-159651."
+    incident: anacron-debian-backdoor
     sources:
       - name: "oss-security: backdoor in upstream anacron since Dec 2025"
         url: "https://www.openwall.com/lists/oss-security/2026/12/24/12"
