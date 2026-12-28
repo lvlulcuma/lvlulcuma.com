@@ -17,6 +17,7 @@ stories:
         text: "Hasło nie dla człowieka, tylko dla programu. Aplikacja loguje się nim sama, więc nikt nie widzi okna logowania ani nie wpisuje kodu z drugiego kroku."
     why: "Helpdesk jest połączony prawie ze wszystkim, więc z czasem trzyma klucze prawie do wszystkiego. A klucze aplikacji omijają drugi krok logowania, który chroni konta ludzi."
     do: "Klienci Ivanti: wymieńcie wszystkie dane logowania zapisane w jej chmurze, zaczynając od poczty i systemów zarządzania dostępem. Ivanti nie zrobi tego za was. Potem przejrzyjcie logi logowań tych aplikacji od 17 grudnia i poszukajcie kluczy, których nikt z zespołu nie dodał."
+    incident: ivanti-itsm-cloud-breach
     sources:
       - name: "Microsoft: Storm-3429 uses AOFs and targets Ivanti integration credentials for Microsoft Graph reconnaissance and mailbox access"
         url: "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"

@@ -17,6 +17,7 @@ stories:
         text: "Пароль не для людини, а для програми. Застосунок входить із ним сам, тож ніхто не бачить запиту на вхід і не вводить код другого кроку."
     why: "Служба підтримки під'єднана майже до всього, тому з часом тримає ключі майже до всього. А ключі застосунків обходять другий крок входу, який захищає облікові записи людей."
     do: "Клієнтам Ivanti: замініть усі облікові дані, які зберігали в її хмарі, починаючи з пошти й систем керування доступом. Ivanti не може зробити це за вас. Потім перегляньте журнали входів цих застосунків з 17 грудня і пошукайте ключі, яких ніхто з вашої команди не додавав."
+    incident: ivanti-itsm-cloud-breach
     sources:
       - name: "Microsoft: Storm-3429 uses AOFs and targets Ivanti integration credentials for Microsoft Graph reconnaissance and mailbox access"
         url: "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"

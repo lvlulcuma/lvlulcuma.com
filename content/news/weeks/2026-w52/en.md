@@ -17,6 +17,7 @@ stories:
         text: "A password for an app instead of a person. Apps use it to sign in by themselves, so nobody sees a prompt or types a second-step code."
     why: "A help desk is connected to almost everything, so it ends up holding keys to almost everything. And app keys skip the second sign-in step that protects people's accounts."
     do: "Ivanti customers: replace every credential you stored in its cloud, starting with email and identity systems. Ivanti can't do it for you. Then check the sign-in logs of those apps since 17 December, and look for app keys nobody on your team added."
+    incident: ivanti-itsm-cloud-breach
     sources:
       - name: "Microsoft: Storm-3429 uses AOFs and targets Ivanti integration credentials for Microsoft Graph reconnaissance and mailbox access"
         url: "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/"
