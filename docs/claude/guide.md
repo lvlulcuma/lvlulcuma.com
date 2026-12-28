@@ -115,7 +115,8 @@ each one where the reader needs it, inside a step when it belongs to that step.
   - `screen`: a text-mode screen (firmware setup, an installer): `tabs` with the open `tab`, `rows` with the `mark`ed
     one, `keys` along the bottom, and a `badge` such as "Example".
   - `questions`: questions to check yourself, one fold per question (`items`: `q` and its answer `a`), numbered;
-    several can be open at once. Used at the end of Roadmap topic pages.
+    several can be open at once. Used at the end of Roadmap topic pages. What to ask: CLAUDE.md, "Questions for the
+    reader".
   - `drawing`: a drawing by the author (his Excalidraw canvas), never a screenshot: `src` (a WebP file in `public/`,
     converted from his PNG export), `width` and `height` in pixels, `alt` (what it shows, in the page's language) and
     a `caption`. Look at it before publishing: nothing personal, no real tokens, addresses or targets.

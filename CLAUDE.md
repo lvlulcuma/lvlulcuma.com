@@ -67,6 +67,10 @@ Don't commit `dist/`, `node_modules/`, temporary files or screenshots. `content/
   things, settings or numbers can be a card, a window or a tile, draw it instead of writing it out; a screen of plain
   paragraphs is too much. Bug bounty steps get most of this from their page (`docs/claude/bug-bounty-step.md`,
   section 4).
+- **Questions for the reader are worth answering** (the owner's rule, 23 Dec 2026), in every quiz, checkpoint and
+  "Check yourself": a small situation with a decision or a surprise in it, never a dull test of names, dates or
+  definitions. Each is answered by what the page (or the week) covered, and leaves something the reader will use again.
+  How to judge one: `docs/claude/bug-bounty-step.md`, section 4b.
 - **Code and data in code blocks look the way developers see them:** JSON (and YAML, HTTP bodies and the like) on
   several lines, one key or item per line, two spaces per level. The build lays out a one-line ```json block by
   itself, but write it laid out anyway. A short piece quoted inside a sentence (`"accountId": 57`) is fine inline.
