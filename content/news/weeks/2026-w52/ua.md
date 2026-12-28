@@ -96,6 +96,7 @@ stories:
         text: "Кілька вад, використаних одна за одною. Кожна окремо може робити небагато, але разом вони віддають цілий сервер."
     why: "Про сервери друку легко забути, але вони стоять усередині мережі й часто з'єднані з каталогом працівників. PaperCut також попереджає, що боти перетворюють опубліковане виправлення на робочу атаку за 24–48 годин."
     do: "Якщо у вас PaperCut NG чи MF, заблокуйте зараз вхідний трафік з інтернету до сервера або сховайте його за VPN. Встановіть 26.0.8 чи 25.0.15, щойно вони вийдуть. Пошукайте облікові записи адміністраторів, яких ніхто не впізнає."
+    incident: papercut-ai-built-attacks
     sources:
       - name: "PaperCut: Advance notice: PaperCut NG/MF security update scheduled for Tuesday, 29 December 2026"
         url: "https://www.papercut.com/kb/Main/advance-notice-papercut-ng-mf-security-update-scheduled-for-tuesday-29-december-2026/"

@@ -96,6 +96,7 @@ stories:
         text: "Several flaws used one after another. Each one alone may do little, but together they can hand over a whole server."
     why: "Print servers are easy to forget, yet they sit inside the network and often connect to the staff directory. PaperCut also warns that bots turn a published fix into a working attack within 24 to 48 hours."
     do: "If you run PaperCut NG or MF, block inbound internet traffic to the server now, or put it behind a VPN. Install 26.0.8 or 25.0.15 as soon as it's out. Look for admin accounts nobody recognizes."
+    incident: papercut-ai-built-attacks
     sources:
       - name: "PaperCut: Advance notice: PaperCut NG/MF security update scheduled for Tuesday, 29 December 2026"
         url: "https://www.papercut.com/kb/Main/advance-notice-papercut-ng-mf-security-update-scheduled-for-tuesday-29-december-2026/"
