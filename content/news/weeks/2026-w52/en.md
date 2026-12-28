@@ -127,7 +127,7 @@ stories:
 fun:   # "Fun story of the week": a light, true story from this week that isn't one of the stories above
   title: "One word on a domain made every picture on X disappear"
   text:
-    - "On 22 December, pictures and videos stopped loading on X. Posts were still there, but the images were blank."
+    - "On 22 December, X stopped showing pictures and videos. For some people, the site wouldn't load at all."
     - "The likely cause was one status on twimg.com, the domain that serves X's images and videos. From 18:07 to 19:08 UTC, domain records showed it as “clientHold”. A domain on hold drops out of the internet's address book."
     - "Statuses that start with “client” are set through the domain's registrar, here CSC. Neither X nor CSC has said why it happened. One word in one record, and one of the world's biggest sites lost its pictures."
   sources:

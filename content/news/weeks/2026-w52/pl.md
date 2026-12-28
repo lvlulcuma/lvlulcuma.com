@@ -127,7 +127,7 @@ stories:
 fun:   # "Fun story of the week": a light, true story from this week that isn't one of the stories above
   title: "Jedno słowo w rekordzie domeny i z X zniknęły wszystkie zdjęcia"
   text:
-    - "22 grudnia na X przestały się ładować zdjęcia i filmy. Wpisy były na miejscu, ale zamiast obrazków widniała pustka."
+    - "22 grudnia X przestał pokazywać zdjęcia i filmy. Niektórym strona w ogóle się nie otwierała."
     - "Prawdopodobna przyczyna to jeden status domeny twimg.com, z której X serwuje zdjęcia i filmy. Od 18:07 do 19:08 UTC rekordy domeny pokazywały „clientHold”. Wstrzymana domena wypada z książki adresowej internetu."
     - "Statusy zaczynające się od „client” ustawia się przez rejestratora domeny — tu firmę CSC. Ani X, ani CSC nie wyjaśnili, czemu tak się stało. Jedno słowo w jednym rekordzie i jedna z największych stron świata została bez obrazków."
   sources:
