@@ -114,6 +114,7 @@ stories:
         text: "A computer security incident response team. Poland has three national ones; CSIRT NASK works with local governments, among others."
     why: "City halls hold residents' most personal records, and people can't take their business elsewhere. Switching everything off limits the damage, but it also stops daily life, from parking to paperwork."
     do: "Kraków residents: visit the office only for urgent matters, as the city asks. Be wary of calls, texts and emails that mention the attack and ask for data or money."
+    incident: krakow-city-hall-cyberattack
     sources:
       - name: "Kraków.pl: Cyberatak na Urząd Miasta Krakowa"
         url: "https://krakow.pl/aktualnosci/351190,29,komunikat,cyberatak_na_urzad_miasta_krakowa___informacje_o_funkcjonowaniu_urzedu_od_28_grudnia_i_dostepnosci_uslug_miejskich.html"

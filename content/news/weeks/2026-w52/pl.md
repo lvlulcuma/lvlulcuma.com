@@ -114,6 +114,7 @@ stories:
         text: "Zespół reagowania na incydenty komputerowe. Polska ma trzy krajowe; CSIRT NASK obsługuje m.in. samorządy."
     why: "Urzędy miast trzymają najbardziej osobiste dane mieszkańców, a mieszkańcy nie mogą pójść do innego urzędu. Wyłączenie wszystkiego ogranicza szkody, ale zatrzymuje też codzienne życie, od parkowania po zaświadczenia."
     do: "Mieszkańcy Krakowa: przychodźcie do urzędu tylko w pilnych sprawach, jak prosi miasto. Uważajcie na telefony, SMS-y i maile, które powołują się na atak i proszą o dane lub pieniądze."
+    incident: krakow-city-hall-cyberattack
     sources:
       - name: "Kraków.pl: Cyberatak na Urząd Miasta Krakowa"
         url: "https://krakow.pl/aktualnosci/351190,29,komunikat,cyberatak_na_urzad_miasta_krakowa___informacje_o_funkcjonowaniu_urzedu_od_28_grudnia_i_dostepnosci_uslug_miejskich.html"

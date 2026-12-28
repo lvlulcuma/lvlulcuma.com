@@ -114,6 +114,7 @@ stories:
         text: "Команда реагування на комп'ютерні інциденти. У Польщі їх три національних; CSIRT NASK працює, серед іншого, з органами місцевого самоврядування."
     why: "Мерії зберігають найособистіші записи про мешканців, а піти до іншої мерії люди не можуть. Вимкнення всього обмежує шкоду, але й зупиняє щоденне життя — від паркування до довідок."
     do: "Мешканцям Кракова: приходьте до мерії лише в нагальних справах, як просить місто. Обережно з дзвінками, СМС і листами, які згадують атаку й просять дані чи гроші."
+    incident: krakow-city-hall-cyberattack
     sources:
       - name: "Kraków.pl: Cyberatak na Urząd Miasta Krakowa"
         url: "https://krakow.pl/aktualnosci/351190,29,komunikat,cyberatak_na_urzad_miasta_krakowa___informacje_o_funkcjonowaniu_urzedu_od_28_grudnia_i_dostepnosci_uslug_miejskich.html"
