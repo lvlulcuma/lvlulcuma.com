@@ -147,7 +147,7 @@ const total = items.length;
         const links = new Map<string, Node>();
         qs.forEach((q, i) => {
           const a = q.querySelector<HTMLAnchorElement>(".ck-see a");
-          if (a && !right.has(i) && !links.has(a.hash)) links.set(a.hash, a.cloneNode(true));
+          if (a && !right.has(i) && !links.has(a.href)) links.set(a.href, a.cloneNode(true));
         });
         miss.querySelector(".ck-back")?.replaceChildren(...[...links.values()].map((a) => {
           const li = document.createElement("li");

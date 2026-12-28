@@ -88,7 +88,8 @@ const headEnd = (x: string) => x.indexOf("</h2>") + 5;
 // What to do: its intro, then the tiles, then one panel per part.
 // A part with <!-- optional --> under its heading (the journal and routine, docs/claude/bug-bounty-step.md, section 4)
 // comes after the others: it isn't counted, its tab says "Optional", its tile shows a "+", and its frame is dashed.
-const [intro, ...pts] = secs[1].split(/(?=<h3[\s>])/);
+// Split at the parts' own headings only: a system's box inside a part (<!-- for: windows -->) has an <h3> label without an id.
+const [intro, ...pts] = secs[1].split(/(?=<h3 id=)/);
 const OPTIONAL = /<!--\s*optional\s*-->\s*/;
 const partOf = pts.map((p) => {
   const m = p.match(/^<h3 id="([^"]+)">([\s\S]*?)<\/h3>/);
@@ -157,18 +158,33 @@ const placed = [...parts.filter((x, i) => i % 2 && x), ...(ck ?? []).flatMap((q)
 for (const p of placed) if (!vis[p]) throw new Error(`${file}: <!-- pic: ${p} --> has no words under visuals: ${p}:`);
 for (const k of Object.keys(vis)) if (!placed.includes(k)) throw new Error(`${file}: the picture "${k}" under visuals: isn't placed anywhere. Add a line <!-- pic: ${k} --> where it goes.`);
 
-// Where each question is taught: a part of "What to do" by its number, or a whole section.
+// Where each question is taught: a part of "What to do" by its number, or a whole section. Questions that come back to
+// an earlier step name its folder first ("setup:4", "setup:reports") and link to its page.
 const secAt = { went: 2, checklist: 3, reports: 4 } as const;
-const seeOf = (see: number | keyof typeof secAt) => {
-  if (typeof see === "number") {
-    const p = partOf[see - 1];
+type SecName = keyof typeof secAt;
+const plain = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const seeOf = async (see: number | string) => {
+  const [from, at] = typeof see === "string" && see.includes(":") ? see.split(":") : ["", see];
+  if (from) {
+    const s = steps.find((x) => x.slug === from);
+    if (!s || s.n >= step.n) throw new Error(`${file}: a checkpoint question says see: "${see}", but "${from}" isn't an earlier published step.`);
+    // The earlier step's headings: its six ## sections in the playbook's order, and the ### parts under the second one.
+    const hs = (await render(s.entry)).headings;
+    const h2 = hs.filter((h) => h.depth === 2);
+    const h3 = hs.slice(hs.indexOf(h2[1]) + 1, hs.indexOf(h2[2])).filter((h) => h.depth === 3);
+    const h = /^\d+$/.test(String(at)) ? h3[Number(at) - 1] : h2[secAt[at as SecName]];
+    if (!h) throw new Error(`${file}: a checkpoint question says see: "${see}", but "What to do" of that step has ${h3.length} parts.`);
+    return { href: `${stepHref(s)}#${h.slug}`, text: `${fill(t.bbStepN, { n: s.n })}: ${plain(h.text)}` };
+  }
+  if (typeof at === "number") {
+    const p = partOf[at - 1];
     if (!p) throw new Error(`${file}: a checkpoint question says see: ${see}, but "What to do" has ${partOf.length} parts.`);
     return { href: `#${p.id}`, text: p.title };
   }
-  const [, id, text] = secs[secAt[see]].match(/^<h2 id="([^"]+)">([\s\S]*?)<\/h2>/)!;
+  const [, id, text] = secs[secAt[at as SecName]].match(/^<h2 id="([^"]+)">([\s\S]*?)<\/h2>/)!;
   return { href: `#${id}`, text };
 };
-const ckItems = (ck ?? []).map((q) => ({ ...q, see: seeOf(q.see), pic: q.pic ? { name: q.pic, d: vis[q.pic] } : undefined }));
+const ckItems = await Promise.all((ck ?? []).map(async (q) => ({ ...q, see: await seeOf(q.see), pic: q.pic ? { name: q.pic, d: vis[q.pic] } : undefined })));
 
 // The theory behind it.
 const topicMap = await getTopics(lang);

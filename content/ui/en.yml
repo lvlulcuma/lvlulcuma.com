@@ -156,7 +156,7 @@ bbSnag: "What broke"
 bbFix: "The fix"
 bbFinish: "Finish line"            # the box around a step's "Done when" section
 bbCk: "Checkpoint"   # the questions before a step's finish line (src/components/Checkpoint.astro)
-bbCkIntro: "{n} quick questions on this step, to find what didn't stick. Optional."
+bbCkIntro: "{n} quick questions, to find what didn't stick. Optional."
 bbCkQs: "{n} questions"   # under Checkpoint in the step's tiles and outline
 bbCkN: "Question {n} of {total}"
 bbCkShow: "Show the answer"   # without JavaScript: a fold with the answer
